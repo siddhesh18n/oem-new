@@ -1,0 +1,19 @@
+{
+	# no HTTP/3: UDP 443 is not opened in the firewall
+	servers {
+		protocols h1 h2
+	}
+}
+
+# SITE_ADDRESS is your domain (automatic HTTPS + http->https redirect)
+# or ":80" when there is no domain yet (plain HTTP on the IP).
+{$SITE_ADDRESS::80} {
+	encode zstd gzip
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "same-origin"
+		Permissions-Policy "geolocation=(), microphone=(), camera=()"
+		-Server
+	}
+	reverse_proxy nginx:80
+}

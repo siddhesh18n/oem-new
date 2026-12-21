@@ -1,0 +1,65 @@
+{% load static %}
+{% load store_extras %}
+{% static 'images/placeholder-product.svg' as oem_placeholder %}
+{% firstof hover item|get_attr:'hover_image' as hover_img %}
+{% firstof price item|get_attr:'min_price' item|get_attr:'min_variant_price' item|get_attr:'price' as final_price %}
+{% firstof mrp item|get_attr:'effective_mrp' item|get_attr:'mrp' as final_mrp %}
+{% firstof disc item|get_attr:'discount_percent' as final_disc %}
+{% firstof brand item.brand_ref.name item|get_attr:'brand' as final_brand %}
+{% firstof item|get_attr:'max_price' item|get_attr:'max_variant_price' as maxp %}
+<article class="ph-product-card na-product-card{% if reveal %} ph-reveal{% endif %}" data-product-id="{{ item.id }}" data-product-url="{% url 'product_detail' item.id %}">
+  <div class="ph-product-image">
+    <a href="{% url 'product_detail' item.id %}">
+      <img src="{% firstof item|get_attr:'primary_image' item|get_attr:'image' oem_placeholder %}" alt="{{ item.name }}" class="na-card-img na-card-img-primary" loading="lazy">
+      {% if hover_img %}
+      <img src="{{ hover_img }}" alt="{{ item.name }}" class="na-card-img na-card-img-hover ph-product-hover-img" loading="lazy">
+      {% endif %}
+    </a>
+    <button type="button" class="ph-product-wishlist na-wishlist-btn" data-product-id="{{ item.id }}" title="Add to wishlist" aria-label="Add {{ item.name }} to wishlist">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+      </svg>
+    </button>
+    <button type="button" class="ph-product-quickshop na-quick-add" title="Quick add" aria-label="Quick add {{ item.name }}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </button>
+    {% if final_disc %}
+    <div class="ph-product-badges"><span class="ph-product-badge ph-badge-sale">-{{ final_disc }}%</span></div>
+    {% endif %}
+  </div>
+  <div class="ph-product-info">
+    <div class="ph-product-brand">{{ final_brand }}</div>
+    <div class="ph-product-name"><a href="{% url 'product_detail' item.id %}">{{ item.name }}</a></div>
+    {% with article=item|get_attr:'article' %}
+    {% if article %}
+    <div style="font-size:12px;color:var(--ph-text-muted);margin-top:2px;">{{ article }}</div>
+    {% endif %}
+    {% endwith %}
+    <div class="ph-product-price-row">
+      {% if maxp and maxp != final_price %}
+      <span class="ph-product-price"><small class="oem-from">From</small> ₹{{ final_price|floatformat:0 }}</span>
+      {% else %}
+      <span class="ph-product-price">₹{{ final_price|floatformat:0 }}</span>
+      {% endif %}
+      {% if final_mrp and final_mrp > final_price %}
+      <span class="ph-product-mrp">₹{{ final_mrp|floatformat:0 }}</span>
+      <span class="ph-product-discount">-{% firstof final_disc 0 %}%</span>
+      {% endif %}
+    </div>
+    {% with colors=item|get_attr:'colors' %}
+    {% if colors %}
+    <div class="ph-product-colors">
+      {% for c in colors|slice:":6" %}
+      <span class="ph-color-dot" style="background:{{ c.hex }}" title="{{ c.name }}"></span>
+      {% endfor %}
+      {% if colors|length > 6 %}
+      <small style="color:var(--ph-text-muted);margin-left:2px;">+{{ colors|length|add:"-6" }}</small>
+      {% endif %}
+    </div>
+    {% endif %}
+    {% endwith %}
+  </div>
+</article>

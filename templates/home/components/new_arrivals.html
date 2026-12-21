@@ -1,0 +1,29 @@
+{% load static %}
+{% load store_extras %}
+
+<section class="ph-section" id="newArrivalsSection">
+  <div class="ph-container">
+    <div class="ph-section-header">
+      <div>
+        <span class="ph-eyebrow">Fresh Drops</span>
+        <h2 class="ph-section-title">New arrivals</h2>
+      </div>
+      <a href="{% url 'product_list' %}?sort=newest" class="ph-view-all">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+
+    <div class="ph-scroll-nav" style="margin-bottom:var(--space-4);">
+      <button class="na-tab active" data-category="footwear" style="padding:8px 20px;border-radius:var(--ph-radius-full);font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;background:var(--ph-primary);color:#fff;border:1px solid var(--ph-primary);cursor:pointer;">Footwear</button>
+      <button class="na-tab" data-category="apparel" style="padding:8px 20px;border-radius:var(--ph-radius-full);font-size:12px;font-weight:600;letter-spacing:0.04em;text-transform:uppercase;background:transparent;color:var(--ph-text);border:1px solid var(--ph-border);cursor:pointer;">Apparel</button>
+    </div>
+
+    <div class="na-slider-wrapper">
+      <div class="na-products-grid" id="naWrapper">
+        {% for item in new_arrivals_footwear %}
+        {% include 'home/components/product_card.html' with item=item %}
+        {% empty %}
+        <div class="na-empty">No products found</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>

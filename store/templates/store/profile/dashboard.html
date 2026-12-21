@@ -1,0 +1,65 @@
+<div class="row g-4">
+    <div class="col-lg-4 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-white text-dark border">
+                <i class="fas fa-shopping-bag"></i>
+            </div>
+            <div class="stat-number">{{ orders_count }}</div>
+            <div class="stat-label">Total Orders</div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-white text-dark border">
+                <i class="fas fa-clock"></i>
+            </div>
+            <div class="stat-number">{{ pending_orders }}</div>
+            <div class="stat-label">Pending Orders</div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-white text-dark border">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="stat-number">{{ delivered_orders }}</div>
+            <div class="stat-label">Delivered Orders</div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-white text-dark border">
+                <i class="fas fa-heart"></i>
+            </div>
+            <div class="stat-number">{{ wishlist_count }}</div>
+            <div class="stat-label">Wishlist Items</div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-white text-dark border">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="stat-number">{{ address_count }}</div>
+            <div class="stat-label">Saved Addresses</div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-white text-dark border">
+                <i class="fas fa-wallet"></i>
+            </div>
+            <div class="stat-number">₹{{ wallet.balance }}</div>
+            <div class="stat-label">Wallet Balance</div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="stat-card">
+            <div class="stat-icon bg-white text-dark border">
+                <i class="fas fa-gift"></i>
+            </div>
+            <div class="stat-number">₹{{ referral_earnings }}</div>
+            <div class="stat-label">Referral Earnings</div>
+        </div>
+    </div>
+</div>

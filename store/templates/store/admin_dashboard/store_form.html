@@ -1,0 +1,88 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}{% if store %}Edit{% else %}Add{% endif %} Store{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <h4 class="mb-4">{% if store %}Edit Store{% else %}Add New Store{% endif %}</h4>
+    <form method="post">
+      {% csrf_token %}
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">Manager Name <span class="text-danger">*</span></label>
+          <input type="text" name="manager_name" class="form-control" value="{{ store.manager_name|default:'' }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Store ID <span class="text-danger">*</span></label>
+          <input type="text" name="store_id" class="form-control" value="{{ store.store_id|default:'' }}" {% if store %}readonly{% endif %} required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Store Code</label>
+          <input type="text" name="store_code" class="form-control" value="{{ store.store_code|default:'' }}" placeholder="e.g. MUM01">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Email <span class="text-danger">*</span></label>
+          <input type="email" name="email" class="form-control" value="{{ store.email|default:'' }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Phone <span class="text-danger">*</span></label>
+          <input type="text" name="phone" class="form-control" value="{{ store.phone|default:'' }}" required>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Contact Number</label>
+          <input type="text" name="contact_number" class="form-control" value="{{ store.contact_number|default:'' }}">
+        </div>
+        <div class="col-12">
+          <label class="form-label">Address <span class="text-danger">*</span></label>
+          <textarea name="address" class="form-control" rows="2" required>{{ store.address|default:'' }}</textarea>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">City</label>
+          <input type="text" name="city" class="form-control" value="{{ store.city|default:'' }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">State</label>
+          <input type="text" name="state" class="form-control" value="{{ store.state|default:'' }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Pincode</label>
+          <input type="text" name="pincode" class="form-control" value="{{ store.pincode|default:'' }}">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Shiprocket Pickup Location</label>
+          <input type="text" name="shiprocket_pickup_location" class="form-control" value="{{ store.shiprocket_pickup_location|default:'' }}" placeholder="Optional; defaults to store code">
+          <div class="form-text">The store's address and contact are synced to Shiprocket before shipment booking.</div>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Latitude</label>
+          <input type="text" name="latitude" class="form-control" value="{{ store.latitude|default:'' }}" placeholder="e.g. 19.0760">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Longitude</label>
+          <input type="text" name="longitude" class="form-control" value="{{ store.longitude|default:'' }}" placeholder="e.g. 72.8777">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Password {% if store %}<small class="text-muted">(leave blank to keep current)</small>{% endif %} <span class="text-danger">*</span></label>
+          <input type="password" name="password" class="form-control" {% if not store %}required{% endif %} minlength="6">
+        </div>
+        {% if store %}
+        <div class="col-md-12 d-flex align-items-center pt-2">
+          <div class="form-check">
+            <input type="checkbox" name="is_active" class="form-check-input" id="id_is_active" {% if store.is_active %}checked{% endif %}>
+            <label class="form-check-label" for="id_is_active">Active</label>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      <div class="mt-4">
+        <button type="submit" class="btn btn-primary">
+          <i class="fas fa-save me-1"></i>{% if store %}Update{% else %}Create{% endif %} Store
+        </button>
+        <a href="{% url 'adm_store_list' %}" class="btn btn-secondary ms-2">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

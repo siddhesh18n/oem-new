@@ -1,0 +1,28 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Abandoned Carts — OWNEATMART Admin{% endblock %}
+{% block page_title %}{% endblock %}
+
+{% block content %}
+<div class="orders-page">
+
+  <div class="orders-header">
+    <div class="orders-heading">
+      <h1>Abandoned Carts</h1>
+      <p id="abandonedCartsCount">{{ total }} customer{{ total|pluralize }} with abandoned carts</p>
+    </div>
+    <div class="orders-actions">
+      <form class="orders-search" method="get" action="{% url 'adm_abandoned_carts' %}">
+        <i class="fas fa-search"></i>
+        <input type="text" id="orderSearch" name="q" value="{{ query }}" placeholder="Search cart ID, customer, email..." autocomplete="off">
+      </form>
+    </div>
+  </div>
+
+  {% include 'store/admin_dashboard/includes/abandoned_carts_card.html' %}
+
+</div>
+
+<script src="{% static 'js/abandoned_carts.js' %}"></script>
+{% endblock %}

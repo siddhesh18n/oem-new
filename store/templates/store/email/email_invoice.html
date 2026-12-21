@@ -1,0 +1,220 @@
+{% load store_extras %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmation - {{ store_name }}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f4f4;font-family:Arial,Helvetica,sans-serif;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f4f4f4;padding:20px 0;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="background-color:#ffffff;border-radius:8px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.08);max-width:600px;width:100%;">
+
+                    <tr>
+                        <td style="background-color:#000;padding:30px 40px;text-align:center;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td style="text-align:center;padding-bottom:10px;">
+                                        <img src="{{ store_logo }}" alt="{{ store_name }}" style="max-height:60px;width:auto;display:inline-block;" onerror="this.style.display='none'">
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="text-align:center;">
+                                        <h1 style="color:#ffffff;font-size:24px;margin:0;font-weight:700;">{{ store_name }}</h1>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:30px 40px 20px;">
+                            <h2 style="color:#222222;font-size:22px;margin:0 0 5px;font-weight:700;">Thank you for your order!</h2>
+                            <p style="color:#555555;font-size:14px;margin:0;line-height:1.5;">Hi {{ customer_name }}, your order has been confirmed and is being processed.</p>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:0 40px 25px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f8f9fa;border-radius:6px;border:1px solid #e9ecef;">
+                                <tr>
+                                    <td style="padding:18px 20px;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                            <tr>
+                                                <td style="padding:5px 15px 5px 0;font-size:13px;color:#555555;white-space:nowrap;">Order Number</td>
+                                                <td style="padding:5px 0;font-size:14px;color:#222222;font-weight:600;">#{{ order.order_number }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding:5px 15px 5px 0;font-size:13px;color:#555555;white-space:nowrap;">Order Date</td>
+                                                <td style="padding:5px 0;font-size:14px;color:#222222;">{{ order.created_at|date:"d M Y, h:i A" }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding:5px 15px 5px 0;font-size:13px;color:#555555;white-space:nowrap;">Payment Method</td>
+                                                <td style="padding:5px 0;font-size:14px;color:#222222;">{{ payment_method }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding:5px 15px 5px 0;font-size:13px;color:#555555;white-space:nowrap;">Payment Status</td>
+                                                <td style="padding:5px 0;font-size:14px;color:#000;font-weight:600;">{{ order.get_payment_status_display }}</td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding:5px 15px 5px 0;font-size:13px;color:#555555;white-space:nowrap;">Order Status</td>
+                                                <td style="padding:5px 0;font-size:14px;color:#000;font-weight:600;">{{ order.get_status_display }}</td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:0 40px 20px;">
+                            <h3 style="color:#222222;font-size:16px;margin:0 0 12px;font-weight:700;border-bottom:2px solid #000;padding-bottom:6px;">Customer Details</h3>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    <td style="padding:4px 15px 4px 0;font-size:13px;color:#555555;white-space:nowrap;vertical-align:top;">Name</td>
+                                    <td style="padding:4px 0;font-size:14px;color:#222222;">{{ customer_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:4px 15px 4px 0;font-size:13px;color:#555555;white-space:nowrap;vertical-align:top;">Email</td>
+                                    <td style="padding:4px 0;font-size:14px;color:#000;">{{ customer_email }}</td>
+                                </tr>
+                                {% if customer_mobile %}
+                                <tr>
+                                    <td style="padding:4px 15px 4px 0;font-size:13px;color:#555555;white-space:nowrap;vertical-align:top;">Mobile</td>
+                                    <td style="padding:4px 0;font-size:14px;color:#222222;">{{ customer_mobile }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td style="padding:4px 15px 4px 0;font-size:13px;color:#555555;white-space:nowrap;vertical-align:top;">Shipping Address</td>
+                                    <td style="padding:4px 0;font-size:14px;color:#222222;line-height:1.5;">{{ shipping_address }}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:0 40px 20px;">
+                            <h3 style="color:#222222;font-size:16px;margin:0 0 12px;font-weight:700;border-bottom:2px solid #000;padding-bottom:6px;">Order Items</h3>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                                <thead>
+                                    <tr style="background-color:#f8f9fa;">
+                                        <th style="padding:10px 8px;font-size:12px;color:#555555;text-align:left;font-weight:600;text-transform:uppercase;border-bottom:2px solid #e9ecef;">Product</th>
+                                        <th style="padding:10px 8px;font-size:12px;color:#555555;text-align:center;font-weight:600;text-transform:uppercase;border-bottom:2px solid #e9ecef;">Qty</th>
+                                        <th style="padding:10px 8px;font-size:12px;color:#555555;text-align:right;font-weight:600;text-transform:uppercase;border-bottom:2px solid #e9ecef;">MRP</th>
+                                        <th style="padding:10px 8px;font-size:12px;color:#555555;text-align:right;font-weight:600;text-transform:uppercase;border-bottom:2px solid #e9ecef;">Price</th>
+                                        <th style="padding:10px 8px;font-size:12px;color:#555555;text-align:right;font-weight:600;text-transform:uppercase;border-bottom:2px solid #e9ecef;">Discount</th>
+                                        <th style="padding:10px 8px;font-size:12px;color:#555555;text-align:right;font-weight:600;text-transform:uppercase;border-bottom:2px solid #e9ecef;">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for entry in items_data %}
+                                    {% with item_mrp=entry.item.mrp|default:entry.item.price %}
+                                    {% with item_discount=item_mrp|subtract:entry.item.price %}
+                                    <tr>
+                                        <td style="padding:12px 8px;border-bottom:1px solid #e9ecef;font-size:14px;color:#222222;">
+                                            <strong>{{ entry.item.product.name }}</strong>
+                                            {% if entry.item.variant.sku or entry.item.product.sku %}
+                                            <br><span style="font-size:12px;color:#888888;">SKU: {{ entry.item.variant.sku|default:entry.item.product.sku }}</span>
+                                            {% endif %}
+                                            {% if entry.item.size or entry.item.color %}
+                                            <br><span style="font-size:12px;color:#888888;">
+                                                {% if entry.item.color %}{{ entry.item.color }}{% endif %}
+                                                {% if entry.item.size %}{% if entry.item.color %} / {% endif %}{{ entry.item.size }}{% endif %}
+                                            </span>
+                                            {% endif %}
+                                        </td>
+                                        <td style="padding:12px 8px;border-bottom:1px solid #e9ecef;font-size:14px;color:#222222;text-align:center;">{{ entry.item.quantity }}</td>
+                                        <td style="padding:12px 8px;border-bottom:1px solid #e9ecef;font-size:14px;color:#888888;text-align:right;text-decoration:line-through;">₹{{ item_mrp|floatformat:2 }}</td>
+                                        <td style="padding:12px 8px;border-bottom:1px solid #e9ecef;font-size:14px;color:#222222;text-align:right;">₹{{ entry.item.price|floatformat:2 }}</td>
+                                        <td style="padding:12px 8px;border-bottom:1px solid #e9ecef;font-size:14px;color:#E53935;text-align:right;font-weight:600;">
+                                            {% if item_discount > 0 %}-₹{{ item_discount|floatformat:2 }}{% else %}-{% endif %}
+                                        </td>
+                                        <td style="padding:12px 8px;border-bottom:1px solid #e9ecef;font-size:14px;color:#222222;text-align:right;font-weight:600;">₹{{ entry.line_total|floatformat:2 }}</td>
+                                    </tr>
+                                    {% endwith %}
+                                    {% endwith %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:0 40px 25px;">
+                            <h3 style="color:#222222;font-size:16px;margin:0 0 12px;font-weight:700;border-bottom:2px solid #000;padding-bottom:6px;">GST &amp; Billing Summary</h3>
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                                <tr>
+                                    <td style="padding:8px 10px;font-size:14px;color:#555555;border-bottom:1px solid #e9ecef;">Taxable Amount</td>
+                                    <td style="padding:8px 10px;font-size:14px;color:#222222;text-align:right;font-weight:600;border-bottom:1px solid #e9ecef;">₹{{ total_taxable|floatformat:2 }}</td>
+                                </tr>
+                                {% if is_intrastate %}
+                                <tr>
+                                    <td style="padding:8px 10px;font-size:14px;color:#555555;border-bottom:1px solid #e9ecef;">CGST</td>
+                                    <td style="padding:8px 10px;font-size:14px;color:#222222;text-align:right;border-bottom:1px solid #e9ecef;">₹{{ total_cgst|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:8px 10px;font-size:14px;color:#555555;border-bottom:1px solid #e9ecef;">SGST</td>
+                                    <td style="padding:8px 10px;font-size:14px;color:#222222;text-align:right;border-bottom:1px solid #e9ecef;">₹{{ total_sgst|floatformat:2 }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td style="padding:8px 10px;font-size:14px;color:#555555;border-bottom:1px solid #e9ecef;">IGST</td>
+                                    <td style="padding:8px 10px;font-size:14px;color:#222222;text-align:right;border-bottom:1px solid #e9ecef;">₹{{ total_igst|floatformat:2 }}</td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td style="padding:8px 10px;font-size:14px;color:#555555;border-bottom:1px solid #e9ecef;">Shipping Charges</td>
+                                    <td style="padding:8px 10px;font-size:14px;color:#000;text-align:right;font-weight:600;border-bottom:1px solid #e9ecef;">
+                                        {% if shipping_charge %}₹{{ shipping_charge|floatformat:2 }}{% else %}FREE{% endif %}
+                                    </td>
+                                </tr>
+                                {% if shipping_charge %}
+                                <tr>
+                                    <td style="padding:8px 10px;font-size:12px;color:#777;border-bottom:1px solid #e9ecef;">Shipping GST (HSN {{ shipping_hsn_code }}, {{ shipping_gst_rate }}%; taxable ₹{{ shipping_taxable_value|floatformat:2 }})</td>
+                                    <td style="padding:8px 10px;font-size:12px;color:#555;text-align:right;border-bottom:1px solid #e9ecef;">
+                                        CGST ₹{{ shipping_cgst_amount|floatformat:2 }} / SGST ₹{{ shipping_sgst_amount|floatformat:2 }} / IGST ₹{{ shipping_igst_amount|floatformat:2 }}
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                <tr>
+                                    <td style="padding:8px 10px;font-size:14px;color:#555555;border-bottom:1px solid #e9ecef;">Discount</td>
+                                    <td style="padding:8px 10px;font-size:14px;color:{% if total_discount > 0 %}#E53935{% else %}#000{% endif %};text-align:right;font-weight:{% if total_discount > 0 %}600{% else %}400{% endif %};border-bottom:1px solid #e9ecef;">
+                                        {% if total_discount > 0 %}- {% endif %}₹{{ total_discount|floatformat:2 }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style="padding:12px 10px;font-size:16px;color:#222222;font-weight:700;border-top:2px solid #000;">Grand Total</td>
+                                    <td style="padding:12px 10px;font-size:18px;color:#000;text-align:right;font-weight:700;border-top:2px solid #000;">₹{{ order.total_amount|floatformat:2 }}</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:0 40px 30px;">
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f8f9fa;border-radius:6px;border:1px solid #e9ecef;">
+                                <tr>
+                                    <td style="padding:16px 20px;text-align:center;">
+                                        <p style="margin:0;font-size:14px;color:#000;font-weight:600;">You can track your order status in your account dashboard.</p>
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="background-color:#f8f9fa;padding:25px 40px;text-align:center;border-top:1px solid #e9ecef;">
+                            <p style="margin:0 0 6px;font-size:13px;color:#888888;">Need help? Contact our support team.</p>
+                            <p style="margin:0;font-size:12px;color:#aaaaaa;">&copy; {% now "Y" %} {{ store_name }}. All rights reserved.</p>
+                        </td>
+                    </tr>
+
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

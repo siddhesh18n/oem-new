@@ -1,0 +1,27 @@
+{% if wishlist_products %}
+<div class="row g-3">
+    {% for item in wishlist_products %}
+    <div class="col-xl-3 col-lg-4 col-md-6 col-12">
+        <div class="position-relative">
+            <form method="post" action="{% url 'remove_from_wishlist' item.id %}" class="position-absolute" style="top: 8px; right: 8px; z-index: 10;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-light btn-sm rounded-circle shadow-sm border-0" title="Remove from wishlist">
+                    <i class="fas fa-times text-dark"></i>
+                </button>
+            </form>
+            {% include 'home/components/product_card.html' %}
+            <div class="mt-2 px-0">
+                <a href="{% url 'product_detail' item.id %}" class="btn btn-outline-dark btn-sm w-100"><i class="fas fa-shopping-cart me-1"></i>Move to Cart</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div class="mb-3"><i class="far fa-heart fa-4x text-muted"></i></div>
+    <h5 class="text-muted">Your wishlist is empty</h5>
+    <p class="text-muted mb-3">Save your favorite watches to your wishlist!</p>
+    <a href="{% url 'product_list' %}" class="btn btn-dark"><i class="fas fa-shopping-bag me-2"></i>Explore Watches</a>
+</div>
+{% endif %}

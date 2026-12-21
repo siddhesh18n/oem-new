@@ -1,0 +1,878 @@
+/* Track Order page — scoped premium UI with subtle, data-driven animations */
+
+.to-page,
+.to-page *,
+.to-page *::before,
+.to-page *::after {
+    box-sizing: border-box;
+}
+
+.to-page {
+    --to-orange: #FF8500;
+    --to-ink: #171717;
+    --to-secondary: #737373;
+    --to-pending: #D9DEDC;
+    --to-bg: #F8F9FA;
+    --to-white: #FFFFFF;
+    --to-border: #E4E8E7;
+    --to-border-soft: #ECEFEE;
+    --to-orange-soft: #FFF4E8;
+    --to-vehicle-x: calc(100% / 14);
+    --to-vehicle-y: 26px;
+
+    min-height: 70vh;
+    padding: 48px 20px 64px;
+    background: var(--to-bg);
+    color: var(--to-ink);
+    font-family: Inter, Manrope, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.to-card {
+    position: relative;
+    max-width: 1100px;
+    margin: 0 auto;
+    overflow: hidden;
+    background: var(--to-white);
+    border: 1px solid var(--to-border);
+    border-radius: 18px;
+    box-shadow: 0 12px 32px rgba(23, 23, 23, 0.06);
+}
+
+/* ── Entrance + skeleton hydration ─────────────────────────────────────── */
+
+.js .to-page .to-card {
+    opacity: 0;
+    transform: translateY(14px);
+}
+
+.js .to-page.is-ready .to-card {
+    animation: toCardIn 0.65s cubic-bezier(0.22, 0.8, 0.24, 1) forwards;
+}
+
+.to-loading-layer {
+    display: none;
+}
+
+.js .to-page.is-loading .to-loading-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: block;
+    padding: 34px 36px;
+    background: var(--to-white);
+}
+
+.js .to-page.is-loading .to-card > :not(.to-loading-layer) {
+    visibility: hidden;
+}
+
+.to-skeleton {
+    border-radius: 8px;
+    background: #EEF0F0;
+    animation: toSkeletonPulse 1.1s ease-in-out infinite alternate;
+}
+
+.to-skeleton-label { width: 130px; height: 12px; }
+.to-skeleton-heading { width: min(420px, 70%); height: 28px; margin-top: 18px; }
+.to-skeleton-status { width: min(280px, 55%); height: 18px; margin-top: 22px; }
+.to-skeleton-timeline { width: 100%; height: 44px; margin-top: 44px; }
+.to-skeleton-info { width: 100%; height: 96px; margin-top: 40px; }
+
+@keyframes toSkeletonPulse {
+    from { opacity: 0.55; }
+    to { opacity: 1; }
+}
+
+@keyframes toCardIn {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ── Header ────────────────────────────────────────────────────────────── */
+
+.to-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 34px 36px 28px;
+    border-bottom: 1px solid var(--to-border-soft);
+}
+
+.to-header-main {
+    min-width: 0;
+}
+
+.to-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--to-orange);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.js .to-page.is-ready .to-label {
+    animation: toFadeUp 0.5s ease 0.08s both;
+}
+
+.to-label-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--to-orange-soft);
+}
+
+.to-label-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+.to-heading {
+    margin: 12px 0 0;
+    color: var(--to-ink);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+}
+
+.js .to-page.is-ready .to-heading {
+    animation: toFadeUp 0.55s cubic-bezier(0.22, 0.8, 0.24, 1) 0.16s both;
+}
+
+.to-order-number {
+    color: var(--to-orange);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.to-status-line {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.js .to-page.is-ready .to-status-line {
+    animation: toFadeUp 0.5s ease 0.24s both;
+}
+
+.to-status-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 24px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--to-orange-soft);
+    color: var(--to-orange);
+}
+
+.to-status-icon svg {
+    display: block;
+    width: 15px;
+    height: 15px;
+}
+
+.js .to-page.is-ready .to-status-icon {
+    animation: toIconScaleIn 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) 0.3s both;
+}
+
+.js .to-page.is-ready .to-status-icon[data-icon='package'] svg {
+    animation: toPackagePulse 2s ease-in-out 1s infinite;
+}
+
+.js .to-page.is-ready .to-status-icon[data-icon='truck'] svg {
+    animation: toTruckNudge 2.2s ease-in-out 1s infinite;
+}
+
+.js .to-page.is-ready .to-status-icon[data-icon='pin'] svg {
+    animation: toPinPulse 1.8s ease-in-out 1s infinite;
+}
+
+.js .to-page.is-ready .to-status-icon[data-icon='check'] svg {
+    animation: toSuccessCheck 0.85s ease 0.9s both;
+}
+
+.to-status-text {
+    color: var(--to-ink);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.to-status-message {
+    max-width: 620px;
+    margin: 8px 0 0 34px;
+    color: var(--to-secondary);
+    font-size: 0.92rem;
+    line-height: 1.55;
+}
+
+.js .to-page.is-ready .to-status-message {
+    animation: toFadeUp 0.5s ease 0.32s both;
+}
+
+.to-header-side {
+    flex: 0 0 auto;
+}
+
+.to-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 13px;
+    border: 1px solid #FFD8A8;
+    border-radius: 999px;
+    background: var(--to-orange-soft);
+    color: #A95700;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.js .to-page.is-ready .to-badge {
+    animation: toBadgeIn 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) 0.36s both;
+}
+
+.to-badge.is-exception {
+    border-color: var(--to-border);
+    background: #F3F4F4;
+    color: var(--to-secondary);
+}
+
+@keyframes toFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes toIconScaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.7);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes toBadgeIn {
+    from {
+        opacity: 0;
+        transform: scale(0.88);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes toPackagePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+@keyframes toTruckNudge {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(2px); }
+}
+
+@keyframes toPinPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.12); opacity: 0.82; }
+}
+
+@keyframes toSuccessCheck {
+    0% { opacity: 0.5; transform: scale(0.82); }
+    60% { opacity: 1; transform: scale(1.1); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+/* ── Seven-step shipment timeline ──────────────────────────────────────── */
+
+.to-journey {
+    padding: 30px 36px 34px;
+    border-bottom: 1px solid var(--to-border-soft);
+}
+
+.to-timeline {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.to-step {
+    position: relative;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    text-align: center;
+}
+
+.to-step:not(:first-child)::before {
+    content: '';
+    position: absolute;
+    top: 13px;
+    left: -50%;
+    z-index: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--to-pending);
+    transform-origin: left center;
+}
+
+.to-step.is-done:not(:first-child)::before {
+    background: var(--to-orange);
+}
+
+.js .to-page.is-ready .to-step.is-done:not(:first-child)::before {
+    animation: toLineInX 0.55s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+    animation-delay: calc(120ms + var(--to-step-index) * 75ms);
+}
+
+.to-marker {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--to-pending);
+    border-radius: 50%;
+    background: var(--to-white);
+    color: var(--to-white);
+    transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.js .to-page.is-ready .to-step.is-done .to-marker {
+    animation: toMarkerIn 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    animation-delay: calc(80ms + var(--to-step-index) * 85ms);
+}
+
+.to-step.is-done .to-marker {
+    background: var(--to-orange);
+    border-color: var(--to-orange);
+}
+
+.to-check {
+    width: 14px;
+    height: 14px;
+    opacity: 0;
+    transform: scale(0.8);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.to-check path {
+    stroke-dasharray: 14;
+    stroke-dashoffset: 0;
+}
+
+.to-step.is-done .to-check {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.js .to-page.is-ready .to-step.is-done .to-check {
+    animation: toCheckScale 0.34s ease both;
+    animation-delay: calc(180ms + var(--to-step-index) * 85ms);
+}
+
+.js .to-page.is-ready .to-step[data-step-key='order_placed'].is-done .to-check {
+    animation-name: toCheckDraw;
+    animation-duration: 0.55s;
+}
+
+.to-step.is-current .to-marker {
+    background: var(--to-orange);
+    border-color: var(--to-orange);
+    box-shadow: 0 0 0 5px rgba(255, 133, 0, 0.14), 0 3px 8px rgba(255, 133, 0, 0.2);
+}
+
+.to-step.is-current .to-marker::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 2px solid rgba(255, 133, 0, 0.5);
+    border-radius: 50%;
+    animation: toRingPulse 1.9s ease-out infinite;
+}
+
+.to-step.is-current:not(.is-done) .to-marker::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--to-white);
+}
+
+.js .to-page.is-ready .to-step.is-newly-completed .to-marker {
+    animation: toNewStepPop 0.65s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+.js .to-page.is-ready .to-step[data-step-key='delivered'].is-done .to-marker {
+    animation: toSuccessPop 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+    animation-delay: 0.35s;
+}
+
+.to-step-label {
+    display: block;
+    max-width: 110px;
+    margin-top: 10px;
+    color: var(--to-secondary);
+    font-size: 0.78rem;
+    line-height: 1.35;
+}
+
+.js .to-page.is-ready .to-step-label {
+    animation: toFadeUp 0.4s ease both;
+    animation-delay: calc(200ms + var(--to-step-index) * 75ms);
+}
+
+.to-step.is-done .to-step-label {
+    color: var(--to-ink);
+    font-weight: 600;
+}
+
+.to-step.is-current .to-step-label {
+    color: var(--to-orange);
+    font-weight: 700;
+}
+
+.to-journey-vehicle {
+    position: absolute;
+    top: 14px;
+    left: var(--to-vehicle-x);
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border: 1px solid #FFD8A8;
+    border-radius: 50%;
+    background: var(--to-white);
+    color: var(--to-orange);
+    box-shadow: 0 3px 10px rgba(255, 133, 0, 0.22);
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    transition: left 0.85s cubic-bezier(0.4, 0, 0.2, 1), top 0.85s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease;
+}
+
+.js .to-page.is-ready .to-journey-vehicle {
+    opacity: 1;
+}
+
+.to-journey-vehicle svg {
+    width: 14px;
+    height: 14px;
+}
+
+@keyframes toLineInX {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+}
+
+@keyframes toLineInY {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+}
+
+@keyframes toMarkerIn {
+    from {
+        opacity: 0;
+        transform: scale(0.72);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes toCheckScale {
+    from {
+        stroke-dashoffset: 14;
+        transform: scale(0.7);
+    }
+    to {
+        stroke-dashoffset: 0;
+        transform: scale(1);
+    }
+}
+
+@keyframes toCheckDraw {
+    from { stroke-dashoffset: 14; }
+    to { stroke-dashoffset: 0; }
+}
+
+@keyframes toRingPulse {
+    0% {
+        opacity: 0.8;
+        transform: scale(0.9);
+    }
+    70%, 100% {
+        opacity: 0;
+        transform: scale(1.35);
+    }
+}
+
+@keyframes toNewStepPop {
+    0% { box-shadow: 0 0 0 0 rgba(255, 133, 0, 0.42); }
+    55% { box-shadow: 0 0 0 9px rgba(255, 133, 0, 0.16); }
+    100% { box-shadow: 0 0 0 5px rgba(255, 133, 0, 0.14); }
+}
+
+@keyframes toSuccessPop {
+    0% { transform: scale(0.86); }
+    60% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+}
+
+/* Replaying the same status should not restart timeline animations. */
+.js .to-page.is-ready.to-no-replay .to-step.is-done:not(:first-child)::before,
+.js .to-page.is-ready.to-no-replay .to-step.is-done .to-marker,
+.js .to-page.is-ready.to-no-replay .to-step.is-done .to-check,
+.js .to-page.is-ready.to-no-replay .to-step-label,
+.js .to-page.is-ready.to-no-replay .to-step.is-newly-completed .to-marker,
+.js .to-page.is-ready.to-no-replay .to-step[data-step-key='delivered'].is-done .to-marker {
+    animation: none !important;
+}
+
+/* ── Shipment information ──────────────────────────────────────────────── */
+
+.to-info {
+    padding: 28px 36px 26px;
+}
+
+.to-section-title {
+    margin: 0 0 16px;
+    color: var(--to-ink);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.to-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border-top: 1px solid var(--to-border-soft);
+}
+
+.to-info-item {
+    min-width: 0;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--to-border-soft);
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, outline-color 0.22s ease;
+}
+
+.to-info-item:hover {
+    outline-color: var(--to-border);
+    box-shadow: 0 6px 18px rgba(23, 23, 23, 0.06);
+    transform: translateY(-1px);
+}
+
+.to-info-item:nth-child(odd):not(:last-child) {
+    padding-right: 28px;
+    border-right: 1px solid var(--to-border-soft);
+}
+
+.to-info-item:nth-child(even) {
+    padding-left: 28px;
+}
+
+.to-info-item:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    padding-right: 0;
+}
+
+.to-info-item dt {
+    color: var(--to-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.to-info-item dd {
+    margin: 5px 0 0;
+    color: var(--to-ink);
+    font-size: 0.94rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.to-muted {
+    color: var(--to-secondary);
+    font-weight: 500;
+}
+
+.to-copy-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+}
+
+.to-copy-value {
+    overflow-wrap: anywhere;
+}
+
+.to-copy-btn {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--to-secondary);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+}
+
+.to-copy-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.to-copy-btn:hover {
+    border-color: #FFD8A8;
+    background: var(--to-orange-soft);
+    color: var(--to-orange);
+}
+
+.to-copy-btn:active {
+    transform: scale(0.94);
+}
+
+.to-copy-btn.is-copied {
+    border-color: #FFD8A8;
+    background: var(--to-orange-soft);
+    color: var(--to-orange);
+}
+
+.to-copied {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--to-ink);
+    color: var(--to-white);
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, 4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.to-copy-btn.is-copied .to-copied {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+/* ── Footer actions ────────────────────────────────────────────────────── */
+
+.to-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 36px 24px;
+    border-top: 1px solid var(--to-border-soft);
+}
+
+.to-page .to-continue,
+.to-page .to-track-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.to-page .to-continue svg,
+.to-page .to-track-link svg {
+    width: 14px;
+    height: 14px;
+}
+
+.to-page .to-continue {
+    color: var(--to-secondary);
+}
+
+.to-page .to-track-link {
+    color: var(--to-orange);
+}
+
+.to-page .to-continue:hover,
+.to-page .to-track-link:hover {
+    transform: translateY(-1px);
+}
+
+.to-page .to-continue:hover {
+    color: var(--to-ink);
+}
+
+/* ── Mobile: vertical timeline and stacked details ─────────────────────── */
+
+@media (max-width: 767.98px) {
+    .to-page {
+        padding: 24px 12px 40px;
+    }
+
+    .to-card {
+        border-radius: 16px;
+    }
+
+    .js .to-page.is-loading .to-loading-layer {
+        padding: 24px 20px;
+    }
+
+    .to-header {
+        flex-direction: column;
+        gap: 14px;
+        padding: 24px 20px 22px;
+    }
+
+    .to-heading {
+        font-size: 1.4rem;
+    }
+
+    .to-order-number {
+        white-space: normal;
+    }
+
+    .to-status-message {
+        margin-left: 0;
+    }
+
+    .to-header-side {
+        align-self: flex-start;
+    }
+
+    .to-journey {
+        padding: 24px 20px 26px;
+    }
+
+    .to-timeline {
+        display: flex;
+        flex-direction: column;
+        margin-left: 0;
+    }
+
+    .to-step {
+        flex-direction: row;
+        align-items: center;
+        min-height: 52px;
+        text-align: left;
+    }
+
+    .js .to-page.is-ready .to-step {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    .js .to-page.is-ready .to-step.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+        transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .to-step:not(:first-child)::before {
+        top: -26px;
+        left: 13px;
+        width: 2px;
+        height: 52px;
+        transform-origin: top center;
+    }
+
+    .js .to-page.is-ready .to-step.is-done:not(:first-child)::before {
+        animation-name: toLineInY;
+    }
+
+    .to-marker {
+        flex: 0 0 28px;
+        margin: 0;
+    }
+
+    .to-step-label {
+        max-width: none;
+        margin: 0 0 0 14px;
+        font-size: 0.86rem;
+    }
+
+    .to-journey-vehicle {
+        top: var(--to-vehicle-y);
+        left: 14px;
+    }
+
+    .to-info {
+        padding: 24px 20px 20px;
+    }
+
+    .to-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .to-info-item,
+    .to-info-item:nth-child(odd):not(:last-child),
+    .to-info-item:nth-child(even),
+    .to-info-item:last-child:nth-child(odd) {
+        grid-column: auto;
+        padding-right: 0;
+        padding-left: 0;
+        border-right: 0;
+    }
+
+    .to-footer {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 18px 20px 22px;
+    }
+}
+
+/* ── Accessibility: honour reduced-motion preferences ─────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+    .to-page *,
+    .to-page *::before,
+    .to-page *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .js .to-page .to-card,
+    .js .to-page.is-ready .to-step {
+        opacity: 1;
+        transform: none;
+    }
+}

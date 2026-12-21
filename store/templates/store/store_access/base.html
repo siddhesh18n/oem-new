@@ -1,0 +1,60 @@
+<!doctype html>
+{% load static %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Store Dashboard{% endblock %} — OWNEATMART</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="{% static 'css/page_loader.css' %}" rel="stylesheet">
+  <style>
+    body { background:#f5f6f8; color:#20242a; }
+    .store-header { background:#101214; color:#fff; }
+    .store-header .muted { color:#c7cbd1; }
+    .nav-link { color:#333; }
+    .nav-link.active { color:#000; font-weight:700; }
+    .card { border:0; box-shadow:0 .15rem .7rem #20242a12; }
+    @media (max-width: 576px) { .store-header .store-details { width:100%; } }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  {% include 'store/includes/page_loader.html' %}
+
+  <header class="store-header py-3">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="store-details">
+        <div class="h5 mb-1">{{ store.manager_name }}</div>
+        <div class="muted small">
+          <span class="me-2">{{ store.store_code|default:store.store_id }}</span>
+          <span>{{ store.address }}{% if store.city %}, {{ store.city }}{% endif %}{% if store.state %}, {{ store.state }}{% endif %}</span>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        {% if can_switch_store %}
+          <a class="btn btn-outline-light btn-sm" href="{% url 'rbac_select_store' %}">Switch store</a>
+        {% endif %}
+        <a class="btn btn-light btn-sm" href="{% url 'logout' %}">Log out</a>
+      </div>
+    </div>
+  </header>
+  <main class="container py-4">
+    <nav class="nav nav-pills mb-4" aria-label="Store dashboard">
+      <a class="nav-link {% if active_page == 'orders' %}active{% endif %}" href="{% url 'rbac_orders' %}">Orders</a>
+      <a class="nav-link {% if active_page == 'reports' %}active{% endif %}" href="{% url 'rbac_reports' %}">Reports</a>
+      <a class="nav-link {% if active_page == 'products' %}active{% endif %}" href="{% url 'rbac_products' %}">Products / Stock</a>
+    </nav>
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <script src="{% static 'js/page_loader.js' %}"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

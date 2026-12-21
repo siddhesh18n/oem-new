@@ -1,0 +1,18 @@
+{% load static %}
+{% static 'images/placeholder-product.svg' as oem_placeholder %}
+<article class="product-card na-product-card" data-product-id="{{ item.id }}" data-product-url="{% url 'product_detail' item.id %}">
+  <a href="{% url 'product_detail' item.id %}">
+    <div class="product-image">
+      <img class="main-image" src="{% firstof item.primary_image oem_placeholder %}" alt="{{ item.name }}" loading="lazy">
+      {% if item.hover_image %}
+      <img class="hover-image" src="{{ item.hover_image }}" alt="" loading="lazy">
+      {% endif %}
+    </div>
+    <div class="product-info">
+      <p class="product-brand">{% firstof item.brand 'OWNEATMART' %}</p>
+      <h3 class="product-name">{{ item.name }}</h3>
+      <p class="product-price">₹ {{ item.min_price|floatformat:0 }}</p>
+    </div>
+  </a>
+  <button type="button" class="quick-add na-quick-add" aria-label="Add {{ item.name }} to cart" data-product-id="{{ item.id }}">+</button>
+</article>

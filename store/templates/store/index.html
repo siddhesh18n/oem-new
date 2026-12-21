@@ -1,0 +1,162 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}OWNEATMART | Premium Dry Fruits and Nuts{% endblock %}
+{% block meta_description %}Shop dry fruits and nuts online at OWNEATMART. Browse almonds, cashews, walnuts, raisins, dates and more with secure online payment and home delivery.{% endblock %}
+{% block meta_keywords %}dry fruits, nuts, almonds, cashews, walnuts, raisins, dates, buy dry fruits online, OWNEATMART{% endblock %}
+{% block og_title %}OWNEATMART | Premium Dry Fruits and Nuts{% endblock %}
+{% block og_description %}Shop dry fruits and nuts online at OWNEATMART, with secure online payment and home delivery.{% endblock %}
+
+{% block content %}
+<div class="oem">
+
+  <!-- HERO: background banner (upload it in Admin > Home banners) -->
+  <section class="oem-hero{% if hero_banner %} oem-hero--photo{% endif %}">
+    {% if hero_banner %}
+    <picture class="oem-hero-bg">
+      <source media="(max-width: 768px)" srcset="{{ hero_banner.mobile_image }}">
+      <img src="{{ hero_banner.image }}" alt="" fetchpriority="high" decoding="async">
+    </picture>
+    <div class="oem-hero-scrim" aria-hidden="true"></div>
+    {% endif %}
+    <div class="oem-wrap oem-hero-inner">
+      <div class="oem-hero-copy">
+        <div class="oem-eyebrow">Premium dry fruits and nuts</div>
+        <h1>Goodness in<br><span>Every Bite.</span></h1>
+        <p>Discover premium dry fruits, nuts and healthy snacking essentials, thoughtfully selected for your everyday moments.</p>
+        <div class="oem-pills">
+          <span class="oem-pill">Wide range of dry fruits</span>
+          <span class="oem-pill">Secure online payment</span>
+          <span class="oem-pill">Home delivery</span>
+        </div>
+        <div class="oem-actions">
+          <a class="oem-btn" href="{% url 'product_list' %}">Shop Now</a>
+          <a class="oem-btn oem-btn--outline" href="#categories">Explore Collections</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES: every tile opens the products page -->
+  <section class="oem-section" id="categories">
+    <div class="oem-wrap">
+      <div class="oem-head">
+        <div class="oem-eyebrow">Shop by category</div>
+        <h2>Find your favourites</h2>
+        <p>Pick a category to see the products.</p>
+      </div>
+      <div class="oem-grid">
+        {% for c in top_categories %}
+        <a class="oem-cat" href="{% url 'product_list' %}?main_category={{ c.id }}">
+          {% if c.image %}
+          <img class="oem-cat-img" src="{{ c.image.url }}" alt="{{ c.name }}" loading="lazy">
+          {% else %}
+          <div class="oem-cat-img oem-cat-emoji" aria-hidden="true">{% cycle '🥜' '🌰' '🍇' '🥥' '🌴' '🎁' %}</div>
+          {% endif %}
+          <h3>{{ c.name }}</h3>
+          {% if c.description %}<p>{{ c.description|truncatechars:70 }}</p>{% endif %}
+        </a>
+        {% empty %}
+        <a class="oem-cat" href="{% url 'product_list' %}"><div class="oem-cat-img oem-cat-emoji" aria-hidden="true">🥜</div><h3>Almonds &amp; Cashews</h3><p>Everyday favourites for snacking and cooking.</p></a>
+        <a class="oem-cat" href="{% url 'product_list' %}"><div class="oem-cat-img oem-cat-emoji" aria-hidden="true">🌰</div><h3>Walnuts &amp; Pistachios</h3><p>Crunchy nuts for the whole family.</p></a>
+        <a class="oem-cat" href="{% url 'product_list' %}"><div class="oem-cat-img oem-cat-emoji" aria-hidden="true">🍇</div><h3>Raisins &amp; Berries</h3><p>Sweet dried fruits and berries.</p></a>
+        <a class="oem-cat" href="{% url 'product_list' %}"><div class="oem-cat-img oem-cat-emoji" aria-hidden="true">🌴</div><h3>Dates &amp; Figs</h3><p>Naturally sweet treats.</p></a>
+        <a class="oem-cat" href="{% url 'product_list' %}"><div class="oem-cat-img oem-cat-emoji" aria-hidden="true">🥥</div><h3>Seeds &amp; Mixes</h3><p>Seeds and ready-to-eat mixes.</p></a>
+        <a class="oem-cat" href="{% url 'product_list' %}"><div class="oem-cat-img oem-cat-emoji" aria-hidden="true">🎁</div><h3>Gift Packs</h3><p>Packs for festivals and gifting.</p></a>
+        {% endfor %}
+      </div>
+      <div class="oem-center">
+        <a class="oem-btn" href="{% url 'product_list' %}">View all products</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY OWNEATMART -->
+  <section class="oem-section oem-values">
+    <div class="oem-wrap">
+      <div class="oem-head">
+        <div class="oem-eyebrow" style="color:#bfe7c7">Why OWNEATMART</div>
+        <h2>Shopping made simple</h2>
+        <p>From your cart to your doorstep.</p>
+      </div>
+      <div class="oem-values-grid">
+        <div class="oem-value"><i class="fas fa-leaf" aria-hidden="true"></i><h3>Carefully selected</h3><p>Dry fruits and nuts chosen for taste and quality.</p></div>
+        <div class="oem-value"><i class="fas fa-box-open" aria-hidden="true"></i><h3>Neatly packed</h3><p>Packed to arrive tidy and protected.</p></div>
+        <div class="oem-value"><i class="fas fa-lock" aria-hidden="true"></i><h3>Secure payment</h3><p>Pay online through a trusted payment gateway.</p></div>
+        <div class="oem-value"><i class="fas fa-truck" aria-hidden="true"></i><h3>Home delivery</h3><p>Get your order delivered and track it from your account.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LATEST PRODUCTS (live from the store) -->
+  {% if all_products %}
+  <section class="oem-section" id="products">
+    <div class="oem-wrap">
+      <div class="oem-head">
+        <div class="oem-eyebrow">Our products</div>
+        <h2>Latest additions</h2>
+        <p>Newly added to the store.</p>
+      </div>
+      <div class="row g-3 oem-products">
+          {% for item in all_products|slice:":8" %}
+          <div class="col-6 col-md-4 col-lg-3 product-item">
+            {% include 'home/components/product_card.html' %}
+          </div>
+          {% endfor %}
+      </div>
+      <div class="oem-center">
+        <a class="oem-btn oem-btn--outline" href="{% url 'product_list' %}?sort=newest">See all new products</a>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- HOW IT WORKS -->
+  <section class="oem-section oem-section--tint" id="how">
+    <div class="oem-wrap">
+      <div class="oem-head">
+        <div class="oem-eyebrow">Simple shopping</div>
+        <h2>How OWNEATMART works</h2>
+        <p>Four easy steps from browsing to delivery.</p>
+      </div>
+      <div class="oem-how">
+        <div class="oem-step"><div class="oem-num">1</div><h3>Create your account</h3><p>Sign up and log in with your mobile number and OTP.</p></div>
+        <div class="oem-step"><div class="oem-num">2</div><h3>Choose your products</h3><p>Pick products and pack sizes, then add them to your cart.</p></div>
+        <div class="oem-step"><div class="oem-num">3</div><h3>Pay securely</h3><p>Pay online through the secure payment gateway.</p></div>
+        <div class="oem-step"><div class="oem-num">4</div><h3>Get it delivered</h3><p>Receive your order at your address and follow its status.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CALL TO ACTION -->
+  <section class="oem-section oem-cta">
+    <div class="oem-wrap">
+      <h2>Ready to order?</h2>
+      <p>Browse the full range of dry fruits and nuts.</p>
+      <div class="oem-actions">
+        <a class="oem-btn oem-btn--gold" href="{% url 'product_list' %}">Shop Categories</a>
+        {% if not user.is_authenticated %}
+        <a class="oem-btn oem-btn--outline" href="{% url 'login' %}">Log in</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="oem-section" id="newsletter">
+    <div class="oem-wrap">
+      <div class="oem-news-box" style="margin:0 auto">
+        <h2>Get updates from OWNEATMART</h2>
+        <p>New products and offers, sent to your inbox.</p>
+        <form class="oem-news-form" method="post" action="{% url 'newsletter_subscribe' %}">
+          {% csrf_token %}
+          <input type="email" name="email" required placeholder="Your email address" aria-label="Email address">
+          <button class="oem-btn" type="submit">Subscribe</button>
+          <label class="oem-consent"><input type="checkbox" name="consent" value="yes" required> I agree to receive email updates from OWNEATMART.</label>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Products — OWNEATMART Admin{% endblock %}
+{% block page_title %}Products{% endblock %}
+{% block content %}
+<div class="admin-table-wrap">
+  <div class="table-header">
+    <h6><i class="fas fa-box me-2"></i>{{ products|length }} Products</h6>
+    <div class="d-flex gap-2">
+      <button id="bulkDeleteBtn" class="btn btn-danger btn-sm d-none" disabled><i class="fas fa-trash me-1"></i>Delete Selected</button>
+      <a href="{% url 'adm_product_form' %}" class="btn btn-dark btn-sm"><i class="fas fa-plus me-1"></i>Add Product</a></div>
+  </div>
+  <form method="get" class="p-3 bg-light bg-opacity-50 border-bottom">
+    <div class="row g-2">
+      <div class="col-lg-3"><input type="text" name="q" class="form-control form-control-sm" placeholder="Search name, SKU..." value="{{ q }}"></div>
+      <div class="col-lg-2">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All Status</option><option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+          <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+          <option value="delisted" {% if status_filter == 'delisted' %}selected{% endif %}>Delisted</option>
+        </select>
+      </div>
+      <div class="col-lg-2">
+        <select name="brand" class="form-select form-select-sm">
+          <option value="">All Brands</option>{% for b in brands %}<option value="{{ b.id }}" {% if brand_filter == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2">
+        <select name="category" class="form-select form-select-sm">
+          <option value="">All Categories</option>{% for c in categories %}<option value="{{ c.id }}" {% if category_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-1">
+        <select name="gender" class="form-select form-select-sm">
+          <option value="">All</option>{% for g in gender_choices %}<option value="{{ g }}" {% if gender_filter == g %}selected{% endif %}>{{ g|title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 d-flex gap-1">
+        <button type="submit" class="btn btn-dark btn-sm flex-fill"><i class="fas fa-search"></i></button>
+        <a href="{% url 'adm_product_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>
+      </div>
+    </div>
+  </form>
+  <form id="bulkDeleteForm" method="post" action="{% url 'adm_product_bulk_delete' %}">{% csrf_token %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th style="width:40px;"><input type="checkbox" id="selectAll" class="form-check-input"></th><th style="width:52px;"></th><th>SKU</th><th>Name</th><th>Brand</th><th>Category</th><th>Gender</th><th>Status</th><th>Stock</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td><input type="checkbox" name="product_ids" value="{{ p.id }}" class="form-check-input product-select"></td>
+          <td>{% if p.image %}<img src="{{ p.image }}" class="product-thumb" alt="">{% else %}<div class="product-thumb d-flex align-items-center justify-content-center text-muted" style="background:#f0f0f0;"><i class="fas fa-box fa-sm"></i></div>{% endif %}</td>
+          <td class="small text-muted font-monospace">{{ p.sku }}</td>
+          <td class="fw-medium small">{{ p.name|truncatechars:45 }}</td>
+          <td class="small">{{ p.brand }}</td>
+          <td class="small text-muted">{{ p.category }}</td>
+          <td class="small">{{ p.gender|default:'-' }}</td>
+          <td><span class="status-badge {{ p.status }}">{{ p.status }}</span></td>
+          <td class="small">{{ p.total_stock }}</td>
+          <td class="text-end">
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item small" href="{% url 'product_detail' p.id %}" target="_blank"><i class="fas fa-eye me-2"></i>View</a></li>
+                <li><a class="dropdown-item small" href="{% url 'adm_product_edit' p.id %}"><i class="fas fa-edit me-2"></i>Edit</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item small text-danger" href="{% url 'adm_product_action' p.id 'delete' %}" data-confirm="Permanently delete {{ p.name }}? This cannot be undone."><i class="fas fa-trash me-2"></i>Delete</a></li>
+              </ul>
+            </div>
+          </td>
+        </tr>
+        {% empty %}<tr><td colspan="10" class="empty-state"><i class="fas fa-box-open"></i>No products found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  </form>{# close bulk delete form #}
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const selectAll = document.getElementById('selectAll');
+  const checkboxes = document.querySelectorAll('.product-select');
+  const bulkBtn = document.getElementById('bulkDeleteBtn');
+
+  function updateBulkBtn() {
+    const checked = document.querySelectorAll('.product-select:checked');
+    if (checked.length > 0) {
+      bulkBtn.classList.remove('d-none');
+      bulkBtn.disabled = false;
+      bulkBtn.textContent = 'Delete (' + checked.length + ')';
+    } else {
+      bulkBtn.classList.add('d-none');
+      bulkBtn.disabled = true;
+    }
+  }
+
+  selectAll.addEventListener('change', function() {
+    checkboxes.forEach(cb => cb.checked = this.checked);
+    updateBulkBtn();
+  });
+
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', updateBulkBtn);
+  });
+
+  bulkBtn.addEventListener('click', function(e) {
+    e.preventDefault();
+    const count = document.querySelectorAll('.product-select:checked').length;
+    if (confirm('Permanently delete ' + count + ' products? This cannot be undone.')) {
+      document.getElementById('bulkDeleteForm').submit();
+    }
+  });
+
+  document.querySelectorAll('[data-confirm]').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+      if (!confirm(this.dataset.confirm)) {
+        e.preventDefault();
+      }
+    });
+  });
+});
+</script>
+{% endblock %}

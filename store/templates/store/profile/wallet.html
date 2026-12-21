@@ -1,0 +1,87 @@
+{% load store_extras %}
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 overflow-hidden" style="background: #000;">
+            <div class="card-body p-4 text-center text-white">
+                <div class="mb-2"><i class="fas fa-wallet fa-3x text-white-50"></i></div>
+                <p class="text-white-50 small mb-1">Available Balance</p>
+                <h2 class="fw-bold mb-0 text-white">₹{{ wallet.balance|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body p-4 d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-dark d-flex align-items-center justify-content-center flex-shrink-0" style="width: 56px; height: 56px;">
+                    <i class="fas fa-gift text-white fa-lg"></i>
+                </div>
+                <div>
+                    <p class="text-muted small mb-0">Total Cashback Earned</p>
+                    <h5 class="fw-bold mb-0">₹{{ wallet.total_cashback|floatformat:2 }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body p-4 d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-dark d-flex align-items-center justify-content-center flex-shrink-0" style="width: 56px; height: 56px;">
+                    <i class="fas fa-arrow-right text-white fa-lg"></i>
+                </div>
+                <div>
+                    <p class="text-muted small mb-0">Cashback Used</p>
+                    <h5 class="fw-bold mb-0">₹{{ wallet.used_cashback|floatformat:2 }}</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white border-bottom py-3 px-4">
+        <h5 class="fw-bold mb-0"><i class="fas fa-history me-2"></i>Transaction History</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if wallet_transactions %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3 small">Date</th>
+                        <th class="py-3 small">Type</th>
+                        <th class="py-3 small">Description</th>
+                        <th class="pe-4 py-3 small text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in wallet_transactions %}
+                    <tr>
+                        <td class="ps-4 py-3 text-nowrap small text-muted">{{ txn.created_at|date:"d M Y, h:i A" }}</td>
+                        <td class="py-3">
+                            {% if txn.transaction_type == 'credit' or txn.transaction_type == 'cashback' %}
+                            <span class="badge bg-dark rounded-pill px-3 py-1"><i class="fas fa-plus-circle me-1"></i>{{ txn.get_transaction_type_display }}</span>
+                            {% elif txn.transaction_type == 'debit' %}
+                            <span class="badge bg-secondary rounded-pill px-3 py-1"><i class="fas fa-minus-circle me-1"></i>{{ txn.get_transaction_type_display }}</span>
+                            {% else %}
+                            <span class="badge bg-light text-dark rounded-pill px-3 py-1">{{ txn.get_transaction_type_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 small">{{ txn.description|default:"-" }}</td>
+                        <td class="pe-4 py-3 text-end fw-semibold">
+                            {% if txn.transaction_type == 'credit' or txn.transaction_type == 'cashback' %}+{% else %}-{% endif %}₹{{ txn.amount|floatformat:2 }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="mb-3"><i class="fas fa-receipt fa-4x text-muted"></i></div>
+            <h5 class="text-muted">No transactions yet</h5>
+            <p class="text-muted mb-0">Your wallet transactions will appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>

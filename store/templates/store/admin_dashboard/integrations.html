@@ -1,0 +1,160 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Integrations — OWNEATMART Admin{% endblock %}
+{% block page_title %}Integrations{% endblock %}
+
+{% block extra_head %}
+<link href="{% static 'css/integrations.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="integrations-page">
+  <div class="integration-hero">
+    <div class="integration-hero-copy">
+      <h1><i class="fas fa-plug-circle-check me-2"></i>Integrations</h1>
+      <p>Connect and manage every service your store works with. Connection status is based on real verification, not saved credentials alone.</p>
+    </div>
+    <div class="integration-hero-actions">
+      <label class="integration-search">
+        <i class="fas fa-magnifying-glass"></i>
+        <input type="search" id="integrationSearch" placeholder="Search integrations..." aria-label="Search integrations">
+      </label>
+      <button type="button" class="btn btn-sm btn-dark" data-bs-toggle="offcanvas" data-bs-target="#addIntegrationDrawer">
+        <i class="fas fa-plus me-1"></i> Add Integration
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="detectEnvBtn" title="Detect credentials already configured in .env">
+        <i class="fas fa-magnifying-glass-arrow-right me-1"></i> Detect from .env
+      </button>
+    </div>
+  </div>
+
+  <div class="integration-summary">
+    <span><strong>{{ total_count }}</strong> integrations available</span>
+    <span class="integration-summary-dot"></span>
+    <span><i class="fas fa-shield-halved me-1"></i> Credentials encrypted at rest</span>
+    <span class="integration-summary-dot"></span>
+    <span>Last status shown only after a connection test</span>
+  </div>
+
+  {% for category in categories %}
+  <section class="integration-section" data-integration-section>
+    <div class="integration-section-head">
+      <span class="integration-section-icon" style="--section-color:{{ category.color }};"><i class="{{ category.icon }}"></i></span>
+      <div class="flex-grow-1">
+        <h2>{{ category.name }}</h2>
+        <p>{{ category.description }}</p>
+      </div>
+      <span class="integration-count">{{ category.integrations|length }}</span>
+    </div>
+
+    <div class="integration-grid">
+      {% for item in category.integrations %}
+      <a href="{% url 'adm_integration_detail' item.slug %}"
+         class="integration-card {% if item.connection.state == 'connected' %}connected{% endif %}"
+         data-integration-card
+         data-search="{{ item.name|lower }} {{ item.provider|lower }} {{ item.category_display|lower }}">
+        <span class="integration-logo"
+              style="--logo-color:{{ item.logo_color }};">
+          {% if item.logo %}
+            <img src="{{ item.logo }}" alt="{{ item.name }} logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+            <span class="integration-logo-fallback" style="display:none;">{{ item.logo_text|default:item.name|slice:':2'|upper }}</span>
+          {% else %}
+            <span class="integration-logo-fallback">
+              {% if item.logo_icon %}<i class="{{ item.logo_icon }}"></i>{% else %}{{ item.logo_text|default:item.name|slice:':2'|upper }}{% endif %}
+            </span>
+          {% endif %}
+        </span>
+        <span class="integration-card-body">
+          <span class="integration-name">{{ item.name }}</span>
+          <span class="integration-provider">{{ item.provider|default:item.category_display }}</span>
+          <span class="integration-status status-{{ item.connection.state }}">
+            <i class="fas fa-circle"></i> {{ item.connection.label }}
+          </span>
+        </span>
+        {% if item.connection.state == 'connected' %}
+        <span class="integration-check" title="Connection verified"><i class="fas fa-circle-check"></i></span>
+        {% endif %}
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% empty %}
+  <div class="integration-empty">No integrations have been configured yet.</div>
+  {% endfor %}
+  <div class="integration-no-results" id="integrationNoResults" hidden>No integrations match your search.</div>
+</div>
+
+<!-- Add integration drawer -->
+<div class="offcanvas offcanvas-end integration-drawer" tabindex="-1" id="addIntegrationDrawer" aria-labelledby="addIntegrationTitle">
+  <div class="offcanvas-header">
+    <div>
+      <h5 class="offcanvas-title" id="addIntegrationTitle">Add New Integration</h5>
+      <p class="small text-muted mb-0">Define the provider and the credential fields admins will fill in.</p>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form id="addIntegrationForm" novalidate>
+      <div class="row g-3">
+        <div class="col-12"><label class="form-label">Integration Name <span class="text-danger">*</span></label>
+          <input class="form-control form-control-sm" name="name" required placeholder="e.g. My ERP"></div>
+        <div class="col-md-7"><label class="form-label">Provider Name</label>
+          <input class="form-control form-control-sm" name="provider" placeholder="Company / service name"></div>
+        <div class="col-md-5"><label class="form-label">Category</label>
+          <select class="form-select form-select-sm" name="category">
+            {% for value, label in category_choices %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+          </select></div>
+        <div class="col-md-6"><label class="form-label">Integration Logo</label>
+          <input class="form-control form-control-sm" name="logo" placeholder="/static/images/logo.png or https://..."></div>
+        <div class="col-md-6"><label class="form-label">Logo Text / Monogram</label>
+          <input class="form-control form-control-sm" name="logo_text" maxlength="6" placeholder="MY"></div>
+        <div class="col-12"><label class="form-label">Description</label>
+          <textarea class="form-control form-control-sm" name="description" rows="2" placeholder="What does this integration do?"></textarea></div>
+        <div class="col-12"><label class="form-label">API Endpoint</label>
+          <input class="form-control form-control-sm" name="api_endpoint" placeholder="https://api.example.com"></div>
+        <div class="col-md-6"><label class="form-label">Environment</label>
+          <select class="form-select form-select-sm" name="environment">
+            <option value="development">Testing / Development</option>
+            <option value="production">Production</option>
+          </select></div>
+        <div class="col-md-6"><label class="form-label">Status</label>
+          <select class="form-select form-select-sm" name="status">
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select></div>
+      </div>
+
+      <hr class="my-4">
+      <div class="d-flex align-items-center justify-content-between mb-2">
+        <h6 class="fw-bold mb-0">Configuration Fields</h6>
+        <button type="button" class="btn btn-sm btn-outline-dark" id="addConfigFieldBtn"><i class="fas fa-plus me-1"></i> Add field</button>
+      </div>
+      <p class="text-muted small">Add the keys this provider needs, e.g. <code>api_key</code>, <code>api_secret</code>, <code>sender_id</code>.</p>
+      <div id="configFieldRows"></div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-dark flex-fill">Save Integration</button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Env detection result -->
+<div class="modal fade" id="envDetectModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title fw-bold"><i class="fas fa-file-import me-2"></i>Detected from .env</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body"><div id="envDetectBody" class="small"></div></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-sm btn-dark" id="importEnvBtn"><i class="fas fa-file-import me-1"></i> Import into encrypted storage</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/integrations.js' %}"></script>
+{% endblock %}

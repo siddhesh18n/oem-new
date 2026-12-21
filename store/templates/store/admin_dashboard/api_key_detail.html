@@ -1,0 +1,151 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}{{ config.name }} — API Keys — OWNEATMART Admin{% endblock %}
+{% block page_title %}{{ config.name }}{% endblock %}
+
+{% block extra_head %}
+<link href="{% static 'css/api_keys.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="apikey-page">
+  <div class="apikey-crumb">
+    <a href="{% url 'adm_api_key_list' %}"><i class="fas fa-arrow-left me-1"></i> API Keys Management</a>
+    <span class="mx-2">/</span><span>{{ config.name }}</span>
+  </div>
+
+  <div class="apikey-heading">
+    <div>
+      <h1><span class="apikey-provider-icon"><i class="fas fa-key"></i></span>{{ config.name }}</h1>
+      <p>{{ config.get_provider_display }} integration ·
+        {% if config.is_active %}<span class="apikey-badge on">Active</span>{% else %}<span class="apikey-badge off">Inactive</span>{% endif %}
+        {% if config.environment == 'production' %}<span class="apikey-badge prod">Production</span>{% else %}<span class="apikey-badge dev">Development</span>{% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+      <button type="button" class="btn btn-sm btn-accent" id="apiKeyTestBtn"><i class="fas fa-plug me-1"></i> Test Connection</button>
+      <button type="button" class="btn btn-sm btn-outline-secondary" id="apiKeyStatusToggle">
+        <i class="fas fa-power-off me-1"></i> {% if config.is_active %}Deactivate{% else %}Activate{% endif %}
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#apiKeyDeleteModal">
+        <i class="fas fa-trash me-1"></i> Delete
+      </button>
+    </div>
+  </div>
+
+  <div class="apikey-test-result" id="apiKeyTestResult" role="status">
+    <i class="fas fa-circle-info me-2"></i><span id="apiKeyTestMessage"></span>
+  </div>
+
+  <div class="apikey-card">
+    <div class="apikey-card-header"><h2><i class="fas fa-circle-info me-2"></i>Configuration details</h2></div>
+    <div class="apikey-meta-grid">
+      <div class="apikey-meta-item"><span>Provider</span><strong>{{ config.get_provider_display }}</strong></div>
+      <div class="apikey-meta-item"><span>Environment</span><strong>{{ config.get_environment_display }}</strong></div>
+      <div class="apikey-meta-item"><span>Status</span><strong>{% if config.is_active %}Active{% else %}Inactive{% endif %}</strong></div>
+      <div class="apikey-meta-item"><span>API URL / Endpoint</span><strong>{{ config.api_url|default:'Not set' }}</strong></div>
+      <div class="apikey-meta-item"><span>Created</span><strong>{{ config.created_at|date:'M d, Y H:i' }}</strong></div>
+      <div class="apikey-meta-item"><span>Last updated</span><strong>{{ config.updated_at|date:'M d, Y H:i' }}</strong></div>
+      <div class="apikey-meta-item"><span>Created by</span><strong>{{ config.created_by|default:'System' }}</strong></div>
+      <div class="apikey-meta-item"><span>Last tested</span><strong>{{ config.last_tested_at|date:'M d, Y H:i'|default:'Never' }}</strong></div>
+      <div class="apikey-meta-item"><span>Test result</span><strong>
+        {% if config.last_test_status == 'success' %}<span class="apikey-badge on">Successful</span>
+        {% elif config.last_test_status == 'failed' %}<span class="apikey-badge failed">Failed</span>
+        {% else %}Not tested{% endif %}
+      </strong></div>
+    </div>
+    {% if config.description %}
+    <div class="mt-3">
+      <span class="text-muted small text-uppercase">Description</span>
+      <p class="small mb-0">{{ config.description|linebreaksbr }}</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="apikey-card">
+    <div class="apikey-card-header">
+      <h2><i class="fas fa-lock me-2"></i>Stored credentials</h2>
+      <span class="text-muted small">Masked for your protection{% if not can_reveal %} · view access restricted{% endif %}</span>
+    </div>
+    <div>
+      {% for row in secret_rows %}
+      <div class="apikey-secret-row">
+        <span class="apikey-secret-label">{{ row.label }}</span>
+        <span class="apikey-secret-value" data-secret-value="{{ row.field }}">{{ row.masked|default:'Not configured' }}</span>
+        <div class="apikey-secret-actions">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-reveal="{{ row.field }}"
+                  title="Show / Hide" {% if not can_reveal %}disabled{% endif %}><i class="fas fa-eye"></i></button>
+          <button type="button" class="btn btn-sm btn-outline-primary" data-copy="{{ row.field }}"
+                  title="Copy credential" {% if not can_reveal %}disabled{% endif %}><i class="fas fa-copy"></i></button>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="text-muted small mt-3 mb-0"><i class="fas fa-shield-alt me-1"></i> Credentials are encrypted in the database. Reveal and copy actions are recorded in the audit log.</p>
+  </div>
+
+  <div class="apikey-card">
+    <div class="apikey-card-header">
+      <h2><i class="fas fa-edit me-2"></i>Update configuration</h2>
+      <span class="text-muted small">Leave credential fields blank to keep the saved value</span>
+    </div>
+    <form id="apiKeyEditForm" novalidate>
+      {% include 'store/admin_dashboard/api_key_form_fields.html' with providers=providers config=config %}
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-dark"><i class="fas fa-save me-1"></i> Save Changes</button>
+        <a href="{% url 'adm_api_key_list' %}" class="btn btn-outline-secondary">Cancel</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="apikey-card">
+    <div class="apikey-card-header"><h2><i class="fas fa-history me-2"></i>Change history</h2></div>
+    {% if audit_logs %}
+    <div class="apikey-table-wrap apikey-audit">
+      <table class="table table-sm mb-0">
+        <thead><tr><th>When</th><th>Action</th><th>User</th><th>IP address</th><th>Details</th></tr></thead>
+        <tbody>
+          {% for log in audit_logs %}
+          <tr>
+            <td class="text-muted">{{ log.created_at|date:'M d, Y H:i' }}</td>
+            <td>{{ log.action }}</td>
+            <td>{{ log.user }}</td>
+            <td class="text-muted">{{ log.ip_address|default:'—' }}</td>
+            <td class="text-muted small">{% for key, value in log.details.items %}{{ key }}: {{ value }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}<p class="text-muted small mb-0">No changes recorded yet.</p>{% endif %}
+  </div>
+</div>
+
+<div class="modal fade" id="apiKeyDeleteModal" tabindex="-1" aria-labelledby="apiKeyDeleteTitle">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold" id="apiKeyDeleteTitle"><i class="fas fa-triangle-exclamation text-danger me-2"></i>Delete API configuration</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small mb-2">Permanently delete <strong>{{ config.name }}</strong> and its encrypted credentials? This cannot be undone.</p>
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="apiKeyPurgeEnv">
+          <label class="form-check-label small" for="apiKeyPurgeEnv">Also remove credentials from <code>.env</code></label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-sm btn-danger" id="apiKeyDeleteConfirm"><i class="fas fa-trash me-1"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ config_data|json_script:"apiKeyData" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/api_keys.js' %}"></script>
+{% endblock %}

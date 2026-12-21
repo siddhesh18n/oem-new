@@ -1,0 +1,65 @@
+{% extends 'store/store_dashboard/base.html' %}
+{% load static %}
+{% block title %}Orders — {{ store.store_id }}{% endblock %}
+{% block page_title %}Assigned Orders{% endblock %}
+{% block content %}
+<div class="admin-table-wrap">
+  <div class="table-header">
+    <h6><i class="fas fa-shopping-cart me-2"></i>{{ orders|length }} Orders</h6>
+    <form method="get" class="d-flex gap-2">
+      <select name="status" class="form-select form-select-sm" style="width:150px;" onchange="this.form.submit()">
+        <option value="">All Status</option>
+        {% for s, label in status_options %}
+        <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      {% if status_filter %}<a href="{% url 'store_dashboard_orders' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>{% endif %}
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Order #</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Date</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for order in orders %}
+        <tr>
+          <td><a href="{% url 'store_dashboard_order_detail' order.id %}" class="font-monospace">{{ order.order_number }}</a></td>
+          <td class="small">{{ order.user.get_full_name|default:order.user.email }}</td>
+          <td class="small">
+            {% for item in order.items.all %}
+            {{ item.product.name }}{% if item.variant %} ({{ item.variant.size|default:'' }} {{ item.variant.color|default:'' }}){% endif %} x{{ item.quantity }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </td>
+          <td>₹{{ order.total_amount|floatformat:0 }}</td>
+          <td>
+            <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'shipped' %}info{% elif order.status == 'processing' %}primary{% elif order.status == 'confirmed' %}secondary{% else %}warning{% endif %}">
+              {{ order.status }}
+            </span>
+          </td>
+          <td class="small">{{ order.created_at|date:"d M Y" }}</td>
+          <td>
+            {% if order.store_can_process %}
+            <form method="post" action="{% url 'store_dashboard_orders' %}?action=update_status" class="d-inline-flex gap-1">
+              {% csrf_token %}
+              <input type="hidden" name="order_id" value="{{ order.id }}">
+              <select name="status" class="form-select form-select-sm" style="width:auto;">
+                {% for action in order.store_actions %}
+                <option value="{{ action.value }}">{{ action.label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit" class="btn btn-sm btn-outline-primary"><i class="fas fa-check"></i></button>
+            </form>
+            {% elif not order.allocated_at %}
+            <span class="text-muted small">Awaiting allocation</span>
+            {% else %}
+            <span class="text-muted small">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty-state">No orders assigned to your store.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

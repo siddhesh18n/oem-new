@@ -1,0 +1,198 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard - OWNEATMART{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 fw-bold">Admin Dashboard</h1>
+        <div class="d-flex gap-2">
+            <a href="{% url 'admin:product_import' %}" class="btn btn-dark btn-sm">
+                <i class="fas fa-file-import me-2"></i>Import Products
+            </a>
+            <a href="{% url 'admin:bulk_image_upload' %}" class="btn btn-outline-dark btn-sm">
+                <i class="fas fa-images me-2"></i>Bulk Upload
+            </a>
+            <a href="/admin/" class="btn btn-outline-secondary btn-sm" target="_blank">
+                <i class="fas fa-external-link-alt me-2"></i>Django Admin
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+            <div class="card bg-dark text-white p-3">
+                <h6 class="small text-uppercase opacity-75">Orders</h6>
+                <h3 class="fw-bold mb-0">{{ total_orders }}</h3>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+            <div class="card bg-dark text-white p-3">
+                <h6 class="small text-uppercase opacity-75">Products</h6>
+                <h3 class="fw-bold mb-0">{{ total_products }}</h3>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+            <div class="card bg-dark text-white p-3">
+                <h6 class="small text-uppercase opacity-75">Variants</h6>
+                <h3 class="fw-bold mb-0">{{ total_variants }}</h3>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+            <div class="card bg-secondary text-white p-3">
+                <h6 class="small text-uppercase opacity-75">Out of Stock</h6>
+                <h3 class="fw-bold mb-0">{{ out_of_stock_variants }}</h3>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+            <div class="card bg-dark text-white p-3">
+                <h6 class="small text-uppercase opacity-75">Users</h6>
+                <h3 class="fw-bold mb-0">{{ total_users }}</h3>
+            </div>
+        </div>
+        <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+            <div class="card bg-dark text-white p-3">
+                <h6 class="small text-uppercase opacity-75">Revenue</h6>
+                <h3 class="fw-bold mb-0">₹{{ total_revenue|floatformat:0 }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Orders -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-semibold">Recent Orders</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Order</th>
+                                    <th>Customer</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td class="small">{{ order.order_number }}</td>
+                                    <td class="small">{{ order.user.username }}</td>
+                                    <td class="small">₹{{ order.total_amount|floatformat:2 }}</td>
+                                    <td>
+                                        <span class="badge {% if order.status == 'delivered' %}bg-success{% elif order.status == 'cancelled' %}bg-danger{% elif order.status == 'shipped' %}bg-info{% else %}bg-warning text-dark{% endif %}">
+                                            {{ order.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="4" class="text-center py-3 text-muted">No orders yet.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Variants -->
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 fw-semibold">Low Stock - Variants</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Color</th>
+                                    <th>Size</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for v in low_stock_variants %}
+                                <tr>
+                                    <td class="small">{{ v.product.name|truncatechars:20 }}</td>
+                                    <td class="small">{{ v.color|default:'-' }}</td>
+                                    <td class="small">{{ v.size|default:'-' }}</td>
+                                    <td><span class="badge bg-danger">{{ v.stock }}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="4" class="text-center py-3 text-muted">All stocked up!</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Low Stock Products -->
+        <div class="col-lg-3">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 fw-semibold">Low Stock - Products</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for p in low_stock_products %}
+                                <tr>
+                                    <td class="small">{{ p.name|truncatechars:30 }}</td>
+                                    <td><span class="badge bg-danger">{{ p.stock }}</span></td>
+                                </tr>
+                                {% empty %}
+                                <tr><td colspan="2" class="text-center py-3 text-muted">All stocked up!</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Import -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0 fw-semibold">Quick Import</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data" class="row g-3 align-items-end">
+                        {% csrf_token %}
+                        <div class="col-lg-4">
+                            <label class="form-label small fw-semibold">Upload Excel/CSV</label>
+                            <input type="file" name="import_file" class="form-control form-control-sm" accept=".csv,.xlsx" required>
+                        </div>
+                        <div class="col-lg-2">
+                            <button type="submit" class="btn btn-dark btn-sm w-100">
+                                <i class="fas fa-upload me-2"></i>Import
+                            </button>
+                        </div>
+                        <div class="col-lg-6">
+                            <small class="text-muted">Supported: .xlsx, .csv | Columns: SKU, Product Name, Brand, Category, Color, Size, Price, MRP, Stock, Image URL</small>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

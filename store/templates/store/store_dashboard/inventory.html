@@ -1,0 +1,46 @@
+{% extends 'store/store_dashboard/base.html' %}
+{% load static %}
+{% block title %}Inventory — {{ store.store_id }}{% endblock %}
+{% block page_title %}Store Inventory{% endblock %}
+{% block content %}
+<div class="admin-table-wrap">
+  <div class="table-header">
+    <h6><i class="fas fa-warehouse me-2"></i>{{ inventory|length }} Items</h6>
+    <form method="get" class="d-flex gap-2">
+      <input type="text" name="q" class="form-control form-control-sm" placeholder="Search SKU, barcode, product..." value="{{ q }}" style="width:220px;">
+      <button type="submit" class="btn btn-dark btn-sm"><i class="fas fa-search"></i></button>
+      {% if q %}<a href="{% url 'store_dashboard_inventory' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>{% endif %}
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>SKU</th><th>Product</th><th>Color</th><th>Size</th><th>Barcode</th><th>Store Stock</th><th>Mapped Branch</th><th>Total Stock</th></tr></thead>
+      <tbody>
+        {% for item in inventory %}
+        <tr>
+          <td class="font-monospace small">{{ item.sku }}</td>
+          <td class="small">{{ item.variant.product.name|truncatechars:35 }}</td>
+          <td class="small">{% if item.color %}<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:{{ item.color.hex_code }};vertical-align:middle;"></span> {{ item.color.name }}{% elif item.variant.color %}<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:{{ item.variant.color.hex_code }};vertical-align:middle;"></span> {{ item.variant.color.name }}{% else %}-{% endif %}</td>
+          <td class="small">{% if item.size %}{{ item.size.name }}{% elif item.variant.size %}{{ item.variant.size.name }}{% else %}-{% endif %}</td>
+          <td class="font-monospace small text-muted">{{ item.variant.barcode|default:'-' }}</td>
+          <td>{{ item.quantity }}</td>
+          <td>{{ item.branch_quantity }}</td>
+          <td>
+            {% if item.total_quantity <= 0 %}
+            <span class="badge bg-danger">0</span>
+            {% elif item.total_quantity <= 5 %}
+            <span class="badge bg-warning text-dark">{{ item.total_quantity }}</span>
+            {% else %}
+            <span class="badge bg-success">{{ item.total_quantity }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="8" class="empty-state">No inventory items found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="small text-muted mb-0 mt-2">Inventory is view-only for store accounts. Ask an administrator to correct stock counts.</p>
+</div>
+{% endblock %}

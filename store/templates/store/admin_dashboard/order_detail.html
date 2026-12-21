@@ -1,0 +1,218 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Order #{{ order.order_number }} — OWNEATMART Admin{% endblock %}
+{% block page_title %}Order #{{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="admin-table-wrap">
+      <div class="table-header"><h6><i class="fas fa-box me-2"></i>Order Items</h6></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Product</th><th>Variant</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td class="small fw-medium">{{ item.product.name|truncatechars:40 }}</td>
+              <td class="small">{% if item.variant %}{{ item.variant.color|default:'' }} {{ item.variant.size|default:'' }}{% else %}{{ item.color }} {{ item.size }}{% endif %}</td>
+              <td>{{ item.quantity }}</td>
+              <td>₹{{ item.price|floatformat:0 }}</td>
+              <td>₹{{ item.price|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot><tr><th colspan="4" class="text-end">Total</th><th>₹{{ order.total_amount|floatformat:0 }}</th></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="admin-table-wrap mt-3">
+      <div class="table-header"><h6><i class="fas fa-ship me-2"></i>Shiprocket</h6></div>
+      <div class="card-body">
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+          {% if not order.shiprocket_order_id and not order.shipment_id and order.status != 'cancelled' and order.assigned_store %}
+          <form method="post" action="{% url 'adm_create_shipment' order.id %}" onsubmit="return confirm('Pack this order and create its Shiprocket shipment?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-dark">
+              <i class="fas fa-box me-1"></i>Pack Order &amp; Create Shipment
+            </button>
+          </form>
+          {% endif %}
+          {% if order.shiprocket_order_id and not order.awb_code and order.status != 'cancelled' %}
+          <form method="post" action="{% url 'adm_retry_shiprocket_shipment' order.id %}" onsubmit="return confirm('Retry courier assignment and continue generating the shipment documents?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-primary">
+              <i class="fas fa-redo me-1"></i>Retry Shipment Processing
+            </button>
+          </form>
+          {% endif %}
+          {% if order.shipment_id or order.awb_code %}
+          <a href="{% url 'adm_sync_tracking' order.id %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-sync me-1"></i>Sync Tracking
+          </a>
+          {% endif %}
+          {% if order.assigned_store and not order.shipment_id %}
+          <a href="{% url 'adm_courier_serviceability' order.id %}" class="btn btn-sm btn-outline-secondary">
+            <i class="fas fa-truck me-1"></i>Check Couriers
+          </a>
+          {% endif %}
+          {% if order.shipment_id and order.awb_code %}
+          {% if not order.pickup_status or order.pickup_status == 'failed' %}
+          <form method="post" action="{% url 'adm_generate_pickup' order.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary">
+              <i class="fas fa-box me-1"></i>Schedule Pickup
+            </button>
+          </form>
+          {% endif %}
+          {% endif %}
+          {% if order.shipment_id and order.awb_code and not manifest_url %}
+          <form method="post" action="{% url 'adm_generate_manifest' order.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary">
+              <i class="fas fa-file-alt me-1"></i>Generate Manifest
+            </button>
+          </form>
+          {% endif %}
+          {% if order.shipment_id and order.awb_code and not order.label_url %}
+          <form method="post" action="{% url 'adm_generate_label' order.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary">
+              <i class="fas fa-tag me-1"></i>Generate Label
+            </button>
+          </form>
+          {% endif %}
+          {% if order.shiprocket_order_id and not order.invoice_url %}
+          <form method="post" action="{% url 'adm_generate_invoice' order.id %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-secondary">
+              <i class="fas fa-file-invoice me-1"></i>Generate Invoice
+            </button>
+          </form>
+          {% endif %}
+          {% if order.shiprocket_order_id and order.status != 'delivered' and order.shipping_status != 'delivered' and order.shipping_status != 'cancelled' %}
+          <form method="post" action="{% url 'adm_cancel_reallocate_shipment' order.id %}" onsubmit="return confirm('Cancel this Shiprocket shipment, restore its stock, and automatically reallocate the order?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger">
+              <i class="fas fa-times me-1"></i>Cancel Shipment &amp; Reallocate
+            </button>
+          </form>
+          {% endif %}
+        </div>
+        {% if order.shiprocket_order_id or order.shipment_id or order.awb_code or order.courier_id %}
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <thead><tr><th>Field</th><th>Value</th></tr></thead>
+            <tbody>
+              {% if order.shiprocket_order_id %}<tr><td>Shiprocket Order ID</td><td>{{ order.shiprocket_order_id }}</td></tr>{% endif %}
+              {% if order.shipment_id %}<tr><td>Shipment ID</td><td>{{ order.shipment_id }}</td></tr>{% endif %}
+              {% if order.awb_code %}<tr><td>AWB Code</td><td><strong>{{ order.awb_code }}</strong></td></tr>{% endif %}
+              {% if order.courier_name %}<tr><td>Courier Name</td><td>{{ order.courier_name }}</td></tr>{% endif %}
+              {% if order.courier_id %}<tr><td>Courier ID</td><td>{{ order.courier_id }}</td></tr>{% endif %}
+              {% if order.estimated_shipping_cost != None %}<tr><td>Estimated Shipping Charge</td><td>₹{{ order.estimated_shipping_cost }} <small class="text-muted">Estimate; final billed amount may differ.</small></td></tr>{% endif %}
+              {% if order.tracking_number %}<tr><td>Tracking Number</td><td>{{ order.tracking_number }}</td></tr>{% endif %}
+              <tr><td>Shipping Status</td>
+                <td>
+                  {% if order.shipping_status %}
+                  <span class="badge bg-{% if order.shipping_status == 'delivered' %}success{% elif order.shipping_status == 'in_transit' or order.shipping_status == 'out_for_delivery' %}info{% elif order.shipping_status == 'picked_up' %}warning{% elif order.shipping_status == 'shipment_created' %}primary{% elif order.shipping_status == 'rto' or order.shipping_status == 'cancelled' %}danger{% else %}secondary{% endif %}">
+                    {{ order.shipping_status|title }}
+                  </span>
+                  {% else %}-{% endif %}
+                </td>
+              </tr>
+              {% if order.tracking_url %}
+              <tr><td>Tracking URL</td><td><a href="{{ order.tracking_url }}" target="_blank">Track <i class="fas fa-external-link-alt"></i></a></td></tr>
+              {% endif %}
+              {% if order.label_url %}
+              <tr><td>Label</td><td><a href="{{ order.label_url }}" target="_blank" class="btn btn-sm btn-outline-secondary">Download Label</a></td></tr>
+              {% endif %}
+              {% if order.invoice_url %}
+              <tr><td>Invoice</td><td><a href="{{ order.invoice_url }}" target="_blank" class="btn btn-sm btn-outline-secondary">Download Invoice</a></td></tr>
+              {% endif %}
+              {% if manifest_url %}
+              <tr><td>Manifest</td><td><a href="{{ manifest_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">Download Manifest</a></td></tr>
+              {% endif %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0">No Shiprocket data yet. Pack the order to send it to Shiprocket.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="admin-form-card mb-3">
+      <h6 class="fw-bold mb-3"><i class="fas fa-truck me-2"></i>Update Status</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <select name="status" class="form-select">
+            {% for s, label in order.STATUS_CHOICES %}
+            {% if s != 'cancelled' %}
+            <option value="{{ s }}" {% if order.status == s %}selected{% endif %}>{{ label }}</option>
+            {% endif %}
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-dark w-100"><i class="fas fa-sync me-2"></i>Update</button>
+      </form>
+    </div>
+
+    <div class="admin-form-card mb-3">
+      <h6 class="fw-bold mb-3"><i class="fas fa-store me-2"></i>Assigned Store</h6>
+      {% if order.assigned_store %}
+      <table class="table table-sm">
+        <tr><th class="small text-muted">Store</th><td>{{ order.assigned_store.manager_name }}</td></tr>
+        <tr><th class="small text-muted">Store ID</th><td><code>{{ order.assigned_store.store_id }}</code></td></tr>
+        <tr><th class="small text-muted">Email</th><td>{{ order.assigned_store.email }}</td></tr>
+        <tr><th class="small text-muted">Phone</th><td>{{ order.assigned_store.phone }}</td></tr>
+      </table>
+      {% if order.reassigned_from %}
+      <p class="small text-muted mb-0">Reassigned from: {{ order.reassigned_from.manager_name }}</p>
+      {% endif %}
+      <div class="d-flex gap-2 mt-2 flex-wrap">
+        <a href="{% url 'adm_reassign_order' order.id %}" class="btn btn-sm btn-outline-primary">
+          <i class="fas fa-exchange-alt me-1"></i>Reassign
+        </a>
+        {% if order.status == 'cancelled' or order.status == 'pending' or order.is_backorder %}
+        <a href="{% url 'adm_auto_reassign_order' order.id %}" class="btn btn-sm btn-outline-success" onclick="return confirm('Auto-reassign to the best store with stock?')">
+          <i class="fas fa-magic me-1"></i>Auto-Reassign
+        </a>
+        {% endif %}
+      </div>
+      {% else %}
+      <p class="text-muted small mb-2">No store assigned.</p>
+      <div class="d-flex gap-2 mt-2 flex-wrap">
+        <a href="{% url 'adm_reassign_order' order.id %}" class="btn btn-sm btn-outline-primary">
+          <i class="fas fa-exchange-alt me-1"></i>Assign Store
+        </a>
+        <a href="{% url 'adm_auto_reassign_order' order.id %}" class="btn btn-sm btn-outline-success" onclick="return confirm('Auto-assign to the best store with stock?')">
+          <i class="fas fa-magic me-1"></i>Auto-Assign
+        </a>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="admin-form-card mb-3">
+      <h6 class="fw-bold mb-3"><i class="fas fa-info-circle me-2"></i>Customer Details</h6>
+      <table class="table table-sm">
+        <tr><th class="small text-muted">Name</th><td>{{ order.user.get_full_name|default:order.user.username }}</td></tr>
+        <tr><th class="small text-muted">Email</th><td>{{ order.user.email }}</td></tr>
+        <tr><th class="small text-muted">Address</th><td class="small">{{ order.shipping_address }}, {{ order.shipping_city }}, {{ order.shipping_state }} - {{ order.shipping_zipcode }}</td></tr>
+        <tr><th class="small text-muted">Date</th><td>{{ order.created_at|date:"d M Y H:i" }}</td></tr>
+      </table>
+    </div>
+
+    <div class="admin-form-card">
+      <h6 class="fw-bold mb-3"><i class="fas fa-credit-card me-2"></i>Payment Details</h6>
+      <table class="table table-sm">
+        <tr><th class="small text-muted">Payment Status</th><td><span class="badge bg-{% if order.payment_status == 'completed' %}success{% elif order.payment_status == 'failed' %}danger{% else %}warning{% endif %}">{{ order.payment_status }}</span></td></tr>
+        <tr><th class="small text-muted">Cashfree Order ID</th><td class="small">{{ order.cashfree_order_id|default:'-' }}</td></tr>
+        <tr><th class="small text-muted">Cashfree Ref ID</th><td class="small">{{ order.cashfree_reference_id|default:'-' }}</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

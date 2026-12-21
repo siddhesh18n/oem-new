@@ -1,0 +1,852 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% load store_extras %}
+
+{% block title %}{{ product.meta_title|default:product.name }} - OWNEATMART{% endblock %}
+{% block meta_description %}{{ product.meta_description|default:product.description|truncatewords:30 }}{% endblock %}
+{% block meta_keywords %}{{ product.meta_keywords }}{% endblock %}
+{% block og_title %}{{ product.name }} - OWNEATMART{% endblock %}
+{% block og_description %}{{ product.meta_description|default:product.description|truncatewords:30 }}{% endblock %}
+{% block og_image %}
+<meta property="og:image" content="{% if product_images %}{{ product_images.0 }}{% endif %}">
+<meta property="og:image:width" content="600">
+<meta property="og:image:height" content="600">
+<meta property="og:type" content="product">
+<meta property="product:price:amount" content="{{ detail_price }}">
+<meta property="product:price:currency" content="INR">
+{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_url %}{% if seo_canonical %}{{ seo_canonical }}{% else %}{{ request.build_absolute_uri }}{% endif %}{% endblock %}
+{% block twitter_card %}product{% endblock %}
+{% block twitter_extra %}
+<meta name="twitter:title" content="{{ product.name }} - OWNEATMART">
+<meta name="twitter:description" content="{{ product.meta_description|default:product.description|truncatewords:30 }}">
+<meta name="twitter:image" content="{% if product_images %}{{ product_images.0 }}{% endif %}">
+{% endblock %}
+{% block extra_head %}
+{% endblock %}
+{% block extra_schema %}
+{% if seo_product_schema %}
+<script type="application/ld+json">{{ seo_product_schema|to_json|safe }}</script>
+{% endif %}
+{% if seo_breadcrumb_schema %}
+<script type="application/ld+json">{{ seo_breadcrumb_schema|to_json|safe }}</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container py-3">
+  <!-- Breadcrumb -->
+  <nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+      <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-decoration-none">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'product_list' %}" class="text-decoration-none">Products</a></li>
+      {% if main_category %}
+      <li class="breadcrumb-item"><a href="{% url 'product_list' %}?main_category={{ main_category.id }}" class="text-decoration-none">{{ main_category.name }}</a></li>
+      {% endif %}
+      {% if sub_category %}
+      <li class="breadcrumb-item active">{{ sub_category.name }}</li>
+      {% endif %}
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <!-- ──────── GALLERY ──────── -->
+    <div class="col-lg-7">
+      <div class="gallery-wrap">
+        <div class="main-img-wrap image-zoom-container" id="zoom-container">
+          <img id="main-image"
+               src="{% if product_images %}{{ product_images.0 }}{% else %}{% static 'images/placeholder-product.svg' %}{% endif %}"
+               class="img-fluid w-100"
+               alt="{{ product.name }}"
+               style="max-height:600px;object-fit:contain;cursor:crosshair;">
+          <span class="discount-flag badge bg-danger fs-6" id="discount-badge-main" {% if not detail_discount %}style="display:none"{% endif %}>
+            -{{ detail_discount }}%
+          </span>
+        </div>
+        <div class="thumb-strip d-flex gap-2 mt-2 pb-1 overflow-auto" id="thumbnail-list">
+          {% for img in product_images %}
+          <img src="{{ img }}"
+               class="thumb-img rounded border {% if forloop.first %}active{% endif %}"
+               style="width:64px;height:64px;object-fit:cover;cursor:pointer;flex-shrink:0;border-radius:6px;"
+               onclick="switchImage(this, '{{ img|escapejs }}')"
+               data-src="{{ img }}"
+               loading="lazy">
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ──────── PRODUCT INFO ──────── -->
+    <div class="col-lg-5">
+      <div class="product-info" data-product-id="{{ product.id }}">
+        <!-- Brand -->
+        <p class="brand-name mb-1" id="product-brand"{% if not product.brand_ref and not product.brand %} style="display:none"{% endif %}>{{ product.brand_ref.name|default:product.brand }}</p>
+
+        <!-- Name -->
+        <h1 class="product-title h4 fw-bold mb-2" id="product-title">{{ product.name }}</h1>
+
+        <!-- Rating -->
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <div class="rating-stars text-warning small">
+            {% for i in "12345" %}
+              {% if forloop.counter <= avg_rating %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star"></i>{% endif %}
+            {% endfor %}
+          </div>
+          <span class="text-muted small">({{ reviews|length }} review{{ reviews|length|pluralize }})</span>
+        </div>
+
+        <!-- Price -->
+        <div class="price-block d-flex align-items-baseline gap-2 mb-3">
+          <span class="current-price h3 fw-bold mb-0"           id="variant-price">₹{{ detail_price|floatformat:2 }}</span>
+          <span class="old-price text-muted text-decoration-line-through" id="variant-mrp" {% if not detail_discount %}style="display:none"{% endif %}>₹{{ detail_mrp|floatformat:2 }}</span>
+          <span class="discount-badge badge bg-danger" id="variant-discount" {% if not detail_discount %}style="display:none"{% endif %}>-{{ detail_discount }}%</span>
+        </div>
+
+        <hr class="my-3">
+
+        <!-- Size Selector -->
+        <div class="mb-3" id="size-section">
+          <div class="d-flex align-items-center mb-2">
+            <span class="fw-semibold small text-uppercase me-1">Pack size:</span>
+            <span class="small fw-medium" id="selected-size-label">Select</span>
+          </div>
+          <div class="d-flex flex-wrap gap-2" id="size-options">
+            {% for s in size_data %}
+            <button type="button"
+                    class="size-btn btn {% if s.available %}btn-outline-secondary{% else %}btn-outline-secondary oos{% endif %}"
+                    data-size-id="{{ s.id }}"
+                    data-size-name="{{ s.name }}">
+              {{ s.name }}
+            </button>
+            {% empty %}
+            <span class="text-muted small">No pack sizes available</span>
+            {% endfor %}
+          </div>
+          {% if product.size_chart or size_chart %}
+          <div class="mt-2">
+            <a href="javascript:void(0)" class="size-chart-link small text-decoration-underline" onclick="openSizeChart()">
+              <i class="fas fa-ruler me-1"></i>Size Chart
+            </a>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Colour Selector (hidden when the product has no colours) -->
+        <div class="mb-3"{% if not color_options %} style="display:none"{% endif %}>
+          <div class="d-flex align-items-center mb-2">
+            <span class="fw-semibold small text-uppercase me-1">Color:</span>
+            <span class="small fw-medium" id="selected-color-label">Select</span>
+          </div>
+          <div class="d-flex flex-wrap gap-2" id="color-swatches">
+            {% for option in color_options %}
+            <button type="button"
+                    class="color-product-option{% if option.product_id == product.id and option.name == selected_color_name %} active{% endif %}"
+                    data-product-id="{{ option.product_id }}"
+                    data-product-url="{{ option.url }}"
+                    data-color-id="{{ option.color_id|default:'' }}"
+                    data-color-name="{{ option.name }}"
+                    title="{{ option.name }}"
+                    aria-label="Select {{ option.name }} color"
+                    aria-pressed="{% if option.product_id == product.id and option.name == selected_color_name %}true{% else %}false{% endif %}">
+              {% if option.images %}
+              <img src="{{ option.images.0 }}" alt="{{ option.name }}" loading="lazy">
+              {% else %}
+              <span class="color-product-placeholder">{{ option.name|slice:":1" }}</span>
+              {% endif %}
+            </button>
+            {% endfor %}
+          </div>
+        </div>
+        {{ color_options_data|json_script:"product-color-options" }}
+
+        <!-- Size Chart Modal -->
+        <div class="modal fade" id="sizeChartModal" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content border-0 rounded-3">
+              <div class="modal-header border-0">
+                <h6 class="modal-title fw-bold">Size Chart</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+              </div>
+              <div class="modal-body text-center p-3">
+                <img id="sizeChartImage" src="" alt="Size Chart" class="img-fluid" style="max-height:70vh;object-fit:contain;">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="my-3">
+
+        <!-- Stock -->
+        <div class="d-flex align-items-center gap-2 mb-3">
+          <span class="stock-dot" id="stock-indicator" style="background:#6c757d;"></span>
+          <span class="small fw-medium" id="stock-text">Select Pack Size</span>
+        </div>
+
+        <!-- Actions -->
+        <div class="d-grid gap-2 mb-3">
+          {% if user.is_authenticated %}
+          <button id="add-to-cart-btn"
+                  class="btn btn-dark btn-lg py-3 fw-semibold add-cart-btn" disabled>
+            <i class="fas fa-shopping-bag me-2"></i>Select Pack Size
+          </button>
+          <button data-product-id="{{ product.id }}" onclick="toggleWishlist(parseInt(this.dataset.productId, 10), this)" class="btn btn-outline-dark btn-lg py-3 fw-semibold wishlist-btn-page{% if is_in_wishlist %} active{% endif %}">
+            <i class="{% if is_in_wishlist %}fas{% else %}far{% endif %} fa-heart me-2"></i>Add to Wishlist
+          </button>
+          {% else %}
+          <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-dark btn-lg py-3 fw-semibold add-cart-btn">
+            <i class="fas fa-shopping-bag me-2"></i>Login to Buy
+          </a>
+          <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-outline-dark btn-lg py-3 fw-semibold wishlist-btn-page">
+            <i class="far fa-heart me-2"></i>Add to Wishlist
+          </a>
+          {% endif %}
+        </div>
+
+        <!-- Shipping info -->
+        <div class="d-flex flex-wrap align-items-center gap-3 small text-muted mb-3 shipping-badges">
+          <span><i class="fas fa-truck me-1"></i>Home delivery</span>
+          <span><i class="fas fa-lock me-1"></i>Secure payment</span>
+          <span><i class="fas fa-route me-1"></i>Order tracking</span>
+        </div>
+
+        <hr class="my-3">
+
+        <!-- Description -->
+        <div class="mb-3">
+          <h6 class="fw-bold small text-uppercase mb-1">Description</h6>
+          <p class="text-muted small mb-0" id="product-description">{{ product.description|default:'No description available.'|safe }}</p>
+        </div>
+
+        <!-- Details -->
+        <div class="details-grid small">
+          <div class="detail-row" id="variant-gender-row"{% if not product.gender %} style="display:none"{% endif %}><span class="text-muted">Gender</span><span class="fw-medium" id="variant-gender">{{ product.gender }}</span></div>
+          <div class="detail-row"><span class="text-muted">SKU</span><span class="fw-medium" id="sku-text">{{ initial_sku }}</span></div>
+          <div class="detail-row" style="display:none"><span class="text-muted">Barcode</span><span class="fw-medium" id="variant-barcode">{{ initial_barcode|default:'-' }}</span></div>
+          <div class="detail-row" id="variant-product-details-row"{% if not product.product_details %} style="display:none"{% endif %}><span class="text-muted">Details</span><span class="fw-medium" id="variant-product-details">{{ product.product_details }}</span></div>
+          <!-- {% if product.hsn_code %}
+          <div class="detail-row"><span class="text-muted">HSN</span><span class="fw-medium" id="variant-hsn">{{ product.hsn_code }}</span></div>
+          {% endif %} -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────── REVIEWS ──────── -->
+  <div class="row mt-5">
+    <div class="col-12">
+      <h5 class="fw-bold mb-3 section-title">Customer Reviews</h5>
+      {% if reviews %}
+      <div class="row g-3">
+        {% for review in reviews %}
+        <div class="col-md-6">
+          <div class="review-card border rounded p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-1">
+              <h6 class="fw-semibold mb-0">{{ review.user.first_name }} {{ review.user.last_name }}</h6>
+              <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+            </div>
+            <div class="text-warning small mb-2">
+              {% for i in "12345" %}{% if forloop.counter <= review.rating %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star"></i>{% endif %}{% endfor %}
+            </div>
+            <p class="text-muted small mb-0">{{ review.comment }}</p>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-4 bg-light rounded"><p class="text-muted mb-0">No reviews yet. Be the first to review!</p></div>
+      {% endif %}
+      {% if user.is_authenticated and not user.is_staff and has_purchased %}
+      <div class="mt-3"><a href="{% url 'add_review' product.id %}" class="btn btn-outline-dark btn-sm"><i class="fas fa-edit me-1"></i>Write a Review</a></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ──────── RELATED PRODUCTS ──────── -->
+  {% if related_products %}
+  <div class="row mt-5">
+    <div class="col-12">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <h5 class="fw-bold mb-0 section-title">You Might Also Like</h5>
+        <a href="{% url 'product_list' %}" class="btn btn-outline-dark btn-sm">View All</a>
+      </div>
+      <div class="related-products-grid">
+        {% for p in related_products %}
+        <div class="related-product-item">
+          {% with images=p.all_images %}
+          {% if images|length > 1 %}
+          {% include 'home/components/product_card.html' with item=p hover=images.1 price=p.min_variant_price maxp=p.max_variant_price %}
+          {% else %}
+          {% include 'home/components/product_card.html' with item=p price=p.min_variant_price maxp=p.max_variant_price %}
+          {% endif %}
+          {% endwith %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<style>
+
+/* ── Gallery ── */
+.gallery-wrap .main-img-wrap {
+  position:relative;overflow:hidden;border-radius:12px;background:#f8f9fa;border:1px solid #eee;
+}
+.gallery-wrap .discount-flag {
+  position:absolute;top:12px;left:12px;z-index:2;
+}
+.thumb-strip::-webkit-scrollbar {
+  height:4px;
+}
+.thumb-strip::-webkit-scrollbar-thumb {
+  background:#dee2e6;border-radius:4px;
+}
+.thumb-img {transition:all 0.2s;border-color:#dee2e6 !important;}
+.thumb-img:hover {transform:scale(1.05);}
+.thumb-img.active {border-color:#000 !important;box-shadow:0 0 0 1px #000;}
+
+/* ── Brand ── */
+.brand-name {font-size:0.8rem;font-weight:600;letter-spacing:0.5px;text-transform:uppercase;color:#e74c3c;}
+
+/* ── Price ── */
+.current-price {color:#e74c3c;}
+.old-price {font-size:0.95rem;}
+.discount-badge {font-size:0.75rem;}
+
+/* ── Color product thumbnails ── */
+.color-product-option {
+  width:64px;height:64px;padding:3px;border:2px solid #ddd;border-radius:8px;
+  background:#fff;cursor:pointer;overflow:hidden;transition:border-color 0.2s,transform 0.2s;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.color-product-option:hover {transform:translateY(-2px);border-color:#777;}
+.color-product-option.active {border:2px solid #111;box-shadow:0 0 0 1px #111;}
+.color-product-option img {display:block;width:100%;height:100%;object-fit:cover;border-radius:5px;}
+.color-product-placeholder {font-size:1rem;font-weight:600;color:#555;}
+
+/* ── Size Buttons ── */
+.size-btn {
+  min-width:44px;height:38px;font-size:0.85rem;font-weight:600;
+  border-radius:8px;padding:0.25rem 0.6rem;transition:all 0.15s;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+.size-btn:hover:not(:disabled):not(.btn-dark) {border-color:#000;background:#f8f8f8;}
+.size-btn.btn-dark {background:#000;border-color:#000;color:#fff;}
+.size-btn.oos {opacity:0.35;text-decoration:line-through;cursor:not-allowed;pointer-events:none;}
+
+/* ── Stock ── */
+.stock-dot {width:10px;height:10px;border-radius:50%;display:inline-block;}
+
+/* ── Cart Button ── */
+.add-cart-btn {border-radius:8px;font-size:1rem;}
+.wishlist-btn-page {border-radius:8px;font-size:1rem;}
+
+/* ── Shipping ── */
+.shipping-badges span i {width:16px;text-align:center;}
+
+/* ── Details Grid ── */
+.details-grid {display:grid;gap:4px 0;}
+.detail-row {display:flex;gap:8px;}
+.detail-row .text-muted {min-width:80px;}
+
+/* ── Review Card ── */
+.review-card {border-color:#eee !important;border-radius:10px;}
+
+/* ── Section Title ── */
+.section-title {position:relative;padding-bottom:8px;}
+.section-title::after {content:'';position:absolute;bottom:0;left:0;width:40px;height:2px;background:#000;border-radius:2px;}
+
+/* ── Responsive ── */
+@media (max-width:991.98px) {
+  .gallery-wrap .main-img-wrap img {max-height:400px !important;}
+}
+@media (max-width:575.98px) {
+  .gallery-wrap .main-img-wrap img {max-height:300px !important;}
+  .color-product-option {width:56px;height:56px;}
+  .size-btn {min-width:40px;height:34px;font-size:0.8rem;}
+}
+
+.related-products-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:20px;
+}
+.related-product-item {min-width:0;}
+@media (max-width:991.98px) {
+  .related-products-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+}
+@media (max-width:768px) {
+  .related-products-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+}
+</style>
+
+<script>
+/* ── State ── */
+var selectedColorId = null;
+var selectedSizeId = null;
+var currentVariantId = null;
+var selectedSkuProductId = null;
+var selectedColorName = null;
+var selectedSizeName = null;
+var selectedStockAvailable = false;
+var productId = {{ product.id }};
+var productSku = '{{ product_family_sku|escapejs }}';
+var hasSkuColors = {% if has_sku_colors %}true{% else %}false{% endif %};
+var csrfToken = '{{ csrf_token }}';
+var colorSizeMap = {};
+var colorOptionData = JSON.parse(document.getElementById('product-color-options').textContent);
+
+/* ── Helpers ── */
+function renderThumbnails(images) {
+  var list = document.getElementById('thumbnail-list');
+  if (!list) return;
+  if (!images || images.length === 0) { list.innerHTML = ''; return; }
+  var unique = [];
+  var seen = {};
+  images.forEach(function(url) {
+    if (url && !seen[url]) { seen[url] = 1; unique.push(url); }
+  });
+  var thumbnails = unique.map(function(url, i) {
+    var image = document.createElement('img');
+    image.src = url;
+    image.className = 'thumb-img rounded border' + (i === 0 ? ' active' : '');
+    image.style.cssText = 'width:64px;height:64px;object-fit:cover;cursor:pointer;flex-shrink:0;border-radius:6px;';
+    image.loading = 'lazy';
+    image.addEventListener('click', function() { switchImage(this, url); });
+    return image;
+  });
+  list.innerHTML = '';
+  thumbnails.forEach(function(image) { list.appendChild(image); });
+}
+
+function switchImage(el, src) {
+  document.getElementById('main-image').src = src;
+  document.querySelectorAll('.thumb-img').forEach(function(t) { t.classList.remove('active'); });
+  if (el) el.classList.add('active');
+}
+
+function updateAddToCartButton() {
+  var btn = document.getElementById('add-to-cart-btn');
+  if (!btn) return;
+  if ((selectedSizeId || selectedSizeName) && selectedStockAvailable && (currentVariantId || selectedSkuProductId)) {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fas fa-shopping-bag me-2"></i>Add to Cart';
+  } else if ((selectedSizeId || selectedSizeName) && !currentVariantId && !selectedSkuProductId) {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-shopping-bag me-2"></i>Checking...';
+  } else {
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-shopping-bag me-2"></i>Select Pack Size';
+  }
+}
+
+function selectColorOption(btn, updateHistory) {
+  var targetProductId = parseInt(btn.getAttribute('data-product-id'));
+  var targetUrl = btn.getAttribute('data-product-url');
+  if (targetProductId !== productId) {
+    window.location.assign(targetUrl);
+    return;
+  }
+
+  document.querySelectorAll('#color-swatches .color-product-option').forEach(function(option) {
+    option.classList.remove('active');
+    option.setAttribute('aria-pressed', 'false');
+  });
+  btn.classList.add('active');
+  btn.setAttribute('aria-pressed', 'true');
+
+  selectedColorName = btn.getAttribute('data-color-name');
+  var colorIdValue = btn.getAttribute('data-color-id');
+  selectedColorId = colorIdValue ? parseInt(colorIdValue, 10) : null;
+  document.getElementById('selected-color-label').textContent = selectedColorName;
+  selectedSizeId = null;
+  selectedSizeName = null;
+  selectedStockAvailable = false;
+  currentVariantId = null;
+  selectedSkuProductId = null;
+  document.getElementById('selected-size-label').textContent = 'Select';
+  document.getElementById('stock-indicator').style.background = '#6c757d';
+  document.getElementById('stock-text').textContent = 'Select Pack Size';
+
+  var colorData = colorOptionData.find(function(option) {
+    return option.product_id === targetProductId &&
+      option.name.toLowerCase() === selectedColorName.toLowerCase();
+  });
+  if (colorData && colorData.images && colorData.images.length) {
+    document.getElementById('main-image').src = colorData.images[0];
+    document.getElementById('main-image').alt = '{{ product.name|escapejs }} - ' + selectedColorName;
+    renderThumbnails(colorData.images);
+  } else {
+    document.getElementById('main-image').src = '{% static 'images/placeholder-product.svg' %}';
+    renderThumbnails([]);
+  }
+
+  if (selectedColorId && updateHistory) {
+    var url = new URL(window.location.href);
+    url.searchParams.set('color_id', selectedColorId);
+    window.history.pushState({colorId: selectedColorId}, '', url);
+  }
+  updateAddToCartButton();
+
+  if (hasSkuColors && productSku) {
+    document.getElementById('size-options').innerHTML = '<div class="spinner-border spinner-border-sm text-secondary me-2" role="status"></div><span class="text-muted small">Loading sizes...</span>';
+    fetchSkuSizesForColor(selectedColorName);
+  } else if (selectedColorId) {
+    fetchSizesForColor(selectedColorId);
+  }
+}
+
+document.querySelectorAll('#color-swatches .color-product-option').forEach(function(btn) {
+  btn.addEventListener('click', function(event) {
+    event.preventDefault();
+    selectColorOption(this, true);
+  });
+});
+
+/* ── SKU: fetch sizes for colour ── */
+function fetchSkuSizesForColor(colorName) {
+  var url = '/api/product-variants/' + encodeURIComponent(productSku) + '/' + encodeURIComponent(colorName) + '/';
+  fetch(url)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var container = document.getElementById('size-options');
+      if (data.sizes && data.sizes.length > 0) {
+        colorSizeMap[colorName] = data.sizes.map(function(s) { return s; });
+        colorSizeMap[colorName + '_images'] = data.images || [];
+        colorSizeMap[colorName + '_price'] = data.sale_price;
+        colorSizeMap[colorName + '_mrp'] = data.price;
+        container.innerHTML = data.sizes.map(function(s) {
+          var cls = 'size-btn btn ' + (s.available ? 'btn-outline-secondary' : 'btn-outline-secondary oos');
+          return '<button type="button" class="' + cls + '" data-size="' + s.size + '" data-stock="' + s.stock + '">' + s.size + '</button>';
+        }).join('');
+        attachSkuSizeHandlers(colorName);
+        var firstAvail = container.querySelector('.size-btn:not(.oos)');
+        if (firstAvail) firstAvail.click();
+      } else {
+        container.innerHTML = '<span class="text-muted small">No pack sizes available</span>';
+        document.getElementById('stock-text').textContent = 'Out of Stock';
+        document.getElementById('stock-indicator').style.background = '#dc3545';
+      }
+    })
+    .catch(function() {
+      document.getElementById('stock-text').textContent = 'Error loading sizes';
+      document.getElementById('stock-indicator').style.background = '#dc3545';
+    });
+}
+
+/* ── SKU: size click handlers ── */
+function attachSkuSizeHandlers(colorName) {
+  document.querySelectorAll('#size-options .size-btn:not(.oos)').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      document.querySelectorAll('#size-options .size-btn').forEach(function(b) {
+        b.classList.remove('btn-dark');
+        b.classList.add('btn-outline-secondary');
+      });
+      this.classList.remove('btn-outline-secondary');
+      this.classList.add('btn-dark');
+
+      selectedSizeName = this.getAttribute('data-size');
+      document.getElementById('selected-size-label').textContent = selectedSizeName;
+      document.getElementById('stock-text').textContent = 'Checking...';
+      var stockData = colorSizeMap[colorName] || [];
+      var match = stockData.find(function(s) { return s.size === selectedSizeName; });
+
+      if (match) {
+        var stockCount = match.stock || 0;
+        selectedSkuProductId = match.product_id || productId;
+        currentVariantId = match.variant_id || null;
+        selectedSizeId = match.size_id || null;
+        selectedStockAvailable = stockCount > 0;
+        if (stockCount > 0) {
+          document.getElementById('stock-indicator').style.background = '#198754';
+          document.getElementById('stock-text').textContent = 'In Stock (' + stockCount + ' available)';
+        } else {
+          document.getElementById('stock-indicator').style.background = '#dc3545';
+          document.getElementById('stock-text').textContent = 'Out of Stock';
+        }
+        var salePrice = match.price || colorSizeMap[colorName + '_price'] || '0';
+        var mrpPrice = match.mrp || colorSizeMap[colorName + '_mrp'] || '0';
+        document.getElementById('variant-price').textContent = '\u20B9' + salePrice;
+        if (match.sku) document.getElementById('sku-text').textContent = match.sku;
+        if (match.barcode) document.getElementById('variant-barcode').textContent = match.barcode;
+        if (match.name) document.getElementById('product-title').textContent = match.name;
+        if (match.brand) document.getElementById('product-brand').textContent = match.brand;
+        var genderElement = document.getElementById('variant-gender');
+        var genderRow = document.getElementById('variant-gender-row');
+        if (genderElement && genderRow) {
+          genderElement.textContent = match.gender || '';
+          genderRow.style.display = match.gender ? '' : 'none';
+        }
+        var descriptionElement = document.getElementById('product-description');
+        if (descriptionElement && match.description) descriptionElement.textContent = match.description;
+        var detailsElement = document.getElementById('variant-product-details');
+        var detailsRow = document.getElementById('variant-product-details-row');
+        if (detailsElement && detailsRow) {
+          detailsElement.textContent = match.product_details || '';
+          detailsRow.style.display = match.product_details ? '' : 'none';
+        }
+        var wishlistButton = document.querySelector('.wishlist-btn-page[data-product-id]');
+        if (wishlistButton) wishlistButton.dataset.productId = selectedSkuProductId;
+        if (parseFloat(mrpPrice) > parseFloat(salePrice)) {
+          document.getElementById('variant-mrp').textContent = '\u20B9' + mrpPrice;
+          document.getElementById('variant-mrp').style.display = '';
+          var discPct = Math.round((1 - parseFloat(salePrice)/parseFloat(mrpPrice)) * 100);
+          document.getElementById('variant-discount').textContent = '-' + discPct + '%';
+          document.getElementById('variant-discount').style.display = '';
+        } else {
+          document.getElementById('variant-mrp').style.display = 'none';
+          document.getElementById('variant-discount').style.display = 'none';
+        }
+      } else {
+        selectedSkuProductId = null;
+        currentVariantId = null;
+        selectedStockAvailable = false;
+        document.getElementById('stock-indicator').style.background = '#dc3545';
+        document.getElementById('stock-text').textContent = 'Not available';
+      }
+      updateAddToCartButton();
+    });
+  });
+}
+
+/* ── Fetch sizes for colour (non-SKU) ── */
+function fetchSizesForColor(colorId) {
+  var url = '/get-available-sizes/?product_id=' + productId + '&color_id=' + colorId;
+  fetch(url)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      var container = document.getElementById('size-options');
+      if (data.sizes && data.sizes.length > 0) {
+        container.innerHTML = data.sizes.map(function(s) {
+          var cls = 'size-btn btn ' + (s.available ? 'btn-outline-secondary' : 'btn-outline-secondary oos');
+          return '<button type="button" class="' + cls + '" data-size-id="' + s.id + '" data-size-name="' + s.name + '">' + s.name + '</button>';
+        }).join('');
+        attachSizeHandlers();
+        var firstAvail = container.querySelector('.size-btn:not(.oos)');
+        if (firstAvail) firstAvail.click();
+      } else {
+        container.innerHTML = '<span class="text-muted small">No pack sizes available</span>';
+        document.getElementById('stock-text').textContent = 'Out of Stock';
+        document.getElementById('stock-indicator').style.background = '#dc3545';
+      }
+    })
+    .catch(function() {
+      document.getElementById('stock-text').textContent = 'Error loading sizes';
+      document.getElementById('stock-indicator').style.background = '#dc3545';
+    });
+}
+
+/* ── Size click handlers ── */
+function attachSizeHandlers() {
+  document.querySelectorAll('#size-options .size-btn:not(.oos)').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      document.querySelectorAll('#size-options .size-btn').forEach(function(b) {
+        b.classList.remove('btn-dark');
+        b.classList.add('btn-outline-secondary');
+      });
+      this.classList.remove('btn-outline-secondary');
+      this.classList.add('btn-dark');
+
+      selectedSizeId = parseInt(this.getAttribute('data-size-id'));
+      selectedSizeName = this.getAttribute('data-size-name');
+      selectedStockAvailable = true;
+      document.getElementById('selected-size-label').textContent = selectedSizeName;
+      document.getElementById('stock-text').textContent = 'Checking...';
+
+      lookupVariant(selectedColorId, selectedSizeId);
+    });
+  });
+}
+
+/* ── Variant lookup ── */
+function lookupVariant(colorId, sizeId) {
+  var params = new URLSearchParams({product_id: productId, size_id: sizeId});
+  if (colorId) params.set('color_id', colorId);
+  var url = '/get-variant/?' + params.toString();
+  fetch(url)
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.found && data.stock > 0) {
+        currentVariantId = data.id;
+        selectedSkuProductId = data.product_id || productId;
+        selectedStockAvailable = true;
+        document.getElementById('variant-price').textContent = '\u20B9' + data.price;
+        document.getElementById('variant-mrp').textContent = '\u20B9' + data.mrp;
+        document.getElementById('variant-discount').textContent = '-' + data.discount + '%';
+        document.getElementById('variant-discount').style.display = data.discount > 0 ? '' : 'none';
+        document.getElementById('variant-mrp').style.display = data.discount > 0 ? '' : 'none';
+        document.getElementById('stock-indicator').style.background = '#198754';
+        document.getElementById('stock-text').textContent = 'In Stock (' + data.stock + ' available)';
+        if (data.barcode) document.getElementById('variant-barcode').textContent = data.barcode;
+        if (data.sku) document.getElementById('sku-text').textContent = data.sku;
+        if (data.images && data.images.length > 0) {
+          document.getElementById('main-image').src = data.images[0];
+          renderThumbnails(data.images);
+        } else if (data.image) {
+          document.getElementById('main-image').src = data.image;
+          renderThumbnails([data.image]);
+        }
+        var badge = document.getElementById('discount-badge-main');
+        if (badge) { badge.textContent = '-' + data.discount + '%'; badge.style.display = data.discount > 0 ? '' : 'none'; }
+      } else if (data.found && data.stock <= 0) {
+        currentVariantId = data.id;
+        selectedSkuProductId = data.product_id || productId;
+        selectedStockAvailable = false;
+        document.getElementById('stock-indicator').style.background = '#dc3545';
+        document.getElementById('stock-text').textContent = 'Out of Stock';
+        document.getElementById('variant-price').textContent = '\u20B9' + data.price;
+        document.getElementById('variant-mrp').textContent = '\u20B9' + data.mrp;
+        document.getElementById('variant-discount').textContent = '-' + data.discount + '%';
+        if (data.images && data.images.length > 0) {
+          document.getElementById('main-image').src = data.images[0];
+          renderThumbnails(data.images);
+        }
+      } else {
+        currentVariantId = null;
+        selectedSkuProductId = null;
+        selectedStockAvailable = false;
+        document.getElementById('stock-indicator').style.background = '#dc3545';
+        document.getElementById('stock-text').textContent = 'Variant not available';
+      }
+      updateAddToCartButton();
+    })
+    .catch(function() {
+      currentVariantId = null;
+      selectedSkuProductId = null;
+      selectedStockAvailable = false;
+      document.getElementById('stock-text').textContent = 'Error loading variant';
+      document.getElementById('stock-indicator').style.background = '#dc3545';
+      updateAddToCartButton();
+    });
+}
+
+/* ── Add to Cart ── */
+document.addEventListener('click', function(e) {
+  var clickedButton = e.target && e.target.closest ? e.target.closest('#add-to-cart-btn') : null;
+  if (clickedButton) {
+    var btn = clickedButton;
+    if (btn.disabled) return;
+    if (!currentVariantId && !selectedSkuProductId) {
+      if (typeof window.WatchStore !== 'undefined' && window.WatchStore.showToast) {
+        window.WatchStore.showToast('Please select a pack size', 'warning');
+      }
+      return;
+    }
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Adding...';
+
+    var cartProductId = selectedSkuProductId || productId;
+    var bodyData = {
+      variant_id: currentVariantId,
+      quantity: 1,
+      size: selectedSizeName || '',
+      color: selectedColorName || ''
+    };
+
+    fetch('/add-to-cart/' + cartProductId + '/', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': csrfToken,
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: JSON.stringify(bodyData)
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data.status === 'ok') {
+        if (typeof window.WatchStore !== 'undefined' && window.WatchStore.showToast) {
+          window.WatchStore.showToast(data.message, 'success');
+        }
+        var badge = document.getElementById('cart-badge');
+        if (badge) { badge.textContent = data.cart_count; if (data.cart_count > 0) badge.style.display = ''; }
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-shopping-bag me-2"></i>Add to Cart';
+      } else {
+        if (typeof window.WatchStore !== 'undefined' && window.WatchStore.showToast) {
+          window.WatchStore.showToast(data.error || 'Failed to add', 'danger');
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-shopping-bag me-2"></i>Add to Cart';
+      }
+    })
+    .catch(function() {
+      if (typeof window.WatchStore !== 'undefined' && window.WatchStore.showToast) {
+        window.WatchStore.showToast('Something went wrong', 'danger');
+      }
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-shopping-bag me-2"></i>Add to Cart';
+    });
+  }
+});
+
+/* ── Wishlist ── */
+function toggleWishlist(pid, btn) {
+  fetch('/add-to-wishlist/' + pid + '/', {
+    method: 'POST',
+    headers: {'X-CSRFToken': csrfToken, 'X-Requested-With': 'XMLHttpRequest'}
+  }).then(function(r) { return r.json(); }).then(function(data) {
+    if (data.status === 'ok') {
+      var msg = data.created ? 'Added to wishlist!' : 'Already in wishlist';
+      var type = data.created ? 'success' : 'info';
+      if (btn) {
+        btn.classList.add('active');
+        var icon = btn.querySelector('i');
+        if (icon) { icon.classList.remove('far'); icon.classList.add('fas'); }
+      }
+      try { updateWishlistCount(); } catch(e) {}
+      if (typeof window.WatchStore !== 'undefined' && window.WatchStore.showToast) {
+        window.WatchStore.showToast(msg, type);
+      }
+    }
+  }).catch(function() {
+    if (typeof window.WatchStore !== 'undefined' && window.WatchStore.showToast) {
+      window.WatchStore.showToast('Something went wrong', 'danger');
+    }
+  });
+}
+
+/* ── Size Chart ── */
+function openSizeChart() {
+  var img = document.getElementById('sizeChartImage');
+  var url = '{{ size_chart|default:product.size_chart|escapejs }}';
+  if (url) {
+    img.src = url;
+    var modal = new bootstrap.Modal(document.getElementById('sizeChartModal'));
+    modal.show();
+  }
+}
+
+/* ── Auto-select first colour on load ── */
+document.addEventListener('DOMContentLoaded', function() {
+  var colorOptions = document.querySelectorAll('#color-swatches .color-product-option');
+  if (!colorOptions.length) {
+    attachSizeHandlers();
+    /* pre-select the first available pack size so the shopper can add to cart straight away */
+    var firstSize = document.querySelector('#size-options .size-btn:not(.oos)');
+    if (firstSize) firstSize.click();
+    return;
+  }
+  var selectedOption = document.querySelector('#color-swatches .color-product-option.active');
+  if (selectedOption) selectColorOption(selectedOption, false);
+});
+
+window.addEventListener('popstate', function() {
+  var url = new URL(window.location.href);
+  var colorId = url.searchParams.get('color_id');
+  var option = Array.from(document.querySelectorAll('#color-swatches .color-product-option')).find(function(btn) {
+    return btn.getAttribute('data-color-id') === colorId;
+  });
+  if (!option && !colorId) {
+    option = Array.from(document.querySelectorAll('#color-swatches .color-product-option')).find(function(btn) {
+      return btn.getAttribute('data-color-name').toLowerCase() === '{{ selected_color_name|escapejs }}'.toLowerCase();
+    });
+  }
+  if (option) selectColorOption(option, false);
+});
+</script>
+{% endblock %}

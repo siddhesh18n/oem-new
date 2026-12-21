@@ -1,0 +1,43 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Inventory — OWNEATMART Admin{% endblock %}
+{% block page_title %}Stock Overview{% endblock %}
+{% block content %}
+<div class="admin-table-wrap">
+  <div class="table-header">
+    <h6><i class="fas fa-warehouse me-2"></i>{{ variants|length }} Variants</h6>
+    <form method="get" class="d-flex gap-2 flex-wrap">
+      <input type="text" name="q" class="form-control form-control-sm" placeholder="Barcode, SKU, product..." value="{{ q }}" style="width:200px;">
+      <select name="store" class="form-select form-select-sm" style="width:150px;">
+        <option value="">All Stores</option>
+        {% for s in stores %}<option value="{{ s.id }}" {% if store_filter == s.id|stringformat:"s" %}selected{% endif %}>{{ s.store_id }}</option>{% endfor %}
+      </select>
+      <button type="submit" class="btn btn-dark btn-sm"><i class="fas fa-search"></i></button>
+      {% if q or store_filter %}<a href="{% url 'adm_inventory' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>{% endif %}
+      <a href="{% url 'adm_inventory_download' %}?q={{ q }}&store={{ store_filter }}" class="btn btn-outline-success btn-sm"><i class="fas fa-file-excel me-1"></i>Download</a>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Barcode</th><th>SKU</th><th>Product</th><th>Color</th><th>Size</th><th>Price</th>
+        {% for s in stores %}<th class="small">{{ s.store_id }}</th>{% endfor %}
+        <th>Total</th></tr></thead>
+      <tbody>
+        {% for v in variants %}
+        <tr>
+          <td class="font-monospace small text-muted">{{ v.barcode|default:'-' }}</td>
+          <td class="font-monospace small">{{ v.sku }}</td>
+          <td class="small">{{ v.product.name|truncatechars:30 }}</td>
+          <td>{% if v.color %}<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:{{ v.color.hex_code }};vertical-align:middle;"></span> {{ v.color.name }}{% else %}-{% endif %}</td>
+          <td class="small">{{ v.size.name|default:'-' }}</td>
+          <td>₹{{ v.price|floatformat:0 }}</td>
+          {% for stock in v.store_stock_values %}<td class="small">{{ stock }}</td>{% endfor %}
+          <td class="fw-medium">{{ v.total_store_stock }}</td>
+        </tr>
+        {% empty %}<tr><td colspan="99" class="empty-state">No variants found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

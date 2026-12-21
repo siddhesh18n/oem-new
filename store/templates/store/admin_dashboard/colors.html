@@ -1,0 +1,51 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Colors — OWNEATMART Admin{% endblock %}
+{% block page_title %}Colors{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="admin-form-card">
+      <h6 class="fw-bold mb-3"><i class="fas fa-plus me-2"></i>New Color</h6>
+      <form method="post" action="{% url 'adm_color_create' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Color Name <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Hex Code</label>
+          <input type="color" name="hex_code" class="form-control form-control-color" value="#000000">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Sort Order</label>
+          <input type="number" name="sort_order" class="form-control" value="0">
+        </div>
+        <button type="submit" class="btn btn-dark w-100"><i class="fas fa-save me-2"></i>Create</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="admin-table-wrap">
+      <div class="table-header"><h6><i class="fas fa-palette me-2"></i>{{ colors|length }} Colors</h6></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Preview</th><th>Name</th><th>Hex Code</th><th>Order</th><th>Variants</th></tr></thead>
+          <tbody>
+            {% for c in colors %}
+            <tr>
+              <td><span style="display:inline-block;width:32px;height:32px;border-radius:50%;background:{{ c.hex_code }};border:2px solid #eee;"></span></td>
+              <td class="fw-medium">{{ c.name }}</td>
+              <td class="font-monospace small">{{ c.hex_code }}</td>
+              <td class="small">{{ c.sort_order }}</td>
+              <td><span class="badge bg-secondary">{{ c.variant_count }}</span></td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="empty-state">No colors yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

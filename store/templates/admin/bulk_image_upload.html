@@ -1,0 +1,59 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block content %}
+<div id="content-main">
+    <div class="module" style="padding:20px;">
+        <h2>Bulk Image Upload</h2>
+        <p>Upload multiple images at once. Images will be automatically assigned to products based on filename matching, or you can select a specific product.</p>
+        
+        <form method="post" enctype="multipart/form-data" style="margin-top:20px;">
+            {% csrf_token %}
+            
+            <div style="margin-bottom:15px;">
+                <label style="font-weight:600;display:block;margin-bottom:5px;">Select Images:</label>
+                <input type="file" name="images" multiple accept="image/*" required
+                       style="padding:10px;border:2px dashed #ccc;border-radius:8px;width:100%;cursor:pointer;">
+                <div style="margin-top:5px;color:#666;font-size:12px;">Supported: JPG, PNG, GIF, WebP</div>
+            </div>
+            
+            <div style="margin-bottom:15px;">
+                <label style="font-weight:600;display:block;margin-bottom:5px;">Assign to Product (optional):</label>
+                <select name="product" style="width:100%;padding:8px;border-radius:6px;border:1px solid #ddd;">
+                    <option value="">-- Auto-detect from filename --</option>
+                    {% for p in form.product.field.queryset.all %}
+                    <option value="{{ p.id }}">{{ p.name }} ({{ p.sku|default:p.id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="margin-bottom:15px;">
+                <label style="font-weight:600;display:block;margin-bottom:5px;">Assign to Color (optional):</label>
+                <select name="color" style="width:100%;padding:8px;border-radius:6px;border:1px solid #ddd;">
+                    <option value="">-- No Color --</option>
+                    {% for c in form.color.field.queryset.all %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div style="margin-top:20px;">
+                <button type="submit" class="button default" style="padding:10px 30px;background:#417690;color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:14px;">
+                    <i class="fas fa-upload"></i> Upload Images
+                </button>
+                <a href=".." style="margin-left:10px;padding:10px 20px;background:#ccc;color:#333;text-decoration:none;border-radius:6px;">Cancel</a>
+            </div>
+        </form>
+        
+        <hr style="margin:30px 0;">
+        
+        <h3>Tips:</h3>
+        <ul style="line-height:2;">
+            <li>Name your image files after the product SKU or name for auto-detection</li>
+            <li>Example: <code>Men-Casual-Shoe-1.jpg</code> will match a product named "Men Casual Shoe"</li>
+            <li>The first image uploaded for a product will be set as primary</li>
+            <li>You can assign colors to images for variant-specific gallery</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}

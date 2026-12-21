@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+{% load store_extras %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}OWNEATMART - Premium Dry Fruits and Nuts{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Shop premium dry fruits and nuts online at OWNEATMART.{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}dry fruits, nuts, almonds, cashews, walnuts, OWNEATMART, buy dry fruits online{% endblock %}">
+    
+    <!-- Open Graph -->
+    <meta property="og:title" content="{% block og_title %}OWNEATMART - Premium Dry Fruits{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Shop premium dry fruits and nuts online at OWNEATMART.{% endblock %}">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:url" content="{% block og_url %}{{ request.build_absolute_uri }}{% endblock %}">
+    <meta property="og:site_name" content="OWNEATMART">
+    <meta property="og:locale" content="en_IN">
+    {% block og_image %}{% endblock %}
+    
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="{% block twitter_card %}summary_large_image{% endblock %}">
+    {% block twitter_extra %}{% endblock %}
+    
+    <!-- Canonical -->
+    <link rel="canonical" href="{% block canonical_url %}{{ seo_canonical|default:request.build_absolute_uri }}{% endblock %}">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23237a43'/%3E%3Ctext x='32' y='45' font-family='Arial' font-size='40' font-weight='900' text-anchor='middle' fill='white'%3EO%3C/text%3E%3C/svg%3E">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- CSRF Token for AJAX -->
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    <link rel="stylesheet" href="{% static 'css/premium-home.css' %}?v=20261106-1">
+    <link rel="stylesheet" href="{% static 'css/profile.css' %}">
+    <link rel="stylesheet" href="{% static 'css/new_arrivals.css' %}?v=20261016-2">
+    <link rel="stylesheet" href="{% static 'css/page_loader.css' %}">
+    <link rel="stylesheet" href="{% static 'css/owneatmart.css' %}?v=20261218-1">
+    
+    <!-- Schema.org Structured Data -->
+    {% if seo_website_schema %}
+    <script type="application/ld+json">{{ seo_website_schema|to_json|safe }}</script>
+    {% endif %}
+    {% if seo_organization_schema %}
+    <script type="application/ld+json">{{ seo_organization_schema|to_json|safe }}</script>
+    {% endif %}
+    {% block extra_schema %}{% endblock %}
+    
+    <style>
+        .offcanvas-header {
+            background: #ffffff;
+            color: #111;
+        }
+        .offcanvas-header .btn-close {
+            filter: none;
+            background: transparent url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23111'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z'/%3e%3c/svg%3e") center/1em auto no-repeat;
+            opacity: 1;
+        }
+        .alert-position { position: fixed; top: 100px; right: 20px; z-index: 1050; min-width: 300px; }
+        #toast-container { position: fixed; top: 100px; right: 20px; z-index: 1060; min-width: 300px; }
+
+
+        /* ── Desktop Navbar ── */
+        @media (min-width: 992px) {
+            #navbarOffcanvas {
+                position: static;
+                transform: none !important;
+                visibility: visible !important;
+                background: #fff !important;
+                z-index: auto;
+                border: none;
+                width: auto;
+            }
+            #navbarOffcanvas .offcanvas-header { display: none; }
+            #navbarOffcanvas .offcanvas-body {
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                padding: 0;
+                overflow: visible;
+            }
+            #navbarOffcanvas .offcanvas-body .navbar-nav.mx-auto {
+                flex: 1;
+                justify-content: center;
+            }
+            .navbar-icons { display: flex !important; align-items: center; gap: 2px; margin-left: 12px; }
+            .navbar-icons .nav-link { padding: 0.5rem !important; }
+            .mobile-only-nav { display: none !important; }
+            .user-menu { position: relative; }
+            .user-menu > .user-menu-dropdown {
+                position: absolute;
+                top: 100%;
+                right: 0;
+                min-width: 200px;
+                background: #fff;
+                border: none;
+                box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.15);
+                border-radius: 0.5rem;
+                padding: 0.5rem 0;
+                display: none;
+                z-index: 1000;
+                list-style: none;
+            }
+            .user-menu:hover > .user-menu-dropdown { display: block; }
+        }
+
+        /* ── Mobile / Offcanvas ── */
+        @media (max-width: 991.98px) {
+            .navbar .container { position: relative; }
+            .navbar-icons { display: none !important; }
+            #navbarOffcanvas .offcanvas-body {
+                display: flex;
+                flex-direction: column;
+                padding: 1.25rem;
+            }
+            #navbarOffcanvas .offcanvas-body .navbar-nav.mx-auto,
+            #navbarOffcanvas .offcanvas-body .navbar-nav {
+                width: 100%;
+            }
+            #navbarOffcanvas .offcanvas-body form.d-flex {
+                width: 100%;
+                margin: 1rem 0;
+            }
+            #navbarOffcanvas .offcanvas-body .navbar-nav .nav-item {
+                border-bottom: 1px solid #E5E7EB;
+            }
+            #navbarOffcanvas .offcanvas-body .navbar-nav .nav-item:last-child {
+                border-bottom: none;
+            }
+            .mega-menu { position: static; width: 100%; box-shadow: none; background: transparent; }
+            .gender-menu .mega-menu.show { max-height: 800px; opacity: 1; padding: 15px 0; overflow: visible; }
+            .mega-menu-cat-list { flex-direction: column; gap: 12px; }
+            .mega-menu-cat-group { flex: none; min-width: auto; }
+            .mega-menu-cat-title { font-size: 0.8rem; }
+            .mega-menu-sub-item { font-size: 0.75rem; padding-left: 12px; }
+            .gender-menu { position: relative !important; }
+
+            /* ── Mobile User Menu ── */
+            .user-menu {
+                position: relative;
+            }
+            .user-menu > .user-menu-dropdown {
+                display: none;
+                list-style: none;
+                padding: 0;
+                margin: 0.25rem 0 0.5rem 0;
+                background: #F7F7F7;
+                border-radius: 0.5rem;
+                border: 1px solid #E5E7EB;
+                overflow: hidden;
+            }
+            .user-menu > .user-menu-dropdown.show { display: block; }
+            .user-menu > .user-menu-dropdown li { border-bottom: 1px solid #E5E7EB; }
+            .user-menu > .user-menu-dropdown li:last-child { border-bottom: none; }
+            .user-menu > .user-menu-dropdown li a {
+                padding: 0.75rem 1rem;
+                font-size: 0.875rem;
+                display: block;
+                text-decoration: none;
+                color: #111;
+                transition: background 0.2s ease;
+            }
+            .user-menu > .user-menu-dropdown li a:hover {
+                background: #fff;
+            }
+            .user-menu > .user-menu-dropdown li hr.dropdown-divider {
+                margin: 0;
+                border-color: #E5E7EB;
+                opacity: 1;
+            }
+        }
+
+        .user-menu > .user-menu-toggle {
+            cursor: pointer;
+            background: transparent !important;
+        }
+        .user-menu > .user-menu-toggle:focus,
+        .user-menu > .user-menu-toggle:active,
+        .user-menu > .user-menu-toggle:hover {
+            background: transparent !important;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        .user-menu > .user-menu-toggle .fa-chevron-down { transition: transform 0.2s; }
+        .user-menu.open > .user-menu-toggle .fa-chevron-down { transform: rotate(180deg); }
+
+        /* ── Search Overlay ── */
+        .search-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(17,17,17,0.95);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .search-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        .search-overlay-content {
+            width: 90%;
+            max-width: 600px;
+            position: relative;
+        }
+        .search-overlay-close {
+            position: absolute;
+            top: -60px;
+            right: 0;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 2.5rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .search-overlay-form {
+            display: flex;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+        }
+        .search-overlay-input {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            padding: 1rem 0;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+        .search-overlay-input::placeholder { color: rgba(255,255,255,0.4); }
+        .search-overlay-submit {
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            padding: 0 1rem;
+            cursor: pointer;
+        }
+    </style>
+
+    <!-- Fly-to-Cart Animation CSS -->
+    <style>
+    .fly-image {
+        position: fixed;
+        width: 90px;
+        height: 90px;
+        border-radius: 18px;
+        object-fit: cover;
+        pointer-events: none;
+        transition: .8s cubic-bezier(.25,.8,.25,1);
+        z-index: 9999;
+    }
+    @keyframes cartBounce {
+        0% { transform: scale(1); }
+        25% { transform: scale(1.3); }
+        50% { transform: scale(0.9); }
+        75% { transform: scale(1.15); }
+        100% { transform: scale(1); }
+    }
+    .cart-bounce { animation: cartBounce .5s ease; }
+    @keyframes flyPulse {
+        0% { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); }
+        70% { box-shadow: 0 0 0 12px rgba(37,99,235,0); }
+        100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); }
+    }
+    .cart-pulse { animation: flyPulse .6s ease; }
+    </style>
+
+    <!-- Chatbot CSS -->
+    <style>
+    .chatbot-fab {
+        position: fixed;
+        bottom: 28px;
+        right: 28px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #111 0%, #333 100%);
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .chatbot-fab:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 28px rgba(0,0,0,0.4);
+    }
+    .chatbot-fab.hidden { display: none; }
+    .chatbot-fab .chatbot-badge {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+        width: 14px;
+        height: 14px;
+        background: #e74c3c;
+        border-radius: 50%;
+        border: 2px solid #fff;
+    }
+
+    .chatbot-window {
+        position: fixed;
+        bottom: 100px;
+        right: 28px;
+        width: 370px;
+        max-width: calc(100vw - 40px);
+        box-sizing: border-box;
+        height: 520px;
+        max-height: calc(100vh - 140px);
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        z-index: 10001;
+        display: none;
+        flex-direction: column;
+        overflow: hidden;
+        font-family: 'Inter', sans-serif;
+    }
+    .chatbot-window.open { display: flex; }
+
+    .chatbot-header {
+        background: linear-gradient(135deg, #111 0%, #333 100%);
+        color: #fff;
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+    }
+    .chatbot-header-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .chatbot-header-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+    }
+    .chatbot-header-info h6 {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+    .chatbot-header-info small {
+        font-size: 0.7rem;
+        opacity: 0.8;
+    }
+    .chatbot-header-close {
+        background: none;
+        border: none;
+        color: #fff;
+        font-size: 1.3rem;
+        cursor: pointer;
+        padding: 0 4px;
+        line-height: 1;
+        opacity: 0.8;
+        transition: opacity 0.2s;
+    }
+    .chatbot-header-close:hover { opacity: 1; }
+
+    .chatbot-messages {
+        flex: 1;
+        min-width: 0;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: #f8f9fa;
+    }
+    .chatbot-messages::-webkit-scrollbar { width: 5px; }
+    .chatbot-messages::-webkit-scrollbar-track { background: transparent; }
+    .chatbot-messages::-webkit-scrollbar-thumb { background: #ccc; border-radius: 10px; }
+
+    .chatbot-msg {
+        max-width: 82%;
+        min-width: 0;
+        padding: 10px 14px;
+        border-radius: 14px;
+        font-size: 0.88rem;
+        line-height: 1.5;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+    .chatbot-msg.bot {
+        align-self: flex-start;
+        background: #fff;
+        color: #222;
+        border: 1px solid #e5e7eb;
+        border-bottom-left-radius: 4px;
+    }
+    .chatbot-msg.user {
+        align-self: flex-end;
+        background: linear-gradient(135deg, #111 0%, #333 100%);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+    }
+
+    .chatbot-quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0 16px 10px;
+        background: #f8f9fa;
+        flex-shrink: 0;
+    }
+    .chatbot-quick-btn {
+        padding: 5px 12px;
+        border: 1px solid #d1d5db;
+        border-radius: 20px;
+        background: #fff;
+        color: #333;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: 'Inter', sans-serif;
+    }
+    .chatbot-quick-btn:hover {
+        background: #111;
+        color: #fff;
+        border-color: #111;
+    }
+
+    .chatbot-input-area {
+        padding: 12px 16px;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        background: #fff;
+        flex-shrink: 0;
+    }
+    .chatbot-input-area input {
+        flex: 1;
+        min-width: 0;
+        border: 1px solid #d1d5db;
+        border-radius: 24px;
+        padding: 10px 16px;
+        font-size: 0.88rem;
+        outline: none;
+        font-family: 'Inter', sans-serif;
+        transition: border-color 0.2s;
+    }
+    .chatbot-input-area input:focus { border-color: #111; }
+    .chatbot-send-btn {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #111;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        flex-shrink: 0;
+        transition: background 0.2s;
+    }
+    .chatbot-send-btn:hover { background: #333; }
+    .chatbot-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .chatbot-typing {
+        display: flex;
+        gap: 4px;
+        align-items: center;
+        padding: 4px 0;
+    }
+    .chatbot-typing span {
+        width: 6px;
+        height: 6px;
+        background: #999;
+        border-radius: 50%;
+        animation: typingDot 1.2s infinite;
+    }
+    .chatbot-typing span:nth-child(2) { animation-delay: 0.2s; }
+    .chatbot-typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typingDot {
+        0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+        30% { transform: translateY(-6px); opacity: 1; }
+    }
+
+    @media (max-width: 480px) {
+        .chatbot-window {
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            width: auto;
+            max-width: none;
+            height: min(520px, calc(100vh - 24px));
+            max-height: calc(100vh - 24px);
+            height: min(520px, calc(100dvh - 24px));
+            max-height: calc(100dvh - 24px);
+            border-radius: 16px;
+        }
+        .chatbot-fab { bottom: 20px; right: 20px; width: 54px; height: 54px; font-size: 1.3rem; }
+    }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    {% include 'store/includes/page_loader.html' %}
+    <!-- Announcement Bar -->
+    {% if store_contact.announcement %}<div class="announcement-bar" style="text-align:center;width:100%;display:block;">{{ store_contact.announcement }}</div>{% endif %}
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top" style="border-bottom:1px solid #e5e7eb;">
+        <div class="container">
+            <!-- Logo Left -->
+            <a class="navbar-brand" href="{% url 'home' %}">
+                <span class="oem-logo" role="img" aria-label="OWNEATMART">OWN<span>EAT</span>MART</span>
+            </a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#navbarOffcanvas">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Desktop & Mobile Offcanvas Nav -->
+            <div class="offcanvas offcanvas-end" tabindex="-1" id="navbarOffcanvas">
+                <div class="offcanvas-header" style="border-bottom:1px solid #e9ecef;">
+                    <h5 class="offcanvas-title fw-bold" style="color:#111;">
+                        <span class="oem-logo" role="img" aria-label="OWNEATMART">OWN<span>EAT</span>MART</span>
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+                </div>
+                <div class="offcanvas-body">
+                    <!-- Menu Center -->
+                    <ul class="navbar-nav mx-auto">
+                        <li class="nav-item">
+                            <a class="nav-link px-3" href="{% url 'home' %}" style="color:#111;">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3" href="{% url 'product_list' %}" style="color:#111;">Shop Categories</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3" href="{% url 'product_list' %}?sort=newest" style="color:#111;">New In</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-3" href="{% url 'brand_list' %}" style="color:#111;">Brands</a>
+                        </li>
+</ul>
+                    
+                    <!-- Icons Right (Desktop) -->
+                    <ul class="navbar-nav navbar-icons">
+                        <li class="nav-item d-lg-block">
+                            <button class="nav-link px-2" id="searchToggle" type="button" style="color:#111;background:none;border:none;cursor:pointer;" title="Search">
+                                <i class="fas fa-search" style="font-size:1.1rem;"></i>
+                            </button>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-2 position-relative" href="{% url 'wishlist' %}" style="color:#111;" title="Wishlist">
+                                <i class="fas fa-heart" style="font-size:1.1rem;"></i>
+                                <span class="badge" id="wishlist-badge" style="background:#111;font-size:0.6rem;font-weight:600;padding:0.15rem 0.35rem;border-radius:50%;position:absolute;top:2px;right:0;{% if user.is_authenticated and wishlist_count > 0 %}{% else %}display:none;{% endif %}">{{ wishlist_count|default:0 }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link px-2 position-relative" href="{% url 'cart' %}" style="color:#111;" title="Cart">
+                                <i class="fas fa-shopping-cart" style="font-size:1.1rem;"></i>
+                                <span class="badge" id="cart-badge" style="background:#111;font-size:0.6rem;font-weight:600;padding:0.15rem 0.35rem;border-radius:50%;position:absolute;top:2px;right:0;{% if cart_count == 0 %}display:none;{% endif %}">{{ cart_count }}</span>
+                            </a>
+                        </li>
+                        <li class="nav-item user-menu">
+                            {% if user.is_authenticated %}
+                            <a class="nav-link px-2 user-menu-toggle" href="#" style="color:#111;" title="Account">
+                                <i class="fas fa-user" style="font-size:1.1rem;"></i>
+                            </a>
+                            <ul class="user-menu-dropdown">
+                                {% if user.is_staff %}
+                                    <li><a href="{% url 'admin_dashboard' %}"><i class="fas fa-tachometer-alt me-2" style="width:18px;"></i> Dashboard</a></li>
+                                {% else %}
+                                    <li><a href="{% url 'profile' %}?section=orders"><i class="fas fa-shopping-bag me-2" style="width:18px;"></i> Orders</a></li>
+                                    <li><a href="{% url 'profile' %}?section=wishlist"><i class="fas fa-heart me-2" style="width:18px;"></i> Wishlist</a></li>
+                                    <li><a href="{% url 'profile' %}?section=wallet"><i class="fas fa-wallet me-2" style="width:18px;"></i> Wallet</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a href="{% url 'profile' %}"><i class="fas fa-user-circle me-2" style="width:18px;"></i> My Account</a></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a href="{% url 'logout' %}"><i class="fas fa-sign-out-alt me-2" style="width:18px;"></i> Logout</a></li>
+                            </ul>
+                            {% else %}
+                            <a class="nav-link px-2" href="{% url 'login' %}" style="color:#111;" title="Login">
+                                <i class="fas fa-user" style="font-size:1.1rem;"></i>
+                            </a>
+                            {% endif %}
+                        </li>
+                    </ul>
+                    
+                    <!-- Mobile Only (shown only in offcanvas) -->
+                    <div class="d-lg-none w-100 mt-3">
+                        <form class="d-flex mb-3" action="{% url 'search_results' %}" method="get" role="search">
+                            <div class="input-group">
+                                <input type="text" name="q" class="form-control" placeholder="Search..." aria-label="Search" value="{{ request.GET.q }}" style="border-radius:8px 0 0 8px;border:1px solid #D1D5DB;padding:0.5rem 0.75rem;font-size:0.875rem;">
+                                <button class="btn" type="submit" style="background:#111;color:#fff;border-radius:0 8px 8px 0;border:1px solid #111;padding:0.5rem 1rem;">
+                                    <i class="fas fa-search" style="font-size:0.875rem;"></i>
+                                </button>
+                            </div>
+                        </form>
+                        <div class="d-flex gap-2 mb-3">
+                            {% if user.is_authenticated and not user.is_staff %}
+                            <a href="{% url 'profile' %}" class="btn btn-outline-dark btn-sm flex-fill"><i class="fas fa-user me-1"></i> Profile</a>
+                            {% endif %}
+                            <a href="{% url 'wishlist' %}" class="btn btn-outline-dark btn-sm flex-fill"><i class="fas fa-heart me-1"></i> Wishlist {% if user.is_authenticated and wishlist_count %}({{ wishlist_count }}){% endif %}</a>
+                            <a href="{% url 'cart' %}" class="btn btn-outline-dark btn-sm flex-fill"><i class="fas fa-shopping-cart me-1"></i> Cart {% if cart_count %}({{ cart_count }}){% endif %}</a>
+                        </div>
+                        {% if user.is_authenticated and user.is_staff %}
+                        <div class="d-flex gap-2 mb-3">
+                            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-dark btn-sm flex-fill"><i class="fas fa-tachometer-alt me-1"></i> Dashboard</a>
+                            <a href="{% url 'logout' %}" class="btn btn-outline-dark btn-sm flex-fill"><i class="fas fa-sign-out-alt me-1"></i> Logout</a>
+                        </div>
+                        {% endif %}
+                        {% if not user.is_authenticated %}
+                        <div class="d-flex gap-2 mb-3">
+                            <a href="{% url 'login' %}" class="btn btn-dark btn-sm flex-fill">Login</a>
+                            <a href="{% url 'signup' %}" class="btn btn-outline-dark btn-sm flex-fill">Sign Up</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Search Overlay -->
+    <div class="search-overlay" id="searchOverlay">
+        <div class="search-overlay-content">
+            <button class="search-overlay-close" id="searchOverlayClose">&times;</button>
+            <form action="{% url 'search_results' %}" method="get" class="search-overlay-form">
+                <input type="text" name="q" class="search-overlay-input" placeholder="Search almonds, cashews, dates, walnuts..." autocomplete="off" autofocus>
+                <button type="submit" class="search-overlay-submit"><i class="fas fa-arrow-right"></i></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="alert-position">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            <strong>
+                {% if message.tags == 'success' %}<i class="fas fa-check-circle"></i>
+                {% elif message.tags == 'error' %}<i class="fas fa-exclamation-circle"></i>
+                {% elif message.tags == 'warning' %}<i class="fas fa-exclamation-triangle"></i>
+                {% else %}<i class="fas fa-info-circle"></i>{% endif %}
+            </strong>
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Main Content -->
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" style="background:#000000;color:#ffffff;margin-top:60px;">
+        <div class="container py-5">
+            <div class="row g-4 site-footer-grid">
+                <div class="col-lg-4 col-md-6 site-footer-brand">
+                    <a href="{% url 'home' %}" class="site-footer-logo" aria-label="OWNEATMART home">
+                        <span class="oem-logo" role="img" aria-label="OWNEATMART">OWN<span>EAT</span>MART</span>
+                    </a>
+                    <p class="site-footer-copy">Shop dry fruits and nuts online at OWNEATMART.</p>
+                    <a class="site-footer-link" href="{% url 'contact' %}">Questions? Contact our team <i class="fas fa-arrow-right ms-1"></i></a>
+                </div>
+                <div class="col-lg-2 col-md-6">
+                    <h2 class="site-footer-heading">Explore</h2>
+                    <ul class="site-footer-list">
+                        <li><a href="{% url 'product_list' %}">Shop all</a></li>
+                        <li><a href="{% url 'product_list' %}?sort=newest">New arrivals</a></li>
+                        <li><a href="{% url 'brand_list' %}">Brands</a></li>
+                        <li><a href="{% url 'home' %}#newsletter">Newsletter</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h2 class="site-footer-heading">Shop</h2>
+                    <ul class="site-footer-list">
+                        <li><a href="{% url 'product_list' %}">Shop Categories</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h2 class="site-footer-heading">Support</h2>
+                    <ul class="site-footer-list">
+                        <li><a href="{% url 'contact' %}">Contact us</a></li>
+                        <li><a href="{% url 'profile' %}">My account</a></li>
+                        <li><a href="{% url 'cart' %}">Shopping bag</a></li>
+                        <li><a href="{% url 'wishlist' %}">Wishlist</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr class="site-footer-rule">
+            <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                <p class="site-footer-copy mb-0">&copy; {% now "Y" %} OWNEATMART. All rights reserved.</p>
+                <a class="site-footer-link" href="{% url 'contact' %}">Get in touch</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{% static 'js/page_loader.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="{% static 'js/main.js' %}"></script>
+    <script src="{% static 'js/new_arrivals.js' %}?v=20261016-3"></script>
+    
+    <script>
+        $(document).ready(function() {
+            setTimeout(function() { $('.alert').alert('close'); }, 5000);
+            
+            // Search Overlay Toggle
+            $('#searchToggle').on('click', function() {
+                $('#searchOverlay').addClass('active');
+                setTimeout(function() {
+                    $('#searchOverlay .search-overlay-input').focus();
+                }, 300);
+            });
+            $('#searchOverlayClose, #searchOverlay').on('click', function(e) {
+                if (e.target === this || $(e.target).is('#searchOverlayClose')) {
+                    $('#searchOverlay').removeClass('active');
+                }
+            });
+            $(document).on('keydown', function(e) {
+                if (e.key === 'Escape') $('#searchOverlay').removeClass('active');
+            });
+        });
+        $(document).on('click', '.btn-loading', function() {
+            var btn = $(this);
+            btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Loading...');
+        });
+        $('.gender-menu > .nav-link').on('click', function(e) {
+            if ($(window).width() < 992) {
+                e.preventDefault(); e.stopPropagation();
+                $(this).closest('.gender-menu').find('.mega-menu').toggleClass('show');
+            }
+        });
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('.gender-menu').length) {
+                $('.mega-menu').removeClass('show');
+            }
+        });
+        $(window).on('resize', function() {
+            if ($(window).width() >= 992) { $('.mega-menu').removeClass('show'); }
+        });
+        $('.user-menu > .user-menu-toggle').on('click', function(e) {
+            e.preventDefault();
+            if ($(window).width() < 992) {
+                $(this).closest('.user-menu').toggleClass('open');
+                $(this).closest('.user-menu').find('.user-menu-dropdown').toggleClass('show');
+            }
+        });
+        $(document).on('click', function(e) {
+            if (!$(e.target).closest('.user-menu').length) {
+                $('.user-menu').removeClass('open');
+                $('.user-menu-dropdown').removeClass('show');
+            }
+        });
+        $(window).on('resize', function() {
+            if ($(window).width() >= 992) {
+                $('.user-menu').removeClass('open');
+                $('.user-menu-dropdown').removeClass('show');
+            }
+        });
+    </script>
+    
+    {% block scripts %}{% endblock %}
+
+    <!-- Chatbot Widget -->
+    <button class="chatbot-fab" id="chatbotFab" title="Chat with us">
+        <i class="fas fa-comments"></i>
+    </button>
+
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <div class="chatbot-header-left">
+                <div class="chatbot-header-avatar"><i class="fas fa-robot"></i></div>
+                <div class="chatbot-header-info">
+                    <h6>OWNEATMART Assistant</h6>
+                    <small>We reply instantly</small>
+                </div>
+            </div>
+            <button class="chatbot-header-close" id="chatbotClose">&times;</button>
+        </div>
+
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="chatbot-msg bot">
+                Hello! Welcome to OWNEATMART. I can help you with:
+                <br><br>
+                &bull; Products &amp; Brands<br>
+                &bull; Orders &amp; Delivery<br>
+                &bull; Returns &amp; Refunds<br>
+                &bull; Payment Options<br>
+                &bull; Contact Support
+                <br><br>
+                How can I assist you today?
+            </div>
+        </div>
+
+        <div class="chatbot-quick-actions" id="chatbotQuickActions">
+            <button class="chatbot-quick-btn" data-msg="Brands">Brands</button>
+            <button class="chatbot-quick-btn" data-msg="Delivery">Delivery</button>
+            <button class="chatbot-quick-btn" data-msg="Return Policy">Returns</button>
+            <button class="chatbot-quick-btn" data-msg="Payment">Payment</button>
+            <button class="chatbot-quick-btn" data-msg="Track Order">Track Order</button>
+            <button class="chatbot-quick-btn" data-msg="Contact Support">Contact</button>
+        </div>
+
+        <div class="chatbot-input-area">
+            <input type="text" id="chatbotInput" placeholder="Type your question..." autocomplete="off">
+            <button class="chatbot-send-btn" id="chatbotSend"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        var fab = document.getElementById('chatbotFab');
+        var win = document.getElementById('chatbotWindow');
+        var closeBtn = document.getElementById('chatbotClose');
+        var messages = document.getElementById('chatbotMessages');
+        var input = document.getElementById('chatbotInput');
+        var sendBtn = document.getElementById('chatbotSend');
+        var quickActions = document.getElementById('chatbotQuickActions');
+
+        function toggleChat() {
+            win.classList.toggle('open');
+            if (win.classList.contains('open')) {
+                fab.classList.add('hidden');
+                input.focus();
+            } else {
+                fab.classList.remove('hidden');
+            }
+        }
+
+        fab.addEventListener('click', toggleChat);
+        closeBtn.addEventListener('click', toggleChat);
+
+        function addMessage(text, type) {
+            var div = document.createElement('div');
+            div.className = 'chatbot-msg ' + type;
+            div.textContent = text;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function showTyping() {
+            var div = document.createElement('div');
+            div.className = 'chatbot-msg bot';
+            div.id = 'chatbotTyping';
+            div.innerHTML = '<div class="chatbot-typing"><span></span><span></span><span></span></div>';
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function removeTyping() {
+            var el = document.getElementById('chatbotTyping');
+            if (el) el.remove();
+        }
+
+        function sendMessage(text) {
+            text = text.trim();
+            if (!text) return;
+            addMessage(text, 'user');
+            input.value = '';
+            sendBtn.disabled = true;
+            showTyping();
+
+            fetch('/api/chatbot/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('[name=csrf-token]').getAttribute('content')
+                },
+                body: JSON.stringify({ message: text })
+            })
+            .then(function(res) { return res.json(); })
+            .then(function(data) {
+                removeTyping();
+                addMessage(data.reply || 'Sorry, something went wrong.', 'bot');
+                sendBtn.disabled = false;
+            })
+            .catch(function() {
+                removeTyping();
+                addMessage('Connection error. Please try again.', 'bot');
+                sendBtn.disabled = false;
+            });
+        }
+
+        sendBtn.addEventListener('click', function() { sendMessage(input.value); });
+        input.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); sendMessage(input.value); }
+        });
+
+        quickActions.addEventListener('click', function(e) {
+            var btn = e.target.closest('.chatbot-quick-btn');
+            if (btn) sendMessage(btn.getAttribute('data-msg'));
+        });
+    })();
+    </script>
+</body>
+</html>

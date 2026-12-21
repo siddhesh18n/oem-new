@@ -1,0 +1,319 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .import-module { max-width: 700px; margin: 20px 0; }
+    .import-module .form-row { padding: 12px 0; }
+    .import-module .form-row label { display: block; font-weight: 600; margin-bottom: 4px; }
+    .import-module .form-row input[type="file"] { display: block; margin-top: 4px; }
+    .import-module .form-row .help { font-size: 12px; color: #666; margin-top: 2px; }
+    .import-module .submit-row { padding: 12px 0; }
+    .import-module .submit-row input { padding: 8px 24px; }
+    .btn-sample {
+      display: inline-block;
+      padding: 8px 20px;
+      background: #2F5496;
+      color: #fff !important;
+      text-decoration: none;
+      border-radius: 4px;
+      font-size: 13px;
+      margin-bottom: 15px;
+    }
+    .btn-sample:hover { background: #1D3B6F; }
+    .btn-sample i { margin-right: 6px; }
+    .required-badge {
+      display: inline-block;
+      background: #dc3545;
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-left: 4px;
+      font-weight: 600;
+    }
+    .optional-badge {
+      display: inline-block;
+      background: #6c757d;
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-left: 4px;
+      font-weight: 600;
+    }
+    table.column-ref {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+    }
+    table.column-ref th {
+      background: #2F5496;
+      color: #fff;
+      padding: 8px 12px;
+      text-align: left;
+      font-size: 12px;
+    }
+    table.column-ref td {
+      padding: 6px 12px;
+      border-bottom: 1px solid #eee;
+      font-size: 12px;
+      vertical-align: top;
+    }
+    table.column-ref tr:nth-child(even) td { background: #f8f9fa; }
+    table.column-ref td:first-child { font-weight: 600; white-space: nowrap; }
+    table.column-ref .example { color: #666; font-style: italic; font-size: 11px; }
+    .validation-section {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 6px;
+      padding: 15px 20px;
+      margin: 15px 0;
+    }
+    .validation-section h3 { color: #856404; margin: 0 0 10px; font-size: 14px; }
+    .validation-section ul { margin: 0; padding-left: 20px; }
+    .validation-section ul li { margin: 3px 0; font-size: 12px; }
+    .check-icon { color: #28a745; }
+    .cross-icon { color: #dc3545; }
+  </style>
+{% endblock %}
+
+{% block breadcrumbs %}
+  <div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">{% trans 'Home' %}</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; <a href="{% url 'admin:store_product_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+    &rsaquo; {% trans 'Import' %}
+  </div>
+{% endblock %}
+
+{% block content %}
+  <div id="content-main">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h1>{% trans 'Import Products' %}</h1>
+      <a href="{% url 'admin:download_sample' %}" class="btn-sample">
+        <i class="fas fa-download"></i>Download Sample Excel Template
+      </a>
+    </div>
+
+    <div class="import-module">
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <fieldset class="module aligned">
+          {% for field in form %}
+            <div class="form-row">
+              {{ field.errors }}
+              {{ field.label_tag }}
+              {{ field }}
+              {% if field.help_text %}
+                <div class="help">{{ field.help_text }}</div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </fieldset>
+        <div class="submit-row">
+          <input type="submit" value="{% trans 'Import' %}" class="default" />
+        </div>
+      </form>
+    </div>
+
+    <!-- Import Validation Rules -->
+    <div class="validation-section">
+      <h3>Before Import Validation</h3>
+      <p style="font-size:12px;margin:0 0 8px;">Each row is validated before import. Invalid rows are skipped with detailed error messages. Valid rows are still imported.</p>
+      <table style="width:100%;font-size:12px;">
+        <tr>
+          <td style="width:50%;vertical-align:top;">
+            <strong style="color:#28a745;">✓ Checks performed:</strong>
+            <ul>
+              <li>SKU exists (required)</li>
+              <li>Product Name exists (required)</li>
+              <li>Color exists (required)</li>
+              <li>Size exists (required)</li>
+              <li>Barcode is unique (no duplicates)</li>
+              <li>Price is a valid numeric value</li>
+              <li>Stock is a valid numeric value</li>
+              <li>Image URL format is valid</li>
+            </ul>
+          </td>
+          <td style="width:50%;vertical-align:top;">
+            <strong style="color:#dc3545;">✗ Examples of errors caught:</strong>
+            <ul>
+              <li>"Row 25: Barcode 194497883397 already exists for variant ..."</li>
+              <li>"Row 42: Color is required"</li>
+              <li>"Row 51: Price 'FREE' is not a valid number"</li>
+              <li>"Row 38: SKU is required"</li>
+              <li>"Row 12: Stock must be a positive number"</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- Column Reference -->
+    <h2>Required Format</h2>
+    <p>Your Excel or CSV file must have the following columns. <span class="required-badge">Required</span> columns must not be empty.</p>
+
+    <table class="column-ref">
+      <thead>
+        <tr>
+          <th style="width:15%;">Column Name</th>
+          <th style="width:10%;">Required</th>
+          <th style="width:20%;">Example Value</th>
+          <th style="width:55%;">Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>SKU</td>
+          <td><span class="required-badge">Required</span></td>
+          <td><span class="example">CN9677</span></td>
+          <td>Parent Product Code — same SKU = same product</td>
+        </tr>
+        <tr>
+          <td>Product Name</td>
+          <td><span class="required-badge">Required</span></td>
+          <td><span class="example">Women's Victori One Slides</span></td>
+          <td>Product display name</td>
+        </tr>
+        <tr>
+          <td>Category</td>
+          <td><span class="required-badge">Required</span></td>
+          <td><span class="example">Footwear</span></td>
+          <td>Product category (auto-created if new)</td>
+        </tr>
+        <tr>
+          <td>Brand</td>
+          <td><span class="required-badge">Required</span></td>
+          <td><span class="example">Nike</span></td>
+          <td>Brand name (auto-created if new)</td>
+        </tr>
+        <tr>
+          <td>Gender</td>
+          <td><span class="optional-badge">Optional</span></td>
+          <td><span class="example">Women</span></td>
+          <td>Men / Women / Kids / Unisex</td>
+        </tr>
+        <tr>
+          <td>Description</td>
+          <td><span class="optional-badge">Optional</span></td>
+          <td><span class="example">Comfortable slides...</span></td>
+          <td>Product description text</td>
+        </tr>
+        <tr>
+          <td>Color</td>
+          <td><span class="required-badge">Required</span></td>
+          <td><span class="example">Black</span></td>
+          <td>Product color — different color = new variant</td>
+        </tr>
+        <tr>
+          <td>Size</td>
+          <td><span class="required-badge">Required</span></td>
+          <td><span class="example">UK/IND-6.5</span></td>
+          <td>Product size — different size = new variant</td>
+        </tr>
+        <tr>
+          <td>Barcode</td>
+          <td><span class="required-badge">Required</span></td>
+          <td><span class="example">194497883397</span></td>
+          <td>Unique barcode (no duplicates allowed)</td>
+        </tr>
+        <tr>
+          <td>Variant SKU</td>
+          <td><span class="optional-badge">Optional</span></td>
+          <td><span class="example">CN9677-BLK-6.5</span></td>
+          <td>Variant-level SKU (auto-generated if blank)</td>
+        </tr>
+        <tr>
+          <td>Price</td>
+          <td><span class="required-badge">Required</span></td>
+          <td><span class="example">2095</span></td>
+          <td>Selling price (numeric only)</td>
+        </tr>
+        <tr>
+          <td>Discount</td>
+          <td><span class="optional-badge">Optional</span></td>
+          <td><span class="example">10</span></td>
+          <td>Discount percentage (optional)</td>
+        </tr>
+        <tr>
+          <td>Stock</td>
+          <td><span class="required-badge">Required</span></td>
+          <td><span class="example">15</span></td>
+          <td>Available stock quantity</td>
+        </tr>
+        <tr>
+          <td>Image URLs</td>
+          <td><span class="required-badge">Required</span></td>
+          <td><span class="example">url1|url2|url3</span></td>
+          <td>Multiple images separated by pipe |</td>
+        </tr>
+        <tr>
+          <td>Country Origin</td>
+          <td><span class="optional-badge">Optional</span></td>
+          <td><span class="example">Vietnam</span></td>
+          <td>Country of origin</td>
+        </tr>
+        <tr>
+          <td>HSN Code</td>
+          <td><span class="optional-badge">Optional</span></td>
+          <td><span class="example">64029990</span></td>
+          <td>GST HSN code</td>
+        </tr>
+        <tr>
+          <td>Warranty</td>
+          <td><span class="optional-badge">Optional</span></td>
+          <td><span class="example">30 Days</span></td>
+          <td>Warranty period</td>
+        </tr>
+        <tr>
+          <td>Imported By</td>
+          <td><span class="optional-badge">Optional</span></td>
+          <td><span class="example">Nike India Pvt Ltd</span></td>
+          <td>Importer name</td>
+        </tr>
+        <tr>
+          <td>Marketed By</td>
+          <td><span class="optional-badge">Optional</span></td>
+          <td><span class="example">OWNEATMART</span></td>
+          <td>Marketing company</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Import Logic</h2>
+    <ul>
+      <li><strong>Same SKU</strong> = Same Product record (one product per SKU)</li>
+      <li><strong>Different Color</strong> = New Variant under the same product</li>
+      <li><strong>Different Size</strong> = New Variant under the same product</li>
+      <li><strong>Same SKU + Color + Size</strong> = Update existing variant</li>
+      <li>Categories and Brands are <strong>auto-created</strong> if they don't exist</li>
+      <li><strong>Empty rows</strong> are skipped automatically</li>
+      <li><strong>Invalid rows</strong> are skipped with detailed error messages — valid rows still import</li>
+    </ul>
+
+    <h3>Example: How Variants Are Created</h3>
+    <table style="width:100%;border-collapse:collapse;margin:10px 0;font-size:12px;">
+      <tr style="background:#2F5496;color:#fff;">
+        <th style="padding:6px 10px;text-align:left;">SKU</th>
+        <th style="padding:6px 10px;text-align:left;">Color</th>
+        <th style="padding:6px 10px;text-align:left;">Size</th>
+        <th style="padding:6px 10px;text-align:left;">Result</th>
+      </tr>
+      <tr style="background:#f8f9fa;">
+        <td style="padding:6px 10px;">CN9677</td><td style="padding:6px 10px;">Black</td><td style="padding:6px 10px;">4.5</td><td style="padding:6px 10px;">Variant 1</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 10px;">CN9677</td><td style="padding:6px 10px;">Black</td><td style="padding:6px 10px;">5.5</td><td style="padding:6px 10px;">Variant 2</td>
+      </tr>
+      <tr style="background:#f8f9fa;">
+        <td style="padding:6px 10px;">CN9677</td><td style="padding:6px 10px;">White</td><td style="padding:6px 10px;">4.5</td><td style="padding:6px 10px;">Variant 3</td>
+      </tr>
+      <tr>
+        <td style="padding:6px 10px;">CN9677</td><td style="padding:6px 10px;">White</td><td style="padding:6px 10px;">5.5</td><td style="padding:6px 10px;">Variant 4</td>
+      </tr>
+    </table>
+    <p style="font-size:12px;color:#666;">Result: <strong>1 Product</strong> (CN9677) with <strong>4 Variants</strong> (Black-4.5, Black-5.5, White-4.5, White-5.5)</p>
+  </div>
+{% endblock %}

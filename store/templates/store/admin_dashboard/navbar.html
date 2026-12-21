@@ -1,0 +1,21 @@
+{% load static %}
+<nav class="admin-navbar">
+  <div class="navbar-left">
+    <button class="toggle-sidebar" id="toggleSidebar"><i class="fas fa-bars"></i></button>
+    <h5 class="page-title">{% block page_title %}Dashboard{% endblock %}</h5>
+  </div>
+  <div class="navbar-right">
+    <div class="dropdown">
+      <div class="user-dropdown" data-bs-toggle="dropdown">
+        <div class="user-avatar">{{ request.user.first_name|first|default:request.user.username|first|upper }}</div>
+        <span class="small fw-medium d-none d-md-inline">{{ request.user.get_full_name|default:request.user.username }}</span>
+        <i class="fas fa-chevron-down" style="font-size:0.65rem;color:#999;"></i>
+      </div>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <li><a class="dropdown-item small" href="/"><i class="fas fa-external-link-alt me-2"></i>View Store</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><a class="dropdown-item small text-danger" href="{% url 'logout' %}?next=/"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>

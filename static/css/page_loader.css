@@ -1,0 +1,101 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Global TAB Sports page loader — the logo itself turns on its vertical axis.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+html.ts-page-loading,
+html.ts-page-loading body {
+    overflow: hidden !important;
+}
+
+.ts-page-loader {
+    position: fixed;
+    inset: 0;
+    z-index: 30000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f2f5f3 55%, #e8ece9 100%);
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .35s ease, visibility .35s ease;
+}
+
+.ts-page-loader.is-hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.ts-loader-orbit {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    display: grid;
+    place-items: center;
+    line-height: 0;
+}
+
+.ts-loader-logo {
+    position: relative;
+    width: 90px;
+    height: 90px;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: #ffffff;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    line-height: 0;
+    perspective: 600px;
+    box-shadow: 0 8px 24px rgba(15, 23, 20, .14);
+}
+
+.ts-loader-logo img {
+    display: block;
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    animation: tsLogoVerticalSpin 1.6s linear infinite;
+}
+
+.ts-loader-mark {
+    display: none;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: #167946;
+    color: #ffffff;
+    font: 800 1.9rem/1 'Poppins', 'Inter', sans-serif;
+    letter-spacing: -.04em;
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+    animation: tsLogoVerticalSpin 1.6s linear infinite;
+}
+
+.ts-loader-logo.logo-failed img {
+    display: none;
+}
+
+.ts-loader-logo.logo-failed .ts-loader-mark {
+    display: grid;
+}
+
+@keyframes tsLogoVerticalSpin {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ts-loader-logo img,
+    .ts-loader-logo.logo-failed .ts-loader-mark {
+        animation-duration: 4s;
+    }
+}
+
+@media print {
+    .ts-page-loader { display: none !important; }
+}

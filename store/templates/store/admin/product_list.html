@@ -1,0 +1,140 @@
+{% extends 'store/admin/base_admin.html' %}
+{% load static %}
+{% block title %}Product List - Admin - OWNEATMART{% endblock %}
+{% block page_title %}Product List{% endblock %}
+{% block content %}
+<div class="table-wrap">
+  <div class="table-header flex-wrap">
+    <h6><i class="fas fa-box me-2"></i>{{ products|length }} Products</h6>
+    <div class="d-flex gap-2 flex-wrap">
+      <a href="{% url 'admin_add_product' %}" class="btn btn-outline-dark btn-sm"><i class="fas fa-plus"></i> Add</a>
+      <a href="{% url 'admin_import_products' %}" class="btn btn-dark btn-sm"><i class="fas fa-upload"></i> Import</a>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <form method="get" class="p-3 bg-light bg-opacity-50 border-bottom">
+    <div class="row g-2 align-items-end">
+      <div class="col-lg-2 col-md-3">
+        <label class="form-label small fw-semibold text-muted mb-0">Search</label>
+        <input type="text" name="q" class="form-control form-control-sm" placeholder="Name, SKU..." value="{{ q }}">
+      </div>
+      <div class="col-lg-1 col-md-2">
+        <label class="form-label small fw-semibold text-muted mb-0">Status</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">All</option>
+          <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+          <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
+          <option value="delisted" {% if status_filter == 'delisted' %}selected{% endif %}>Delisted</option>
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-3">
+        <label class="form-label small fw-semibold text-muted mb-0">Brand</label>
+        <select name="brand" class="form-select form-select-sm">
+          <option value="">All Brands</option>
+          {% for b in brands %}<option value="{{ b.id }}" {% if brand_filter == b.id|stringformat:"s" %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-3">
+        <label class="form-label small fw-semibold text-muted mb-0">Parent Category</label>
+        <select name="parent_category" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for cat in parent_categories %}<option value="{{ cat.id }}" {% if parent_cat == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-3">
+        <label class="form-label small fw-semibold text-muted mb-0">Child Category</label>
+        <select name="child_category" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for cat in child_categories %}<option value="{{ cat.id }}" {% if child_cat == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-1 col-md-2">
+        <label class="form-label small fw-semibold text-muted mb-0">Gender</label>
+        <select name="gender" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for g in gender_choices %}<option value="{{ g }}" {% if gender_filter == g %}selected{% endif %}>{{ g|title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-3">
+        <label class="form-label small fw-semibold text-muted mb-0">Color</label>
+        <select name="color" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for c in colors %}<option value="{{ c.id }}" {% if color_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-1 col-md-2">
+        <label class="form-label small fw-semibold text-muted mb-0">Size</label>
+        <select name="size" class="form-select form-select-sm">
+          <option value="">All</option>
+          {% for s in sizes %}<option value="{{ s.id }}" {% if size_filter == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-2 col-md-3">
+        <label class="form-label small fw-semibold text-muted mb-0">Price Range</label>
+        <div class="d-flex gap-1">
+          <input type="number" name="price_min" class="form-control form-control-sm" placeholder="Min" value="{{ price_min }}" step="0.01">
+          <input type="number" name="price_max" class="form-control form-control-sm" placeholder="Max" value="{{ price_max }}" step="0.01">
+        </div>
+      </div>
+      <div class="col-lg-1 col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-dark btn-sm flex-fill"><i class="fas fa-filter"></i></button>
+        <a href="{% url 'admin_product_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>
+      </div>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-hover">
+      <thead>
+        <tr>
+          <th style="width:52px;"></th>
+          <th>SKU</th>
+          <th>Name</th>
+          <th>Brand</th>
+          <th>Category</th>
+          <th>Gender</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td>
+            {% if p.image %}<img src="{{ p.image }}" class="product-thumb" alt="">{% else %}<div class="product-thumb d-flex align-items-center justify-content-center text-muted" style="background:#f0f0f0;"><i class="fas fa-box fa-sm"></i></div>{% endif %}
+          </td>
+          <td class="small text-muted">{{ p.sku }}</td>
+          <td class="fw-medium small">{{ p.name|truncatechars:40 }}</td>
+          <td class="small">{{ p.brand }}</td>
+          <td class="small text-muted">{{ p.category }}</td>
+          <td class="small">{{ p.gender|default:'-' }}</td>
+          <td class="small">{{ p.price }}</td>
+          <td class="small">{{ p.total_stock }}</td>
+          <td><span class="status-badge {{ p.status }}">{{ p.status }}</span></td>
+          <td class="text-end">
+            <div class="dropdown">
+              <button class="btn btn-sm btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown"><i class="fas fa-ellipsis-v"></i></button>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item small" href="{% url 'product_detail' p.id %}" target="_blank"><i class="fas fa-eye me-2"></i>View</a></li>
+                <li><a class="dropdown-item small" href="{% url 'admin_product_action' p.id 'edit' %}"><i class="fas fa-edit me-2"></i>Edit</a></li>
+                <li><a class="dropdown-item small" href="{% url 'admin_product_action' p.id 'duplicate' %}"><i class="fas fa-copy me-2"></i>Duplicate</a></li>
+                {% if p.status == 'delisted' %}
+                <li><a class="dropdown-item small text-success" href="{% url 'admin_product_action' p.id 'activate' %}"><i class="fas fa-check me-2"></i>Activate</a></li>
+                {% else %}
+                <li><a class="dropdown-item small text-danger" href="{% url 'admin_product_action' p.id 'delist' %}" onclick="return confirm('Delist {{ p.name }}?')"><i class="fas fa-ban me-2"></i>Delist</a></li>
+                {% endif %}
+              </ul>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10" class="text-center py-4 text-muted"><i class="fas fa-box-open fa-2x d-block mb-2"></i>No products found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

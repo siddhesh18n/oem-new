@@ -1,0 +1,127 @@
+{% load static %}
+{% url 'adm_dashboard' as dash_url %}
+{% url 'adm_product_list' as prod_url %}
+{% url 'adm_import_products' as import_url %}
+{% url 'adm_import_branch_stock' as stock_update_url %}
+{% url 'adm_order_list' as orders_url %}
+{% url 'adm_return_list' as returns_url %}
+{% url 'adm_abandoned_carts' as abandoned_url %}
+{% url 'adm_customer_list' as cust_url %}
+{% url 'adm_reports' as reports_url %}
+{% url 'adm_website_content' as website_url %}
+{% url 'adm_marketing' as mkt_url %}
+{% url 'adm_store_list' as stores_url %}
+{% url 'adm_inventory' as inv_url %}
+{% url 'adm_general_settings' as general_settings_url %}
+{% url 'adm_integrations' as integrations_url %}
+{% url 'adm_api_key_list' as api_keys_url %}
+<aside class="admin-sidebar" id="adminSidebar">
+  <div class="sidebar-brand">
+    <span class="brand-mark">TS</span>
+    <h5>TAB <span>Sports</span></h5>
+  </div>
+
+  <div class="store-switch">
+    <div class="ss-label"><i class="fas fa-boxes"></i> You're managing</div>
+    <div class="ss-select">
+      <i class="fas fa-warehouse store-ic"></i>
+      <select id="storeSelector" aria-label="Store / location">
+        <option value="warehouse" selected>WAREHOUSE</option>
+        {% for s in ADMIN_STORES %}<option value="store-{{ s.id }}">{{ s.store_code|upper }}</option>{% endfor %}
+      </select>
+      <i class="fas fa-chevron-down caret"></i>
+    </div>
+  </div>
+
+  <div class="sidebar-scroll">
+    <div class="nav-section">General</div>
+    <a href="{{ dash_url }}" class="nav-item {% if active_section == 'dashboard' %}active{% endif %}">
+      <i class="fas fa-th-large"></i> Dashboard
+    </a>
+    <a href="{{ orders_url }}" class="nav-item {% if active_section == 'orders' %}active{% endif %}">
+      <i class="fas fa-shopping-bag"></i> Orders
+    </a>
+    <a href="{{ returns_url }}" class="nav-item {% if active_section == 'returns' %}active{% endif %}">
+      <i class="fas fa-undo-alt"></i> Returns
+    </a>
+    <a href="{{ abandoned_url }}" class="nav-item {% if active_section == 'abandoned_carts' %}active{% endif %}">
+      <i class="fas fa-cart-arrow-down"></i> Abandoned Carts
+    </a>
+    <a href="{{ reports_url }}" class="nav-item {% if active_section == 'reports' %}active{% endif %}">
+      <i class="fas fa-chart-bar"></i> Reports &amp; Analytics
+    </a>
+    <a href="{{ cust_url }}" class="nav-item {% if active_section == 'customers' %}active{% endif %}">
+      <i class="fas fa-users"></i> Customers
+    </a>
+
+    <div class="nav-divider"></div>
+
+    <div class="nav-section">Configuration</div>
+    <a href="#" class="nav-item has-sub {% if active_section == 'settings' %}active{% endif %}">
+      <i class="fas fa-cog"></i> Settings
+      <i class="fas fa-chevron-right arrow"></i>
+    </a>
+    <ul class="sub-nav {% if active_section == 'settings' %}open{% endif %}">
+      <a href="{{ general_settings_url }}" class="nav-item {% if active_section == 'settings' and active_sub == 'general' %}active{% endif %}">
+        <i class="fas fa-gears"></i> General Settings
+      </a>
+      <a href="{{ integrations_url }}" class="nav-item {% if active_section == 'settings' and active_sub == 'integrations' %}active{% endif %}">
+        <i class="fas fa-plug"></i> Integrations
+      </a>
+      <a href="{{ api_keys_url }}" class="nav-item {% if active_section == 'settings' and active_sub == 'api_keys' %}active{% endif %}">
+        <i class="fas fa-key"></i> API Keys Management
+      </a>
+    </ul>
+
+    <div class="nav-divider"></div>
+
+    <div class="nav-section">Store</div>
+    <a href="#" class="nav-item has-sub {% if active_section == 'catalog' or active_section == 'import_export' %}active{% endif %}">
+      <i class="fas fa-box-open"></i> Catalogue
+      <i class="fas fa-chevron-right arrow"></i>
+    </a>
+    <ul class="sub-nav {% if active_section == 'catalog' or active_section == 'import_export' %}open{% endif %}">
+      <a href="{{ prod_url }}" class="nav-item {% if active_section == 'catalog' and active_sub == 'products' %}active{% endif %}">
+        <i class="fas fa-box"></i> Product
+      </a>
+      <a href="{{ import_url }}" class="nav-item {% if active_section == 'import_export' and active_sub == 'import' %}active{% endif %}">
+        <i class="fas fa-file-import"></i> Import Product
+      </a>
+      <a href="{{ stock_update_url }}" class="nav-item {% if active_section == 'import_export' and active_sub == 'branch_stock' %}active{% endif %}">
+        <i class="fas fa-percentage"></i> Stock Discount (Store wise)
+      </a>
+    </ul>
+    <a href="#" class="nav-item has-sub {% if active_section == 'website' %}active{% endif %}">
+      <i class="fas fa-globe"></i> Online Store
+      <i class="fas fa-chevron-right arrow"></i>
+    </a>
+    <ul class="sub-nav {% if active_section == 'website' %}open{% endif %}">
+      <a href="{{ website_url }}" class="nav-item {% if active_section == 'website' %}active{% endif %}">
+        <i class="fas fa-desktop"></i> Website
+      </a>
+      <a href="{{ website_url }}" class="nav-item">
+        <i class="fas fa-file-alt"></i> Static Pages
+      </a>
+      <a href="{{ website_url }}" class="nav-item">
+        <i class="fas fa-blog"></i> Blog
+      </a>
+    </ul>
+    <a href="{{ mkt_url }}" class="nav-item {% if active_section == 'marketing' %}active{% endif %}">
+      <i class="fas fa-bullhorn"></i> Marketing
+    </a>
+    <a href="{{ stores_url }}" class="nav-item {% if active_section == 'stores' or active_section == 'inventory' %}active{% endif %}">
+      <i class="fas fa-clipboard-check"></i> Operations
+    </a>
+  </div>
+
+  <div class="sidebar-footer">
+    <a href="/" class="nav-item" target="_blank" rel="noopener">
+      <i class="fas fa-external-link-alt"></i> View Store
+    </a>
+    <div class="d-flex align-items-center gap-1">
+      <a href="{% url 'logout' %}?next=/" class="sidebar-bell" title="Logout">
+        <i class="fas fa-sign-out-alt"></i>
+      </a>
+    </div>
+  </div>
+</aside>

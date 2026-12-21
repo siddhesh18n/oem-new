@@ -1,0 +1,36 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Variants — OWNEATMART Admin{% endblock %}
+{% block page_title %}Product Variants{% endblock %}
+{% block content %}
+<div class="admin-table-wrap">
+  <div class="table-header">
+    <h6><i class="fas fa-th me-2"></i>{{ variants|length }} Variants</h6>
+    <form method="get" class="d-flex gap-2">
+      <input type="text" name="q" class="form-control form-control-sm" placeholder="Search SKU, barcode, product..." value="{{ q }}" style="width:260px;">
+      <button type="submit" class="btn btn-dark btn-sm"><i class="fas fa-search"></i></button>
+      {% if q %}<a href="{% url 'adm_variant_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>{% endif %}
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>SKU</th><th>Product</th><th>Color</th><th>Size</th><th>Price</th><th>MRP</th><th>Stock</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for v in variants %}
+        <tr>
+          <td class="font-monospace small text-muted">{{ v.sku }}</td>
+          <td class="small">{{ v.product.name|truncatechars:35 }}</td>
+          <td>{% if v.color %}<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:{{ v.color.hex_code }};vertical-align:middle;margin-right:4px;"></span>{{ v.color.name }}{% else %}-{% endif %}</td>
+          <td>{{ v.size.name|default:'-' }}</td>
+          <td>₹{{ v.price|floatformat:0 }}</td>
+          <td class="text-muted">₹{{ v.mrp|floatformat:0 }}</td>
+          <td><span class="status-badge {% if v.stock == 0 %}delisted{% elif v.stock <= 5 %}pending{% else %}active{% endif %}">{{ v.stock }}</span></td>
+          <td>{% if v.is_active %}<i class="fas fa-check-circle text-success"></i>{% else %}<i class="fas fa-times-circle text-danger"></i>{% endif %}</td>
+        </tr>
+        {% empty %}<tr><td colspan="8" class="empty-state"><i class="fas fa-th"></i>No variants found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

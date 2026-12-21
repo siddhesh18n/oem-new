@@ -1,0 +1,32 @@
+{% extends 'store/admin/base_admin.html' %}
+{% load static %}
+{% block title %}Delisted Products - Admin - OWNEATMART{% endblock %}
+{% block page_title %}Delisted Products{% endblock %}
+{% block content %}
+<div class="table-wrap">
+    <div class="table-header">
+        <h6><i class="fas fa-ban me-2"></i>{{ products|length }} Delisted Product{{ products|length|pluralize }}</h6>
+        <a href="{% url 'admin_product_list' %}?status=delisted" class="btn btn-outline-dark btn-sm"><i class="fas fa-list me-1"></i>View All</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead><tr><th>Name</th><th>Brand</th><th>SKU</th><th>Delisted</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for p in products %}
+                <tr>
+                    <td class="fw-medium small">{{ p.name|truncatechars:45 }}</td>
+                    <td class="small">{{ p.brand_ref.name|default:'-' }}</td>
+                    <td class="small text-muted">{{ p.sku|default:'-' }}</td>
+                    <td class="small">{{ p.updated_at|date:"d M Y" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'admin_product_action' p.id 'activate' %}" class="btn btn-sm btn-outline-success"><i class="fas fa-check"></i> Reactivate</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center py-4 text-muted"><i class="fas fa-check-circle fa-2x d-block mb-2 text-success"></i>No delisted products.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

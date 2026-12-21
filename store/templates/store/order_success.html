@@ -1,0 +1,174 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6 text-center">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <div class="mb-4">
+                        {% if order.status == 'cancelled' %}
+                        <i class="fas fa-ban fa-5x text-danger"></i>
+                        {% elif order.status == 'returned' %}
+                        <i class="fas fa-undo-alt fa-5x text-dark"></i>
+                        {% elif order.payment_status == 'completed' %}
+                        <i class="fas fa-check-circle fa-5x text-success"></i>
+                        {% elif order.payment_status == 'failed' %}
+                        <i class="fas fa-times-circle fa-5x text-danger"></i>
+                        {% else %}
+                        <i class="fas fa-clock fa-5x text-warning"></i>
+                        {% endif %}
+                    </div>
+
+                    {% if order.status == 'cancelled' %}
+                    <h1 class="h2 fw-bold text-danger mb-3">Order Cancelled</h1>
+                    <p class="lead mb-4">This order has been cancelled.{% if order.has_refund %} Your refund status is shown below.{% endif %}</p>
+                    {% elif order.status == 'returned' %}
+                    <h1 class="h2 fw-bold text-dark mb-3">Order Returned</h1>
+                    <p class="lead mb-4">This order has been returned.</p>
+                    {% elif order.payment_status == 'completed' %}
+                    <h1 class="h2 fw-bold text-success mb-3">Order Confirmed!</h1>
+                    <p class="lead mb-4">Thank you for your purchase. Your order has been successfully placed.</p>
+                    {% elif order.payment_status == 'failed' %}
+                    <h1 class="h2 fw-bold text-danger mb-3">Payment Not Completed</h1>
+                    <p class="lead mb-4">Your payment did not go through and you have not been charged. You can retry the payment below.</p>
+                    {% else %}
+                    <h1 class="h2 fw-bold text-warning mb-3">Payment Pending</h1>
+                    <p class="lead mb-4">We are waiting for the payment confirmation. If money was debited, your order will be confirmed automatically.</p>
+                    {% endif %}
+
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <h5 class="card-title mb-3">Order Details</h5>
+                            <div class="row text-start">
+                                <div class="col-6"><strong>Order Number:</strong></div>
+                                <div class="col-6">{{ order.order_number }}</div>
+                            </div>
+                            <div class="row text-start">
+                                <div class="col-6"><strong>Total Amount:</strong></div>
+                                <div class="col-6"><span class="text-danger fw-bold">₹{{ order.total_amount }}</span></div>
+                            </div>
+                            {% if invoice %}
+                            <div class="row text-start">
+                                <div class="col-6"><strong>GST Invoice:</strong></div>
+                                <div class="col-6">
+                                    <a href="{% url 'download_invoice' order.order_number %}">{{ invoice.invoice_number }}</a>
+                                </div>
+                            </div>
+                            {% endif %}
+                            <div class="row text-start">
+                                <div class="col-6"><strong>Order Status:</strong></div>
+                                <div class="col-6"><span class="badge bg-{% if order.status == 'cancelled' %}danger{% elif order.status == 'returned' %}dark{% elif order.status == 'delivered' %}success{% else %}primary{% endif %}">{{ order.get_status_display }}</span></div>
+                            </div>
+                            <div class="row text-start">
+                                <div class="col-6"><strong>Payment Status:</strong></div>
+                                <div class="col-6">
+                                    {% if order.payment_status == 'completed' %}
+                                    <span class="badge bg-success">{{ order.get_payment_status_display }}</span>
+                                    {% elif order.payment_status == 'failed' %}
+                                    <span class="badge bg-danger">{{ order.get_payment_status_display }}</span>
+                                    {% else %}
+                                    <span class="badge bg-warning text-dark">{{ order.get_payment_status_display }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if order.has_refund %}
+                            <div class="row text-start mt-2">
+                                <div class="col-6"><strong>Refund:</strong></div>
+                                <div class="col-6">
+                                    <span class="badge bg-{% if order.refund_status == 'completed' %}success{% elif order.refund_status == 'failed' %}danger{% else %}warning text-dark{% endif %}">
+                                        {{ order.get_refund_status_display }}{% if order.refund_amount %} · ₹{{ order.refund_amount }}{% endif %}
+                                    </span>
+                                    {% if order.refund_reference %}
+                                    <div class="small text-muted">Ref: {{ order.refund_reference }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                            {% if order.shipping_status %}
+                            <div class="row text-start mt-2">
+                                <div class="col-6"><strong>Shipping Status:</strong></div>
+                                <div class="col-6"><span class="badge bg-info">{{ order.shipping_status|title }}</span></div>
+                            </div>
+                            {% endif %}
+                            {% if order.awb_code %}
+                            <div class="row text-start">
+                                <div class="col-6"><strong>AWB Number:</strong></div>
+                                <div class="col-6">{{ order.awb_code }}</div>
+                            </div>
+                            {% endif %}
+                            {% if order.courier_name %}
+                            <div class="row text-start">
+                                <div class="col-6"><strong>Courier:</strong></div>
+                                <div class="col-6">{{ order.courier_name }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if order.status == 'cancelled' %}
+                    <div class="alert alert-{% if order.refund_status == 'failed' %}warning{% else %}secondary{% endif %} mb-4">
+                        <h6 class="alert-heading">Cancellation &amp; Refund</h6>
+                        <p class="mb-0 small">
+                            This order was cancelled{% if order.cancelled_at %} on {{ order.cancelled_at|date:"d M Y, h:i A" }}{% endif %}.
+                            {% if order.refund_status == 'completed' %}
+                            Your refund has been processed.
+                            {% elif order.refund_status == 'pending' or order.refund_status == 'processing' %}
+                            Your refund has been initiated and will reach you shortly.
+                            {% elif order.refund_status == 'failed' %}
+                            The automatic refund could not be started. Our team will process it manually.
+                            {% endif %}
+                        </p>
+                    </div>
+                    {% elif order.status == 'returned' %}
+                    <div class="alert alert-secondary mb-4">
+                        <h6 class="alert-heading">Order Returned</h6>
+                        <p class="mb-0 small">This order has been returned. Contact support if you need any help.</p>
+                    </div>
+                    {% elif order.payment_status == 'completed' %}
+                    <div class="alert alert-info mb-4">
+                        <h6 class="alert-heading">What's Next?</h6>
+                        <p class="mb-0 small">
+                            You will receive an order confirmation email shortly.
+                            We'll notify you when your order ships.
+                        </p>
+                    </div>
+                    {% elif order.payment_status == 'failed' and order.status != 'cancelled' and order.status != 'returned' %}
+                    <form method="post" action="{% url 'payment_retry' order.order_number %}" class="d-grid mb-4">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-dark btn-lg">
+                            <i class="fas fa-rotate-right me-2"></i>Retry Payment
+                        </button>
+                    </form>
+                    {% elif order.payment_status != 'completed' and order.status != 'cancelled' and order.status != 'returned' %}
+                    <form method="post" action="{% url 'payment_retry' order.order_number %}" class="d-grid mb-4">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-dark">
+                            <i class="fas fa-rotate-right me-2"></i>Pay Again
+                        </button>
+                    </form>
+                    {% endif %}
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-center">
+                        {% if order.payment_status == 'completed' and order.status != 'cancelled' and order.status != 'returned' %}
+                        <a href="{% url 'track_order' order.order_number %}" class="btn btn-dark">
+                            <i class="fas fa-truck me-2"></i>Track Order
+                        </a>
+                        {% endif %}
+                        {% if order.can_cancel %}
+                        <form method="post" action="{% url 'cancel_order' order.order_number %}" class="d-grid" onsubmit="return confirm('Are you sure you want to cancel this order? Any eligible payment will be refunded automatically.');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="fas fa-ban me-2"></i>Cancel Order
+                            </button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'product_list' %}" class="btn btn-primary">
+                            <i class="fas fa-shopping-bag me-2"></i>Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

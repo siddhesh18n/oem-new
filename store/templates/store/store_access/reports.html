@@ -1,0 +1,48 @@
+{% extends 'store/store_access/base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div><h1 class="h3 mb-1">Sales &amp; Returns</h1><div class="text-muted">Store sales report</div></div>
+  <div class="d-flex flex-wrap gap-2">
+    <form method="get" action="{% url 'rbac_sales_export' %}" class="d-flex gap-2">
+      <input type="hidden" name="start_date" value="{{ start_date }}"><input type="hidden" name="end_date" value="{{ end_date }}">
+      <input type="hidden" name="format" value="xlsx"><button class="btn btn-success" type="submit">Download Sales Report (.xlsx)</button>
+    </form>
+    <form method="get" action="{% url 'rbac_sales_export' %}" class="d-flex gap-2">
+      <input type="hidden" name="start_date" value="{{ start_date }}"><input type="hidden" name="end_date" value="{{ end_date }}">
+      <input type="hidden" name="format" value="csv"><button class="btn btn-outline-success" type="submit">Download Sales Report (.csv)</button>
+    </form>
+  </div>
+</div>
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-4"><label class="form-label" for="start_date">Start date</label><input class="form-control" id="start_date" type="date" name="start_date" value="{{ start_date }}"></div>
+    <div class="col-sm-4"><label class="form-label" for="end_date">End date</label><input class="form-control" id="end_date" type="date" name="end_date" value="{{ end_date }}"></div>
+    <div class="col-sm-4"><button class="btn btn-dark" type="submit">Apply date filter</button> <a class="btn btn-outline-secondary" href="{% url 'rbac_reports' %}">Clear</a></div>
+  </div>
+</form>
+{% if date_error %}<div class="alert alert-danger">{{ date_error }}</div>{% endif %}
+<div class="row g-3 mb-3">
+  <div class="col-md-3"><div class="card card-body"><div class="text-muted small">Orders</div><div class="fs-4 fw-bold">{{ order_count }}</div></div></div>
+  <div class="col-md-3"><div class="card card-body"><div class="text-muted small">Sales amount</div><div class="fs-4 fw-bold">₹{{ sales_total|floatformat:2 }}</div></div></div>
+  <div class="col-md-3"><div class="card card-body"><div class="text-muted small">Returns</div><div class="fs-4 fw-bold">₹{{ return_total|floatformat:2 }}</div></div></div>
+  <div class="col-md-3"><div class="card card-body"><div class="text-muted small">Net sales</div><div class="fs-4 fw-bold">₹{{ net_sales|floatformat:2 }}</div></div></div>
+</div>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Order</th><th>Date</th><th>SKU / Product</th><th>Qty</th><th class="text-end">Sales</th><th class="text-end">Discount</th><th class="text-end">Tax/GST</th><th class="text-end">Return</th><th class="text-end">Net sales</th></tr></thead>
+    <tbody>
+      {% for row in sales_rows %}
+      <tr>
+        <td class="font-monospace">{{ row.order_number }}</td><td>{{ row.order_date|date:"Y-m-d" }}</td>
+        <td><span class="d-block">{{ row.sku|default:"—" }}</span><span class="small text-muted">{{ row.product_name }}</span></td>
+        <td>{{ row.quantity }}</td><td class="text-end">₹{{ row.sales_amount|floatformat:2 }}</td>
+        <td class="text-end">₹{{ row.discount|floatformat:2 }}</td><td class="text-end">₹{{ row.tax|floatformat:2 }}</td>
+        <td class="text-end">₹{{ row.return_amount|floatformat:2 }}</td><td class="text-end">₹{{ row.net_sales|floatformat:2 }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="9" class="text-center text-muted py-4">{% if date_error %}Correct the date range to view sales.{% else %}No sales or return data found for this store and date range.{% endif %}</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+<p class="small text-muted mt-2">Sales amount uses the saved order-item selling price. Returns are shown for returned orders; this database does not currently store partial-return quantities or per-item refunds.</p>
+{% endblock %}

@@ -1,0 +1,218 @@
+{% extends 'store/store_access/base.html' %}
+{% block title %}Order #{{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <a class="small text-decoration-none" href="{% url 'rbac_orders' %}">&larr; Back to orders</a>
+    <h1 class="h3 mb-0">Order #{{ order.order_number }}</h1>
+    <div class="text-muted small">Placed {{ order.created_at|date:"d M Y H:i" }}</div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <span class="badge text-bg-secondary">{{ order.get_status_display }}</span>
+    {% if order.is_backorder %}<span class="badge text-bg-warning">Backorder</span>{% endif %}
+    {% if order.allocated_at %}
+      <span class="badge text-bg-success">Stock allocated</span>
+    {% else %}
+      <span class="badge text-bg-warning">Awaiting allocation</span>
+    {% endif %}
+  </div>
+</div>
+
+{% if shipping_blocked %}
+<div class="alert alert-warning small">
+  This order is cancelled or returned. Store accounts cannot cancel or return orders, and no further fulfilment actions are available.
+</div>
+{% elif not order.allocated_at %}
+<div class="alert alert-warning small">
+  This order has not been allocated stock yet. An administrator must allocate it before the store can pack or ship it.
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-header bg-white fw-semibold">Order items</div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Product</th><th>Variant</th><th class="text-end">Qty</th><th class="text-end">Price</th><th class="text-end">Total</th></tr></thead>
+          <tbody>
+            {% for item in order.items.all %}
+            <tr>
+              <td>
+                <div class="fw-medium">{{ item.product.name|truncatechars:48 }}</div>
+                <div class="small text-muted">{{ item.sku }}</div>
+              </td>
+              <td class="small">
+                {% if item.variant %}
+                  {{ item.variant.color|default:'' }} {{ item.variant.size|default:'' }}
+                {% else %}
+                  {{ item.color }} {{ item.size }}
+                {% endif %}
+              </td>
+              <td class="text-end">{{ item.quantity }}</td>
+              <td class="text-end">₹{{ item.price|floatformat:2 }}</td>
+              <td class="text-end">₹{{ item.price|floatformat:2 }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center text-muted py-4">No items on this order.</td></tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr><th colspan="4" class="text-end">Order total</th><th class="text-end">₹{{ order.total_amount|floatformat:2 }}</th></tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header bg-white fw-semibold">Shiprocket fulfilment</div>
+      <div class="card-body">
+        <p class="small text-muted">
+          Book this order with this store's registered pickup address, contact name and phone number.
+          The lowest-cost serviceable courier is selected and the delivery partner is assigned automatically.
+        </p>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          {% if can_create_shipment %}
+          <form method="post" action="{% url 'rbac_order_create_shipment' order.pk %}" onsubmit="return confirm('Book this order in Shiprocket and assign the lowest-cost courier?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-dark btn-sm">Pack order &amp; book Shiprocket</button>
+          </form>
+          {% elif can_retry_shipment %}
+          <form method="post" action="{% url 'rbac_order_retry_shipment' order.pk %}" onsubmit="return confirm('Retry courier assignment and shipment processing?')">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-primary btn-sm">Retry courier assignment</button>
+          </form>
+          {% endif %}
+          {% if can_sync_tracking %}
+          <form method="post" action="{% url 'rbac_order_sync_tracking' order.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-secondary btn-sm">Sync tracking</button>
+          </form>
+          {% endif %}
+          {% if order.label_url %}
+          <a class="btn btn-outline-secondary btn-sm" href="{{ order.label_url }}" target="_blank" rel="noopener">Download label</a>
+          {% endif %}
+          {% if order.invoice_url %}
+          <a class="btn btn-outline-secondary btn-sm" href="{{ order.invoice_url }}" target="_blank" rel="noopener">Download invoice</a>
+          {% endif %}
+          {% if manifest_url %}
+          <a class="btn btn-outline-secondary btn-sm" href="{{ manifest_url }}" target="_blank" rel="noopener">Download manifest</a>
+          {% endif %}
+        </div>
+
+        {% if order.shiprocket_order_id or order.shipment_id or order.awb_code or order.courier_id %}
+        <div class="table-responsive">
+          <table class="table table-sm mb-0">
+            <tbody>
+              {% if order.shiprocket_order_id %}<tr><th class="small text-muted">Shiprocket order ID</th><td>{{ order.shiprocket_order_id }}</td></tr>{% endif %}
+              {% if order.shipment_id %}<tr><th class="small text-muted">Shipment ID</th><td>{{ order.shipment_id }}</td></tr>{% endif %}
+              {% if order.awb_code %}<tr><th class="small text-muted">AWB code</th><td><strong>{{ order.awb_code }}</strong></td></tr>{% endif %}
+              {% if order.courier_name %}<tr><th class="small text-muted">Courier</th><td>{{ order.courier_name }}</td></tr>{% endif %}
+              {% if order.courier_id %}<tr><th class="small text-muted">Courier ID</th><td>{{ order.courier_id }}</td></tr>{% endif %}
+              {% if order.estimated_shipping_cost != None %}<tr><th class="small text-muted">Estimated shipping charge</th><td>₹{{ order.estimated_shipping_cost }} <span class="small text-muted">Estimate only; final billing may differ.</span></td></tr>{% endif %}
+              {% if order.tracking_number %}<tr><th class="small text-muted">Tracking number</th><td>{{ order.tracking_number }}</td></tr>{% endif %}
+              <tr>
+                <th class="small text-muted">Shipping status</th>
+                <td>{% if order.shipping_status %}{{ order.get_shipping_status_display }}{% else %}-{% endif %}</td>
+              </tr>
+              {% if order.pickup_status %}<tr><th class="small text-muted">Pickup status</th><td>{{ order.pickup_status|title }}</td></tr>{% endif %}
+              {% if order.tracking_url %}<tr><th class="small text-muted">Tracking URL</th><td><a href="{{ order.tracking_url }}" target="_blank" rel="noopener">Track shipment</a></td></tr>{% endif %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="small text-muted mb-0">No Shiprocket shipment yet. Use the booking action above to send this order to Shiprocket.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-white fw-semibold">Status history</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead><tr><th>Status</th><th>Location</th><th>Remarks</th><th>When</th></tr></thead>
+          <tbody>
+            {% for entry in tracking_history %}
+            <tr>
+              <td class="text-capitalize">{{ entry.status|cut:"_" }}</td>
+              <td class="small">{{ entry.location|default:"—" }}</td>
+              <td class="small">{{ entry.remarks|default:"—" }}</td>
+              <td class="small text-muted">{{ entry.created_at|date:"d M Y H:i" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="text-center text-muted py-3">No status history yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-header bg-white fw-semibold">Update fulfilment status</div>
+      <div class="card-body">
+        {% if store_actions %}
+        <form method="post" action="{% url 'rbac_order_status' order.pk %}">
+          {% csrf_token %}
+          <input type="hidden" name="status_filter" value="all">
+          <select name="status" class="form-select mb-2" required>
+            {% for action in store_actions %}<option value="{{ action.value }}">{{ action.label }}</option>{% endfor %}
+          </select>
+          <button type="submit" class="btn btn-dark w-100">Update status</button>
+        </form>
+        {% else %}
+        <p class="small text-muted mb-0">
+          {% if shipping_blocked %}
+          This order is locked because it is cancelled or returned.
+          {% elif not order.allocated_at %}
+          Status processing becomes available after an administrator allocates stock.
+          {% else %}
+          No further store status updates are available for this order.
+          {% endif %}
+        </p>
+        {% endif %}
+        <p class="small text-muted mt-2 mb-0">Store accounts cannot cancel or return orders.</p>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header bg-white fw-semibold">Store pickup details</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th class="small text-muted">Store</th><td>{{ order.assigned_store.manager_name }}</td></tr>
+          <tr><th class="small text-muted">Store ID</th><td><code>{{ order.assigned_store.store_id }}</code></td></tr>
+          <tr><th class="small text-muted">Phone</th><td>{{ order.assigned_store.phone }}</td></tr>
+          <tr><th class="small text-muted">Email</th><td class="small">{{ order.assigned_store.email }}</td></tr>
+          <tr><th class="small text-muted">Address</th><td class="small">{{ order.assigned_store.address }}{% if order.assigned_store.city %}, {{ order.assigned_store.city }}{% endif %}{% if order.assigned_store.state %}, {{ order.assigned_store.state }}{% endif %}{% if order.assigned_store.pincode %} - {{ order.assigned_store.pincode }}{% endif %}</td></tr>
+          {% if order.assigned_store.shiprocket_pickup_location %}
+          <tr><th class="small text-muted">Shiprocket pickup</th><td class="small">{{ order.assigned_store.shiprocket_pickup_location }}</td></tr>
+          {% endif %}
+        </table>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-header bg-white fw-semibold">Customer &amp; delivery</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th class="small text-muted">Name</th><td>{{ order.customer_name|default:order.user.get_full_name|default:order.user.username }}</td></tr>
+          {% if order.customer_mobile %}<tr><th class="small text-muted">Phone</th><td>{{ order.customer_mobile }}</td></tr>{% endif %}
+          <tr><th class="small text-muted">Address</th><td class="small">{{ order.shipping_address }}, {{ order.shipping_city }}, {{ order.shipping_state }} - {{ order.shipping_zipcode }}</td></tr>
+          {% if order.shipping_charge %}<tr><th class="small text-muted">Shipping charge</th><td>₹{{ order.shipping_charge|floatformat:2 }}</td></tr>{% endif %}
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header bg-white fw-semibold">Payment</div>
+      <div class="card-body">
+        <table class="table table-sm mb-0">
+          <tr><th class="small text-muted">Status</th><td>{{ order.get_payment_status_display }}</td></tr>
+          <tr><th class="small text-muted">Method</th><td>{{ order.get_payment_method_display }}</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-body p-5">
+                    <div class="text-center mb-4">
+                        <h2 class="card-title fw-bold">Write a Review</h2>
+                        <p class="text-muted">Share your experience with {{ product.name }}</p>
+                    </div>
+                    
+                    <!-- Product Info -->
+                    <div class="card bg-light mb-4">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                {% if product.primary_image %}
+                                <img src="{{ product.primary_image }}" class="rounded me-3" 
+                                     alt="{{ product.name }}" style="width: 60px; height: 60px; object-fit: cover;">
+                                {% endif %}
+                                <div>
+                                    <h6 class="mb-1">{{ product.name }}</h6>
+                                    <p class="text-muted mb-0">{{ product.brand }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <!-- Rating -->
+                        <div class="mb-4">
+                            <label class="form-label">Rating</label>
+                            <div class="rating-stars">
+                                {% for i in "12345" %}
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" 
+                                           value="{{ forloop.counter }}" id="rating{{ forloop.counter }}"
+                                           {% if form.rating.value == forloop.counter %}checked{% endif %}>
+                                    <label class="form-check-label" for="rating{{ forloop.counter }}">
+                                        {% for j in "12345" %}
+                                            {% if forloop.counter <= forloop.parentloop.counter %}
+                                            <i class="fas fa-star text-dark"></i>
+                                            {% else %}
+                                            <i class="far fa-star text-dark"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.rating.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.rating.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Comment -->
+                        <div class="mb-4">
+                            <label for="id_comment" class="form-label">Your Review</label>
+                            {{ form.comment }}
+                            {% if form.comment.errors %}
+                            <div class="text-danger small mt-1">
+                                {% for error in form.comment.errors %}
+                                {{ error }}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane me-2"></i>
+                                {% if existing_review %}Update Review{% else %}Submit Review{% endif %}
+                            </button>
+                            <a href="{% url 'product_detail' product.id %}" class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.rating-stars .form-check-input {
+    display: none;
+}
+
+.rating-stars .form-check-label {
+    cursor: pointer;
+}
+
+.rating-stars .form-check-input:checked + .form-check-label i {
+    color: #000 !important;
+}
+</style>
+{% endblock %}

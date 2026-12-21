@@ -1,0 +1,138 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Return {{ return_request.return_id }} | OWNEATMART{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'profile_orders' %}">My Orders</a></li>
+            <li class="breadcrumb-item active">Return {{ return_request.return_id }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white border-bottom py-3 px-4 d-flex flex-wrap justify-content-between gap-2">
+                    <div>
+                        <h4 class="mb-1"><i class="fas fa-undo-alt me-2"></i>Return {{ return_request.return_id }}</h4>
+                        <p class="text-muted small mb-0">
+                            Original order <a href="{% url 'track_order' order.order_number %}">#{{ order.order_number }}</a>
+                        </p>
+                    </div>
+                    <span class="badge bg-dark bg-opacity-10 text-dark align-self-center px-3 py-2">
+                        {{ return_request.get_status_display }}
+                    </span>
+                </div>
+                <div class="card-body p-4">
+                    <div class="d-flex flex-column gap-3">
+                        {% for status in status_flow %}
+                        {% with step=forloop.counter0 %}
+                        <div class="d-flex align-items-start gap-3">
+                            <div class="mt-1">
+                                {% if step < current_step %}
+                                <i class="fas fa-check-circle text-success fa-lg"></i>
+                                {% elif step == current_step %}
+                                <i class="fas fa-circle text-dark fa-lg"></i>
+                                {% else %}
+                                <i class="far fa-circle text-muted fa-lg"></i>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="{% if step <= current_step %}fw-semibold{% else %}text-muted{% endif %}">
+                                    {{ status.label }}
+                                </div>
+                            </div>
+                        </div>
+                        {% endwith %}
+                        {% endfor %}
+                        {% if return_request.status == 'return_rejected' %}
+                        <div class="alert alert-danger mb-0 small">{{ return_request.rejection_reason }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white border-bottom py-3 px-4">
+                    <h6 class="mb-0">Return history</h6>
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for entry in timeline %}
+                    <li class="list-group-item d-flex justify-content-between gap-3 small">
+                        <span>{{ entry.get_status_display }}</span>
+                        <span class="text-muted text-end">{{ entry.created_at|date:"d M Y, h:i A" }}</span>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item text-muted small">No updates yet.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 mb-4">
+                <div class="card-header bg-white border-bottom py-3 px-4">
+                    <h6 class="mb-0">Return details</h6>
+                </div>
+                <div class="card-body p-4 small">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Reason</span>
+                        <span class="fw-semibold text-end">{{ return_request.get_reason_display }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Partner</span>
+                        <span class="fw-semibold text-end">{{ return_request.selected_provider_name|default:"Not selected" }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Shipping paid</span>
+                        <span class="fw-semibold">₹{{ return_request.customer_charge }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Payment status</span>
+                        <span class="fw-semibold">{{ return_request.get_payment_status_display }}</span>
+                    </div>
+                    {% if return_request.payment_transaction_id %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Transaction</span>
+                        <span class="fw-semibold text-end">{{ return_request.payment_transaction_id }}</span>
+                    </div>
+                    {% endif %}
+                    {% if return_request.reverse_awb %}
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Reverse AWB</span>
+                        <span class="fw-semibold text-end">{{ return_request.reverse_awb }}</span>
+                    </div>
+                    {% if return_request.tracking_url %}
+                    <a href="{{ return_request.tracking_url }}" target="_blank" rel="noopener"
+                       class="btn btn-outline-primary btn-sm w-100 mt-2">
+                        <i class="fas fa-external-link-alt me-1"></i>Track Return
+                    </a>
+                    {% endif %}
+                    {% endif %}
+                    {% if return_request.refund_amount and return_request.refund_status != 'not_initiated' %}
+                    <hr>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Refund</span>
+                        <span class="fw-semibold">₹{{ return_request.refund_amount }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span class="text-muted">Refund status</span>
+                        <span class="fw-semibold">{{ return_request.refund_status }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if return_request.payment_status != 'paid' and not return_request.is_terminal %}
+            <a href="{% url 'return_select_partner' return_request.return_id %}" class="btn btn-dark w-100">
+                Continue Return
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

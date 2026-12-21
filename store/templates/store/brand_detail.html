@@ -1,0 +1,226 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% load store_extras %}
+
+{% block title %}{{ page_title }} - OWNEATMART{% endblock %}
+{% block meta_description %}{{ brand.meta_description|default:brand.description|truncatewords:30 }}{% endblock %}
+{% block meta_keywords %}{{ brand.name }}, {{ brand.name }} watches, shop {{ brand.name }}, OWNEATMART{% endblock %}
+{% block og_title %}{{ brand.name }} - OWNEATMART{% endblock %}
+{% block og_description %}{{ brand.meta_description|default:brand.description|truncatewords:30 }}{% endblock %}
+{% block og_image %}{% if brand.logo %}<meta property="og:image" content="{{ brand.logo.url }}">{% endif %}{% endblock %}
+{% block extra_schema %}
+{% if seo_brand_schema %}
+<script type="application/ld+json">{{ seo_brand_schema|to_json|safe }}</script>
+{% endif %}
+{% if seo_breadcrumb_schema %}
+<script type="application/ld+json">{{ seo_breadcrumb_schema|to_json|safe }}</script>
+{% endif %}
+{% if seo_item_list_schema %}
+<script type="application/ld+json">{{ seo_item_list_schema|to_json|safe }}</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<!-- Brand Banner -->
+<div class="brand-banner d-flex align-items-center justify-content-center text-center">
+    <div class="brand-banner-overlay"></div>
+    <div class="brand-banner-content position-relative">
+        {% if brand.logo %}
+        <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" class="brand-hero-logo mb-3" loading="lazy">
+        {% endif %}
+        <h1 class="display-4 fw-bold text-white mb-2">{{ brand.name }}</h1>
+        {% if brand.description %}
+        <p class="lead text-white-50 mb-0 brand-hero-desc">{{ brand.description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Filters Sidebar -->
+        <div class="col-lg-3">
+            <div class="filter-sidebar">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Filters</span>
+                        <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#brandFilterCollapse">
+                            <i class="fas fa-sliders-h"></i>
+                        </button>
+                    </div>
+                    <div class="card-body collapse d-lg-block" id="brandFilterCollapse">
+                        <form id="filter-form" action="{% url 'product_list' %}" method="get">
+                            <input type="hidden" name="brand" value="{{ brand.name }}">
+
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">Category</h6>
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio filter-main-cat" type="radio" name="main_category" value="" id="main-cat-all" {% if not selected_main_category %}checked{% endif %}>
+                                    <label class="form-check-label small" for="main-cat-all">All</label>
+                                </div>
+                                {% for cat in main_categories %}
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio filter-main-cat" type="radio" name="main_category" value="{{ cat.id }}" id="main-cat-{{ cat.id }}" {% if selected_main_category == cat.id|stringformat:"i" %}checked{% endif %}>
+                                    <label class="form-check-label small" for="main-cat-{{ cat.id }}">{{ cat.name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3" id="subcategory-section">
+                                <h6 class="fw-semibold mb-2">Sub Category</h6>
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio filter-sub-cat" type="radio" name="category" value="" id="sub-cat-all" {% if not selected_category %}checked{% endif %}>
+                                    <label class="form-check-label small" for="sub-cat-all">All</label>
+                                </div>
+                                {% for sc in subcategories %}
+                                <div class="form-check mb-1 sub-cat-item" data-main-cat="{{ sc.main_category_id }}">
+                                    <input class="form-check-input filter-radio filter-sub-cat" type="radio" name="category" value="{{ sc.id }}" id="sub-cat-{{ sc.id }}" {% if selected_category == sc.id|stringformat:"i" %}checked{% endif %}>
+                                    <label class="form-check-label small" for="sub-cat-{{ sc.id }}">{{ sc.name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">Gender</h6>
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="gender" value="" id="gender-all" {% if not selected_gender %}checked{% endif %}>
+                                    <label class="form-check-label small" for="gender-all">All</label>
+                                </div>
+                                {% for g_val, g_label in genders %}
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="gender" value="{{ g_val }}" id="gender-{{ g_val|slugify }}" {% if selected_gender == g_val %}checked{% endif %}>
+                                    <label class="form-check-label small" for="gender-{{ g_val|slugify }}">{{ g_label }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">Size</h6>
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="size" value="" id="size-all" {% if not selected_size %}checked{% endif %}>
+                                    <label class="form-check-label small" for="size-all">All</label>
+                                </div>
+                                {% for size in sizes %}
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="size" value="{{ size.name }}" id="size-{{ size.id }}" {% if selected_size == size.name %}checked{% endif %}>
+                                    <label class="form-check-label small" for="size-{{ size.id }}">{{ size.name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">Color</h6>
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="color" value="" id="color-all" {% if not selected_color %}checked{% endif %}>
+                                    <label class="form-check-label small" for="color-all">All</label>
+                                </div>
+                                {% for c in colors %}
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="color" value="{{ c.name }}" id="color-{{ c.name|slugify }}" {% if selected_color == c.name %}checked{% endif %}>
+                                    <label class="form-check-label small" for="color-{{ c.name|slugify }}">
+                                        <span class="color-swatch-inline" style="background:{{ c.hex_code }};display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #ddd;vertical-align:middle;"></span>
+                                        {{ c.name }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                                {% for c in legacy_colors %}
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="color" value="{{ c.name }}" id="color-legacy-{{ c.name|slugify }}" {% if selected_color == c.name %}checked{% endif %}>
+                                    <label class="form-check-label small" for="color-legacy-{{ c.name|slugify }}">
+                                        <span class="color-swatch-inline" style="background:{{ c.hex }};display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #ddd;vertical-align:middle;"></span>
+                                        {{ c.name }}
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">Price Range</h6>
+                                <div class="row g-1">
+                                    <div class="col-6">
+                                        <input type="number" name="min_price" class="form-control form-control-sm price-input" placeholder="Min" value="{{ request.GET.min_price }}">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" name="max_price" class="form-control form-control-sm price-input" placeholder="Max" value="{{ request.GET.max_price }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <input type="hidden" name="sort" id="sort-hidden" value="{{ selected_sort }}">
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-dark btn-sm">
+                                    <i class="fas fa-filter me-2"></i>Apply
+                                </button>
+                                <a href="{% url 'brand_detail' brand.slug %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-times me-2"></i>Clear All
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">{{ brand.name }} Collection</h2>
+                    <p class="text-muted mb-0">{{ product_items|length }} product{{ product_items|length|pluralize }}</p>
+                </div>
+                <div class="d-flex gap-2 align-items-center">
+                    <a href="{% url 'brand_list' %}" class="btn btn-outline-dark btn-sm rounded-pill">
+                        <i class="fas fa-arrow-left me-1"></i>All Brands
+                    </a>
+                </div>
+            </div>
+
+            <div class="row g-3" id="products-grid">
+                {% for item in product_items %}
+                <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-6">
+                    {% include 'home/components/product_card.html' %}
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <div class="mb-4"><i class="fas fa-box-open fa-4x text-muted"></i></div>
+                    <h3 class="text-muted">No Products Yet</h3>
+                    <p class="text-muted mb-4">This brand has no products available right now</p>
+                    <a href="{% url 'brand_list' %}" class="btn btn-dark">Browse All Brands</a>
+                </div>
+                {% endfor %}
+            </div>
+
+<style>
+
+.brand-banner {
+    position: relative;
+    min-height: 300px;
+    background: #000;
+    overflow: hidden;
+}
+.brand-banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.brand-hero-logo {
+    max-width: 160px;
+    max-height: 90px;
+    object-fit: contain;
+    background: rgba(255,255,255,0.15);
+    padding: 12px 20px;
+    border-radius: 12px;
+    backdrop-filter: blur(4px);
+}
+.brand-hero-desc {
+    max-width: 600px;
+    margin: 0 auto;
+    font-size: 1.1rem;
+}
+@media (max-width: 768px) {
+    .brand-banner { min-height: 200px; }
+    .brand-hero-logo { max-width: 100px; max-height: 60px; }
+    .brand-hero-desc { font-size: 0.95rem; }
+}
+</style>
+{% endblock %}

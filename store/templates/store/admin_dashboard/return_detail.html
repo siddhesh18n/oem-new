@@ -1,0 +1,167 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Return {{ return_request.return_id }} — OWNEATMART Admin{% endblock %}
+{% block page_title %}{% endblock %}
+
+{% block content %}
+<div class="orders-page">
+  <div class="orders-header">
+    <div class="orders-heading">
+      <h1>Return {{ return_request.return_id }}</h1>
+      <p>
+        Original order <a href="{% url 'adm_order_detail' order.id %}">#{{ order.order_number }}</a>
+        · Customer {{ order.user.email }} ·
+        <span class="badge bg-secondary">{{ return_request.get_status_display }}</span>
+      </p>
+    </div>
+    <div class="orders-actions">
+      <form method="post" action="{% url 'adm_return_refresh_rates' return_request.return_id %}">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-sync me-1"></i>Refresh live rates</button>
+      </form>
+      <form method="post" action="{% url 'adm_return_sync_tracking' return_request.return_id %}">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-primary"><i class="fas fa-truck me-1"></i>Sync tracking</button>
+      </form>
+      {% if return_request.payment_status == 'paid' and not return_request.reverse_awb %}
+      <form method="post" action="{% url 'adm_return_retry_booking' return_request.return_id %}">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-dark"><i class="fas fa-box me-1"></i>Book / retry pickup</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if return_request.booking_error %}
+  <div class="alert alert-danger small"><strong>Booking error:</strong> {{ return_request.booking_error }}</div>
+  {% endif %}
+
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="orders-card p-3 mb-3">
+        <h6 class="fw-bold mb-3">Return items &amp; pickup</h6>
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Product</th><th>SKU</th><th>Qty</th><th>Reason</th></tr></thead>
+          <tbody>
+            {% for item in return_request.items.all %}
+            <tr>
+              <td>{{ item.order_item.product.name }}</td>
+              <td>{{ item.order_item.sku|default:item.order_item.variant.sku }}</td>
+              <td>{{ item.quantity }}</td>
+              <td>{{ item.get_reason_display|default:return_request.get_reason_display }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <hr>
+        <div class="small">
+          <strong>Pickup:</strong> {{ return_request.pickup_name }} ·
+          {{ return_request.pickup_address }}, {{ return_request.pickup_city }},
+          {{ return_request.pickup_state }} {{ return_request.pickup_pincode }} ·
+          {{ return_request.pickup_phone }}
+        </div>
+      </div>
+
+      <div class="orders-card p-3 mb-3">
+        <h6 class="fw-bold mb-3">Live delivery partner rates (all quotes)</h6>
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr><th>Partner</th><th>Courier</th><th>Actual</th><th>Hidden service ₹20</th>
+                <th>Customer payable</th><th>Selected</th></tr>
+          </thead>
+          <tbody>
+            {% for rate in rates %}
+            <tr {% if rate.id == return_request.selected_rate_id %}class="table-light"{% endif %}>
+              <td>{{ rate.provider_name }}</td>
+              <td>{{ rate.courier_name|default:rate.courier_id }} <small class="text-muted">{{ rate.provider }}</small></td>
+              <td>₹{{ rate.actual_charge }}</td>
+              <td>₹{{ rate.platform_charge }}</td>
+              <td><strong>₹{{ rate.customer_charge }}</strong></td>
+              <td>{% if rate.id == return_request.selected_rate_id %}<span class="badge bg-success">Selected</span>{% else %}—{% endif %}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="text-muted">No live rates recorded.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="orders-card p-3 mb-3">
+        <h6 class="fw-bold mb-3">Payment &amp; logistics records</h6>
+        <table class="table table-sm mb-0">
+          <tbody>
+            <tr><th>Gateway order ID</th><td>{{ return_request.cashfree_order_id|default:"—" }}</td></tr>
+            <tr><th>Transaction ID</th><td>{{ return_request.payment_transaction_id|default:"—" }}</td></tr>
+            <tr><th>Payment status</th><td>{{ return_request.get_payment_status_display }}</td></tr>
+            <tr><th>Amount charged</th><td>₹{{ return_request.customer_charge }}</td></tr>
+            <tr><th>Selected partner</th><td>{{ return_request.selected_provider_name|default:"—" }}</td></tr>
+            <tr><th>Reverse AWB</th><td>{{ return_request.reverse_awb|default:"—" }}</td></tr>
+            <tr><th>Shipment ID</th><td>{{ return_request.shipment_id|default:"—" }}</td></tr>
+            <tr><th>Pickup status</th><td>{{ return_request.pickup_status|default:"—" }}</td></tr>
+            <tr><th>Partner tracking status</th><td>{{ return_request.tracking_status|default:"—" }}</td></tr>
+            {% if return_request.tracking_url %}<tr><th>Tracking URL</th><td><a href="{{ return_request.tracking_url }}" target="_blank" rel="noopener">Open</a></td></tr>{% endif %}
+          </tbody>
+        </table>
+        <h6 class="fw-bold mt-4 mb-2">Gateway attempts</h6>
+        <table class="table table-sm mb-0">
+          <thead><tr><th>Gateway order</th><th>Amount</th><th>Status</th><th>Reference</th><th>Time</th></tr></thead>
+          <tbody>
+            {% for txn in transactions %}
+            <tr><td>{{ txn.gateway_order_id }}</td><td>₹{{ txn.amount }}</td><td>{{ txn.status }}</td>
+                <td>{{ txn.reference_id|default:"—" }}</td><td>{{ txn.created_at|date:"d M Y, h:i" }}</td></tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-muted">No payment attempts yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      <div class="orders-card p-3 mb-3">
+        <h6 class="fw-bold mb-3">Update return status</h6>
+        <form method="post" action="{% url 'adm_return_update_status' return_request.return_id %}">
+          {% csrf_token %}
+          <div class="mb-2">
+            <select name="status" class="form-select form-select-sm">
+              {% for code, label in status_choices %}
+              <option value="{{ code }}" {% if code == return_request.status %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-2"><input name="note" class="form-control form-control-sm" placeholder="Note (optional)"></div>
+          <div class="mb-2"><textarea name="qc_notes" class="form-control form-control-sm" rows="2" placeholder="Quality check notes">{{ return_request.qc_notes }}</textarea></div>
+          <div class="mb-2"><input name="rejection_reason" class="form-control form-control-sm" placeholder="Rejection reason" value="{{ return_request.rejection_reason }}"></div>
+          <div class="mb-2"><input name="refund_reference" class="form-control form-control-sm" placeholder="Refund reference (if initiating)"></div>
+          <button class="btn btn-sm btn-dark w-100">Save status</button>
+        </form>
+        <form method="post" action="{% url 'adm_return_mark_pickup' return_request.return_id %}" class="mt-2">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-secondary w-100">Resend pickup confirmation</button>
+        </form>
+        <div class="small mt-3">
+          <strong>Refund:</strong> {{ return_request.refund_status }}
+          {% if return_request.refund_amount %} · ₹{{ return_request.refund_amount }}{% endif %}
+          {% if return_request.refund_reference %} · {{ return_request.refund_reference }}{% endif %}
+        </div>
+      </div>
+
+      <div class="orders-card p-3">
+        <h6 class="fw-bold mb-3">Status history</h6>
+        <ul class="list-group list-group-flush small">
+          {% for entry in history %}
+          <li class="list-group-item px-0">
+            <strong>{{ entry.get_status_display }}</strong><br>
+            <span class="text-muted">{{ entry.created_at|date:"d M Y, h:i A" }}</span>
+            {% if entry.note %}<div>{{ entry.note }}</div>{% endif %}
+          </li>
+          {% empty %}
+          <li class="list-group-item text-muted">No history yet.</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

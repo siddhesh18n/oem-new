@@ -1,0 +1,48 @@
+{% extends 'store/store_dashboard/base.html' %}
+{% load static %}
+{% block title %}Barcode — {{ store.store_id }}{% endblock %}
+{% block page_title %}Barcode Search{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="admin-form-card">
+      <h6 class="fw-bold mb-3"><i class="fas fa-barcode me-2"></i>Search</h6>
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Barcode</label>
+          <input type="text" name="barcode" class="form-control form-control-lg" placeholder="Scan or type barcode..." value="{{ barcode }}" autofocus>
+        </div>
+        <button type="submit" class="btn btn-dark w-100"><i class="fas fa-search me-2"></i>Search</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    {% if result %}
+      {% if result.found %}
+      <div class="admin-table-wrap">
+        <div class="table-header"><h6 class="text-success"><i class="fas fa-check-circle me-2"></i>Product Found</h6></div>
+        <table class="table">
+          <tr><th class="small" style="width:120px;">SKU</th><td class="font-monospace">{{ result.variant.sku }}</td></tr>
+          <tr><th class="small">Product</th><td class="fw-medium">{{ result.variant.product.name }}</td></tr>
+          <tr><th class="small">Color</th><td>{% if result.variant.color %}<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:{{ result.variant.color.hex_code }};vertical-align:middle;"></span> {{ result.variant.color.name }}{% else %}-{% endif %}</td></tr>
+          <tr><th class="small">Size</th><td>{{ result.variant.size.name|default:'-' }}</td></tr>
+          <tr><th class="small">Barcode</th><td class="font-monospace">{{ result.variant.barcode }}</td></tr>
+          <tr><th class="small">Store Stock</th><td><span class="badge bg-{% if result.quantity <= 0 %}danger{% elif result.quantity <= 5 %}warning text-dark{% else %}success{% endif %} fs-6">{{ result.quantity }}</span></td></tr>
+        </table>
+      </div>
+      {% else %}
+      <div class="admin-table-wrap p-4 text-center">
+        <i class="fas fa-exclamation-circle fa-3x text-danger mb-3"></i>
+        <h6 class="text-danger">No variant found with barcode "{{ barcode }}"</h6>
+      </div>
+      {% endif %}
+    {% else %}
+    <div class="admin-table-wrap p-4 text-center text-muted">
+      <i class="fas fa-barcode fa-3x mb-3"></i>
+      <p>Enter a barcode to check stock at your store.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div class="container-fluid p-4">
+  <h4><i class="fas fa-tasks me-2"></i>Manual Order Allocation</h4>
+  <p class="text-muted">Allocate pending orders to stores manually.</p>
+
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Amount</th>
+              <th>City</th>
+              <th>Items</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in pending_orders %}
+            <tr>
+              <td><strong>{{ order.order_number }}</strong></td>
+              <td>{{ order.user.get_full_name|default:order.user.email }}</td>
+              <td>₹{{ order.total_amount }}</td>
+              <td>{{ order.shipping_city }}</td>
+              <td>
+                {% for item in order.items.all %}
+                  <span class="badge bg-info">{{ item.variant.sku }} x{{ item.quantity }}</span>
+                {% endfor %}
+              </td>
+              <td>
+                <form method="post" class="d-flex gap-2">
+                  {% csrf_token %}
+                  <input type="hidden" name="order_id" value="{{ order.id }}">
+                  <select name="store_id" class="form-select form-select-sm" style="width:auto;">
+                    <option value="">Auto-allocate</option>
+                    {% for store in stores %}
+                      <option value="{{ store.id }}">{{ store.manager_name }} ({{ store.store_id }})</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-primary">Allocate</button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">No pending unallocated orders.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

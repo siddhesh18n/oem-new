@@ -1,0 +1,121 @@
+{% load static %}
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3"><i class="fas fa-headset me-2 text-dark"></i>Quick Contact</h5>
+                {% if store_contact.phone %}<div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="rounded-circle bg-dark bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+                        <i class="fas fa-phone text-dark"></i>
+                    </div>
+                    <div>
+                        <p class="small text-muted mb-0">Call us</p>
+                        <p class="fw-semibold mb-0">{{ store_contact.phone }}</p>
+                    </div>
+                </div>{% endif %}
+                {% if store_contact.email %}<div class="d-flex align-items-center gap-3">
+                    <div class="rounded-circle bg-dark bg-opacity-10 d-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+                        <i class="fas fa-envelope text-dark"></i>
+                    </div>
+                    <div>
+                        <p class="small text-muted mb-0">Email us</p>
+                        <p class="fw-semibold mb-0">{{ store_contact.email }}</p>
+                    </div>
+                </div>{% endif %}
+                {% if store_contact.hours %}<hr>
+                <p class="small text-muted mb-0"><i class="far fa-clock me-1"></i>{{ store_contact.hours }}</p>{% endif %}
+                {% if not store_contact.has_any %}<p class="small text-muted mb-0">Raise a ticket using the form and our team will get back to you.</p>{% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3"><i class="fas fa-ticket-alt me-2 text-dark"></i>Raise a Ticket</h5>
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="form" value="support">
+                    <div class="row g-3">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold small">Category</label>
+                            <select name="category" class="form-select" required>
+                                <option value="">Select Category</option>
+                                <option value="order">Order Issue</option>
+                                <option value="product">Product Issue</option>
+                                <option value="payment">Payment Issue</option>
+                                <option value="delivery">Delivery Issue</option>
+                                <option value="return">Return/Refund</option>
+                                <option value="account">Account Issue</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label fw-semibold small">Order Number (optional)</label>
+                            <input type="text" name="order_number" class="form-control" placeholder="e.g. ORD-2024-xxx">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Subject</label>
+                            <input type="text" name="subject" class="form-control" placeholder="Brief subject" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Message</label>
+                            <textarea name="message" class="form-control" rows="4" placeholder="Describe your issue in detail..." required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-dark"><i class="fas fa-paper-plane me-1"></i>Submit Ticket</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white border-bottom py-3 px-4">
+        <h5 class="fw-bold mb-0"><i class="fas fa-list me-2"></i>My Tickets</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if support_tickets %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3 small">Date</th>
+                        <th class="py-3 small">Category</th>
+                        <th class="py-3 small">Subject</th>
+                        <th class="pe-4 py-3 small">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ticket in support_tickets %}
+                    <tr>
+                        <td class="ps-4 py-3 text-nowrap small text-muted">{{ ticket.created_at|date:"d M Y, h:i A" }}</td>
+                        <td class="py-3 small">{{ ticket.get_category_display }}</td>
+                        <td class="py-3 small fw-semibold">{{ ticket.subject }}</td>
+                        <td class="pe-4 py-3">
+                            {% if ticket.status == 'open' %}
+                            <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-3 py-1"><i class="fas fa-circle me-1" style="font-size: 6px; vertical-align: middle;"></i>Open</span>
+                            {% elif ticket.status == 'in_progress' %}
+                            <span class="badge bg-dark bg-opacity-10 text-dark rounded-pill px-3 py-1"><i class="fas fa-spinner me-1"></i>In Progress</span>
+                            {% elif ticket.status == 'resolved' %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-1"><i class="fas fa-check me-1"></i>Resolved</span>
+                            {% else %}
+                            <span class="badge bg-secondary bg-opacity-10 text-secondary rounded-pill px-3 py-1">{{ ticket.get_status_display }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="mb-3"><i class="fas fa-ticket-alt fa-4x text-muted"></i></div>
+            <h5 class="text-muted">No tickets raised</h5>
+            <p class="text-muted mb-0">Your support tickets will appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>

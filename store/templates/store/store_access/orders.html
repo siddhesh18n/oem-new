@@ -1,0 +1,65 @@
+{% extends 'store/store_access/base.html' %}
+{% block title %}Orders{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div><h1 class="h3 mb-1">Orders</h1><div class="text-muted">{{ total }} order{{ total|pluralize }} for this store</div></div>
+  <form method="get" class="d-flex gap-2">
+    <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search order number" aria-label="Search order number">
+    {% if status != 'all' %}<input type="hidden" name="status" value="{{ status }}">{% endif %}
+    <button class="btn btn-dark" type="submit">Search</button>
+  </form>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-sm-6 col-lg-3"><div class="card card-body"><div class="text-muted small">Store orders</div><div class="fs-4 fw-bold">{{ total }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-body"><div class="text-muted small">Sales</div><div class="fs-4 fw-bold">₹{{ sales_total|floatformat:2 }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-body"><div class="text-muted small">Returns</div><div class="fs-4 fw-bold">₹{{ return_total|floatformat:2 }}</div></div></div>
+  <div class="col-sm-6 col-lg-3"><div class="card card-body"><div class="text-muted small">Available stock</div><div class="fs-4 fw-bold">{{ available_stock }}</div></div></div>
+</div>
+<div class="mb-3 d-flex flex-wrap gap-2">
+  {% for key,label in status_labels %}
+    <a class="btn btn-sm {% if status == key %}btn-dark{% else %}btn-outline-secondary{% endif %}" href="{% url 'rbac_orders_status' key %}">{{ label }}</a>
+  {% endfor %}
+</div>
+<div class="alert alert-light border small mb-3">
+  You can move this store's orders forward through fulfilment. Cancellation, returns, and stock restoration are handled by an administrator.
+</div>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th class="text-end">Amount</th><th>Status</th><th class="text-end">Update status</th></tr></thead>
+    <tbody>
+      {% for order in orders %}
+      <tr>
+        <td class="font-monospace"><a href="{% url 'rbac_order_detail' order.pk %}">{{ order.order_number }}</a></td>
+        <td>{{ order.created_at|date:"Y-m-d H:i" }}</td>
+        <td>{{ order.customer_name|default:order.user.get_full_name|default:order.user.username }}</td>
+        <td>{% for item in order.items.all %}<span class="d-block">{{ item.product.name }} × {{ item.quantity }}</span>{% empty %}—{% endfor %}</td>
+        <td class="text-end">{{ order.total_amount|floatformat:2 }}</td>
+        <td>
+          <span class="badge text-bg-secondary">{{ order.get_status_display }}</span>
+          {% if order.is_backorder %}<span class="badge text-bg-warning">Backorder</span>{% endif %}
+        </td>
+        <td class="text-end">
+          {% if order.store_can_process %}
+          <form method="post" action="{% url 'rbac_order_status' order.pk %}" class="d-inline-flex gap-1 justify-content-end">
+            {% csrf_token %}
+            <input type="hidden" name="status_filter" value="{{ status }}">
+            <input type="hidden" name="q" value="{{ query }}">
+            <select name="status" class="form-select form-select-sm" aria-label="Next status for {{ order.order_number }}" required>
+              {% for action in order.store_actions %}<option value="{{ action.value }}">{{ action.label }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-sm btn-dark" type="submit">Update</button>
+          </form>
+          {% elif order.status == 'cancelled' or order.status == 'returned' %}
+          <span class="text-muted small">Locked</span>
+          {% elif not order.allocated_at %}
+          <span class="text-muted small">Awaiting allocation</span>
+          {% else %}
+          <span class="text-muted small">—</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}<tr><td colspan="7" class="text-center text-muted py-4">No orders found for this store.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

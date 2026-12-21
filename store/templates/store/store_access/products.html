@@ -1,0 +1,34 @@
+{% extends 'store/store_access/base.html' %}
+{% block title %}Products & Stock{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div><h1 class="h3 mb-1">Products &amp; Stock</h1><div class="text-muted">{{ stock_rows|length }} store inventory item{{ stock_rows|length|pluralize }}</div></div>
+  <div class="d-flex flex-wrap gap-2">
+    <form method="get" action="{% url 'rbac_stock_export' %}"><input type="hidden" name="format" value="xlsx"><button class="btn btn-success" type="submit">Download Stock Report (.xlsx)</button></form>
+    <form method="get" action="{% url 'rbac_stock_export' %}"><input type="hidden" name="format" value="csv"><button class="btn btn-outline-success" type="submit">Download Stock Report (.csv)</button></form>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-6"><div class="card card-body"><div class="text-muted small">Total store stock</div><div class="fs-4 fw-bold">{{ total_stock }}</div></div></div>
+  <div class="col-md-6"><div class="card card-body"><div class="text-muted small">Available stock</div><div class="fs-4 fw-bold">{{ available_stock }}</div></div></div>
+</div>
+<form method="get" class="mb-3 d-flex gap-2">
+  <input class="form-control" type="search" name="q" value="{{ query }}" placeholder="Search SKU or product name" aria-label="Search stock">
+  <button class="btn btn-dark" type="submit">Search</button>
+</form>
+<div class="card"><div class="table-responsive">
+  <table class="table table-hover align-middle mb-0">
+    <thead><tr><th>SKU</th><th>Product</th><th>Brand / Category</th><th>Size / Color</th><th class="text-end">Store qty</th><th class="text-end">Branch qty</th><th class="text-end">Total</th><th class="text-end">Reserved</th><th class="text-end">Available</th></tr></thead>
+    <tbody>
+      {% for row in stock_rows %}
+      <tr>
+        <td class="font-monospace">{{ row.sku }}</td><td>{{ row.product_name }}</td><td>{{ row.brand|default:"—" }} / {{ row.category|default:"—" }}</td>
+        <td>{{ row.size|default:"—" }} / {{ row.color|default:"—" }}</td>
+        <td class="text-end">{{ row.store_quantity }}</td><td class="text-end">{{ row.branch_stock }}</td><td class="text-end fw-semibold">{{ row.quantity }}</td><td class="text-end">{{ row.reserved }}</td><td class="text-end">{{ row.available }}</td>
+      </tr>
+      {% empty %}<tr><td colspan="9" class="text-center text-muted py-4">No store inventory found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+<p class="small text-muted mt-2">Inventory is view-only for store accounts. Available stock is total store and mapped-branch quantity minus reserved, damaged, and in-transit quantities. Ask an administrator to correct stock counts.</p>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% load static %}
+{% url 'store_dashboard_home' as home_url %}
+{% url 'store_dashboard_orders' as orders_url %}
+{% url 'store_dashboard_inventory' as inv_url %}
+{% url 'store_dashboard_barcode' as bc_url %}
+<aside class="admin-sidebar" id="adminSidebar">
+  <div class="sidebar-brand">
+    <h5><i class="fas fa-store me-2"></i>Store Portal</h5>
+  </div>
+  <div class="sidebar-scroll">
+    <div class="nav-section">{{ store.store_id }}</div>
+
+    <a href="{{ home_url }}" class="nav-item {% if active_sub == 'home' %}active{% endif %}">
+      <i class="fas fa-th-large"></i> Dashboard
+    </a>
+
+    <div class="nav-section">Orders</div>
+    <a href="{{ orders_url }}" class="nav-item {% if active_sub == 'orders' %}active{% endif %}">
+      <i class="fas fa-shopping-cart"></i> All Orders
+    </a>
+
+    <div class="nav-section">Inventory</div>
+    <a href="{{ inv_url }}" class="nav-item {% if active_sub == 'inventory' %}active{% endif %}">
+      <i class="fas fa-warehouse"></i> Inventory
+    </a>
+    <a href="{{ bc_url }}" class="nav-item {% if active_sub == 'barcode' %}active{% endif %}">
+      <i class="fas fa-barcode"></i> Barcode Search
+    </a>
+  </div>
+  <div class="sidebar-footer">
+    <a href="/" class="nav-item" target="_blank"><i class="fas fa-external-link-alt"></i> View Store</a>
+    <a href="{% url 'logout' %}?next=/" class="nav-item"><i class="fas fa-sign-out-alt"></i> Logout</a>
+  </div>
+</aside>

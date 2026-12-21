@@ -1,0 +1,67 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Stores{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="mb-0"><i class="fas fa-store me-2"></i>Stores</h4>
+  <a href="{% url 'adm_store_create' %}" class="btn btn-primary"><i class="fas fa-plus me-1"></i>Add Store</a>
+</div>
+
+{% if messages %}
+  {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+  {% endfor %}
+{% endif %}
+
+<div class="card shadow-sm border-0">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Store ID</th>
+            <th>Code</th>
+            <th>Manager</th>
+            <th>City</th>
+            <th>State</th>
+            <th>Phone</th>
+            <th>Orders</th>
+            <th>Inventory</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for store in stores %}
+          <tr>
+            <td><code>{{ store.store_id }}</code></td>
+            <td><span class="badge bg-secondary">{{ store.store_code|default:"-" }}</span></td>
+            <td>{{ store.manager_name }}</td>
+            <td>{{ store.city|default:"-" }}</td>
+            <td>{{ store.state|default:"-" }}</td>
+            <td>{{ store.phone }}</td>
+            <td><span class="badge bg-primary">{{ store.order_count }}</span></td>
+            <td><span class="badge bg-info">{{ store.inventory_count }}</span></td>
+            <td>
+              {% if store.is_active %}
+              <span class="badge bg-success">Active</span>
+              {% else %}
+              <span class="badge bg-secondary">Inactive</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <a href="{% url 'adm_store_inventory' store.id %}" class="btn btn-sm btn-outline-info" title="Inventory"><i class="fas fa-boxes"></i></a>
+              <a href="{% url 'adm_store_edit' store.id %}" class="btn btn-sm btn-outline-primary" title="Edit"><i class="fas fa-edit"></i></a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="10" class="text-center py-4 text-muted">No stores found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

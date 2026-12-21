@@ -1,0 +1,200 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block title %}Track Order #{{ order.order_number }} - OWNEATMART{% endblock %}
+{% block extra_head %}
+<script>document.documentElement.classList.add('js');</script>
+<link rel="stylesheet" href="{% static 'css/track-order.css' %}">
+{% endblock %}
+{% block content %}
+<main class="to-page is-loading" data-track-order>
+    <article class="to-card {% if order.shipping_status == 'rto' or order.shipping_status == 'cancelled' or order.status == 'cancelled' %}is-exception{% endif %} {% if is_delivered %}is-delivered{% endif %}"
+             data-order-number="{{ order.order_number }}"
+             data-status-key="{% if is_delivered %}delivered{% elif order.shipping_status == 'rto' %}rto{% elif order.shipping_status == 'cancelled' or order.status == 'cancelled' %}cancelled{% elif order.shipping_status %}{{ order.shipping_status }}{% else %}order_placed{% endif %}">
+
+        <div class="to-loading-layer" aria-hidden="true">
+            <div class="to-skeleton to-skeleton-label"></div>
+            <div class="to-skeleton to-skeleton-heading"></div>
+            <div class="to-skeleton to-skeleton-status"></div>
+            <div class="to-skeleton to-skeleton-timeline"></div>
+            <div class="to-skeleton to-skeleton-info"></div>
+        </div>
+
+        <!-- Header -->
+        <header class="to-header">
+            <div class="to-header-main">
+                <div class="to-label">
+                    <span class="to-label-icon">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            <circle cx="7" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            <circle cx="17.5" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                        </svg>
+                    </span>
+                    Live Order Tracking
+                </div>
+                <h1 class="to-heading">Track Order <span class="to-order-number">#{{ order.order_number }}</span></h1>
+
+                <div class="to-status-line">
+                    <span class="to-status-icon" data-icon="{% if order.shipping_status == 'rto' or order.shipping_status == 'cancelled' or order.status == 'cancelled' %}ban{% elif is_delivered %}check{% elif order.shipping_status == 'out_for_delivery' %}pin{% elif order.shipping_status == 'picked_up' or order.shipping_status == 'in_transit' %}truck{% elif order.shipping_status == 'shipment_created' %}package{% else %}check{% endif %}">
+                        {% if order.shipping_status == 'rto' or order.shipping_status == 'cancelled' or order.status == 'cancelled' %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                                <path d="m6 6 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                            </svg>
+                        {% elif is_delivered %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                                <path class="to-check-path" d="m8 12 2.5 2.5L16 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        {% elif order.shipping_status == 'out_for_delivery' %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                <circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            </svg>
+                        {% elif order.shipping_status == 'picked_up' or order.shipping_status == 'in_transit' %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                                <circle cx="7" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                                <circle cx="17.5" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                            </svg>
+                        {% elif order.shipping_status == 'shipment_created' %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M12 3 4 7v10l8 4 8-4V7zM4 7l8 4 8-4M12 11v10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                            </svg>
+                        {% else %}
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        {% endif %}
+                    </span>
+                    <span class="to-status-text">
+                        {% if order.shipping_status == 'rto' %}Return to Origin (RTO)
+                        {% elif order.shipping_status == 'cancelled' or order.status == 'cancelled' %}Shipment Cancelled
+                        {% elif is_delivered %}Delivered
+                        {% elif order.shipping_status == 'out_for_delivery' %}Out for Delivery
+                        {% elif order.shipping_status == 'in_transit' %}In Transit
+                        {% elif order.shipping_status == 'picked_up' %}Picked Up
+                        {% elif order.shipping_status == 'shipment_created' %}Shipment Created
+                        {% else %}Order Placed{% endif %}
+                    </span>
+                </div>
+                <p class="to-status-message">
+                    {% if order.shipping_status == 'rto' %}The shipment is on its way back to the origin warehouse.
+                    {% elif order.shipping_status == 'cancelled' or order.status == 'cancelled' %}This shipment has been cancelled.
+                    {% elif is_delivered %}Your order has been delivered successfully.
+                    {% elif order.shipping_status == 'out_for_delivery' %}Your package is out for delivery and will arrive soon.
+                    {% elif order.shipping_status == 'in_transit' %}Your package is moving through our delivery network.
+                    {% elif order.shipping_status == 'picked_up' %}The courier has picked up your package.
+                    {% elif order.shipping_status == 'shipment_created' %}Your shipment has been successfully created and is being prepared for pickup.
+                    {% else %}Your order has been placed and is being processed.{% endif %}
+                </p>
+            </div>
+
+            <div class="to-header-side">
+                <span class="to-badge {% if order.shipping_status == 'rto' or order.shipping_status == 'cancelled' or order.status == 'cancelled' %}is-exception{% elif is_delivered %}is-delivered{% endif %}">
+                    {% if order.shipping_status == 'rto' %}RTO
+                    {% elif order.shipping_status == 'cancelled' or order.status == 'cancelled' %}Cancelled
+                    {% elif is_delivered %}Delivered
+                    {% elif order.shipping_status == 'out_for_delivery' %}Out for Delivery
+                    {% else %}{{ order.get_shipping_status_display|default:order.get_status_display }}{% endif %}
+                </span>
+            </div>
+        </header>
+
+        <!-- Shipment progress -->
+        <section class="to-journey" aria-label="Shipment progress">
+            <div class="to-timeline">
+                {% for step in tracking_steps %}
+                <div class="to-step {% if step.done %}is-done{% endif %} {% if step.current %}is-current{% endif %}"
+                     data-step-key="{{ step.key }}"
+                     style="--to-step-index: {{ forloop.counter0 }};">
+                    <div class="to-marker">
+                        <svg class="to-check" viewBox="0 0 16 16" aria-hidden="true">
+                            <path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <span class="to-step-label">{% if step.key == 'out_for_delivery' %}Out for Delivery{% else %}{{ step.label }}{% endif %}</span>
+                </div>
+                {% endfor %}
+
+                {% if order.shipping_status == 'picked_up' or order.shipping_status == 'in_transit' or order.shipping_status == 'out_for_delivery' %}
+                <div class="to-journey-vehicle" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                        <circle cx="7" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                        <circle cx="17.5" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        <!-- Shipment information -->
+        <section class="to-info" aria-label="Shipment information">
+            <h2 class="to-section-title">Shipment Information</h2>
+            <dl class="to-info-grid">
+                <div class="to-info-item">
+                    <dt>Order ID</dt>
+                    <dd>{{ order.order_number }}</dd>
+                </div>
+                <div class="to-info-item">
+                    <dt>Tracking / AWB Number</dt>
+                    <dd>
+                        {% if order.tracking_number or order.awb_code %}
+                            {% with tracking_value=order.tracking_number|default:order.awb_code %}
+                            <span class="to-copy-cell">
+                                <span class="to-copy-value">{{ tracking_value }}</span>
+                                <button type="button" class="to-copy-btn" data-copy-tracking aria-label="Copy tracking number" title="Copy tracking number">
+                                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                                        <rect x="9" y="9" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                                        <path d="M5 15V6a2 2 0 0 1 2-2h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                                    </svg>
+                                    <span class="to-copied" aria-live="polite">Copied!</span>
+                                </button>
+                            </span>
+                            {% endwith %}
+                        {% else %}
+                            <span class="to-muted">Not assigned yet</span>
+                        {% endif %}
+                    </dd>
+                </div>
+                <div class="to-info-item">
+                    <dt>Courier Partner</dt>
+                    <dd>{% if order.courier_name %}{{ order.courier_name }}{% else %}<span class="to-muted">Not assigned yet</span>{% endif %}</dd>
+                </div>
+                <div class="to-info-item">
+                    <dt>Order Date</dt>
+                    <dd>{{ order.created_at|date:"d M Y" }}</dd>
+                </div>
+                {% if shipment_data.data.etd or shipment_data.data.estimated_delivery_date or shipment_data.data.expected_delivery_date %}
+                <div class="to-info-item">
+                    <dt>Estimated Delivery Date</dt>
+                    <dd>{% firstof shipment_data.data.etd shipment_data.data.estimated_delivery_date shipment_data.data.expected_delivery_date %}</dd>
+                </div>
+                {% endif %}
+            </dl>
+        </section>
+
+        <footer class="to-footer">
+            <a href="{% url 'product_list' %}" class="to-continue">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m14 6-6 6 6 6M8 12h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                Continue Shopping
+            </a>
+            {% if order.tracking_url %}
+            <a href="{{ order.tracking_url }}" target="_blank" rel="noopener" class="to-track-link">
+                Track on courier site
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M14 5h5v5M19 5l-8 8M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </a>
+            {% endif %}
+        </footer>
+    </article>
+</main>
+{% endblock %}
+{% block scripts %}
+{{ block.super }}
+<script src="{% static 'js/track-order.js' %}"></script>
+{% endblock %}

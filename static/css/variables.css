@@ -1,0 +1,59 @@
+:root {
+  --font-primary: 'Inter', 'Neue Haas Grotesk', 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-heading: 'Poppins', 'Inter', sans-serif;
+
+  --bg-primary: #FFFFFF;
+  --bg-secondary: #F7F7F7;
+  --bg-tertiary: #111111;
+  --bg-card: #FAFAFA;
+  --bg-hover: #F3F4F6;
+  --bg-secondary-alt: #F7F8FA;
+
+  --text-primary: #111111;
+  --text-secondary: #555555;
+  --text-tertiary: #888888;
+  --text-inverse: #FFFFFF;
+  --text-body: #1F2937;
+
+  --border-color: #E5E7EB;
+  --border-light: #F3F4F6;
+
+  --btn-primary-bg: #111111;
+  --btn-primary-text: #FFFFFF;
+  --btn-primary-border: #111111;
+  --btn-primary-hover-bg: #333333;
+
+  --btn-secondary-bg: #FFFFFF;
+  --btn-secondary-text: #111111;
+  --btn-secondary-border: #D1D5DB;
+  --btn-secondary-hover-bg: #F7F7F7;
+
+  --accent: #FF6A00;
+  --sale-badge: #E53935;
+  --success: #2ECC71;
+  --new-arrival-badge: #00C853;
+
+  --card-radius: 18px;
+  --card-shadow: 0 2px 8px #FAFAFA;
+  --card-shadow-hover: 0 8px 32px #FAFAFA;
+
+  --input-radius: 12px;
+  --input-border: #D1D5DB;
+  --input-focus-border: #111111;
+  --input-bg: #FFFFFF;
+
+  --navbar-height: 64px;
+  --navbar-border: #E5E7EB;
+
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+
+  --badge-bg: #F3F4F6;
+  --badge-text: #555555;
+  --badge-success-bg: #F0FDF4;
+  --badge-success-text: #166534;
+  --badge-warning-bg: #FFFBEB;
+  --badge-warning-text: #92400E;
+  --badge-danger-bg: #FEF2F2;
+  --badge-danger-text: #991B1B;
+}

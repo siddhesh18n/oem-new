@@ -1,0 +1,270 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin - OWNEATMART{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{% static 'css/page_loader.css' %}" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family: 'Inter', sans-serif; background:#f4f5f7; overflow-x:hidden; }
+        .wrapper { display:flex; min-height:100vh; }
+
+        /* ── Sidebar ── */
+        .sidebar {
+            width: 260px;
+            background: #000;
+            color: #fff;
+            position: fixed;
+            top: 0; left: 0;
+            height: 100vh;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        .sidebar-brand {
+            padding: 20px 20px 16px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            text-align: center;
+        }
+        .sidebar-brand h5 { color: #fff; font-weight: 800; margin:0; font-size:1.2rem; }
+        .sidebar-brand small { color: rgba(255,255,255,0.4); font-size:0.7rem; }
+        .sidebar-menu { flex:1; padding:12px 0; }
+        .sidebar-menu .menu-label {
+            padding: 12px 20px 4px;
+            font-size:0.65rem;
+            text-transform:uppercase;
+            letter-spacing:1.5px;
+            color: rgba(255,255,255,0.3);
+            font-weight:600;
+        }
+        .sidebar-menu a {
+            display:flex;
+            align-items:center;
+            gap:12px;
+            padding: 10px 20px;
+            color: rgba(255,255,255,0.7);
+            text-decoration:none;
+            font-size:0.85rem;
+            font-weight:500;
+            transition: all 0.2s;
+            border-left: 3px solid transparent;
+        }
+        .sidebar-menu a:hover {
+            background: rgba(255,255,255,0.06);
+            color: #fff;
+        }
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+            border-left-color: #fff;
+        }
+        .sidebar-menu a i { width:20px; text-align:center; font-size:0.95rem; }
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+            font-size:0.8rem;
+        }
+        .sidebar-footer a { color: rgba(255,255,255,0.5); text-decoration:none; display:flex; align-items:center; gap:8px; }
+        .sidebar-footer a:hover { color:#fff; }
+
+        /* ── Main Content ── */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            min-height: 100vh;
+            transition: margin-left 0.3s;
+        }
+        .top-bar {
+            background: #fff;
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+        .top-bar .hamburger {
+            display:none;
+            background:none;
+            border:none;
+            font-size:1.3rem;
+            cursor:pointer;
+            color:#333;
+        }
+        .top-bar .page-title { font-size:1.1rem; font-weight:600; margin:0; }
+        .top-bar .user-info { display:flex; align-items:center; gap:12px; }
+        .top-bar .user-info small { color:#888; }
+        .page-content { padding: 24px; }
+
+        /* ── Offcanvas overlay ── */
+        .sidebar-overlay {
+            display:none;
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,0.5);
+            z-index:999;
+        }
+
+        /* ── Cards ── */
+        .stat-card {
+            border-radius:12px;
+            padding:20px;
+            color:#fff;
+            transition:transform 0.2s;
+        }
+        .stat-card:hover { transform:translateY(-3px); }
+        .stat-card .stat-number { font-size:1.8rem; font-weight:700; margin:0; }
+        .stat-card .stat-label { font-size:0.75rem; opacity:0.8; text-transform:uppercase; letter-spacing:0.5px; }
+
+        /* ── Tables ── */
+        .table-wrap {
+            background:#fff;
+            border-radius:12px;
+            box-shadow:0 1px 3px rgba(0,0,0,0.06);
+            overflow:hidden;
+        }
+        .table-wrap .table-header {
+            padding:16px 20px;
+            border-bottom:1px solid #eee;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            flex-wrap:wrap;
+            gap:12px;
+        }
+        .table-wrap .table-header h6 { margin:0; font-weight:600; }
+        .table-wrap table { margin:0; }
+        .table-wrap table th { font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; color:#888; font-weight:600; }
+        .table-wrap table td { font-size:0.85rem; vertical-align:middle; }
+
+        .status-badge {
+            padding:3px 12px;
+            border-radius:50px;
+            font-size:0.72rem;
+            font-weight:600;
+            display:inline-block;
+        }
+        .status-badge.active { background:#e5e7eb; color:#000; }
+        .status-badge.inactive { background:#f3f4f6; color:#6b7280; }
+        .status-badge.delisted { background:#e5e7eb; color:#374151; }
+
+        .btn-action {
+            padding:4px 10px;
+            font-size:0.75rem;
+            border-radius:6px;
+        }
+
+        .product-thumb { width:44px; height:44px; object-fit:cover; border-radius:8px; background:#f8f9fa; }
+
+        /* ── Responsive ── */
+        @media (max-width: 991.98px) {
+            .sidebar { transform:translateX(-100%); }
+            .sidebar.open { transform:translateX(0); }
+            .sidebar-overlay.open { display:block; }
+            .main-content { margin-left:0; }
+            .top-bar .hamburger { display:block; }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    {% include 'store/includes/page_loader.html' %}
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="adminSidebar">
+            <div class="sidebar-brand">
+                <h5><i class="fas fa-crown me-1"></i>OWNEATMART</h5>
+                <small>Admin Panel</small>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-label">Product Management</div>
+                <a href="{% url 'admin_dashboard' %}" class="{% if admin_section == 'dashboard' %}active{% endif %}">
+                    <i class="fas fa-chart-pie"></i>Dashboard
+                </a>
+                <a href="{% url 'admin_add_product' %}" class="{% if admin_section == 'add_product' %}active{% endif %}">
+                    <i class="fas fa-plus-circle"></i>Add Product
+                </a>
+                <a href="{% url 'admin_product_list' %}" class="{% if admin_section == 'product_list' %}active{% endif %}">
+                    <i class="fas fa-list"></i>Product List
+                </a>
+                <a href="{% url 'admin_product_variants' %}" class="{% if admin_section == 'product_variants' %}active{% endif %}">
+                    <i class="fas fa-th-large"></i>Product Variants
+                </a>
+                <a href="{% url 'admin_import_products' %}" class="{% if admin_section == 'import_products' %}active{% endif %}">
+                    <i class="fas fa-file-import"></i>Import Products
+                </a>
+                <a href="{% url 'admin_download_sample' %}" class="{% if admin_section == 'download_sample' %}active{% endif %}">
+                    <i class="fas fa-download"></i>Download Sample File
+                </a>
+                <a href="{% url 'admin_bulk_stock_update' %}" class="{% if admin_section == 'bulk_stock_update' %}active{% endif %}">
+                    <i class="fas fa-warehouse"></i>Bulk Stock Update
+                </a>
+                <a href="{% url 'admin_branch_inventory' %}" class="{% if admin_section == 'branch_inventory' %}active{% endif %}">
+                    <i class="fas fa-store-alt"></i>Branch Inventory
+                </a>
+                <a href="{% url 'admin_barcode_search' %}" class="{% if admin_section == 'barcode_search' %}active{% endif %}">
+                    <i class="fas fa-qrcode"></i>Barcode Search
+                </a>
+                <a href="{% url 'admin_delisted_products' %}" class="{% if admin_section == 'delisted_products' %}active{% endif %}">
+                    <i class="fas fa-ban"></i>Delisted Products
+                </a>
+                <a href="{% url 'admin_import_logs' %}" class="{% if admin_section == 'import_logs' %}active{% endif %}">
+                    <i class="fas fa-history"></i>Import Logs
+                </a>
+            </div>
+            <div class="sidebar-footer">
+                <a href="{% url 'home' %}" target="_blank"><i class="fas fa-external-link-alt"></i>View Store</a>
+                <a href="{% url 'logout' %}" class="mt-2"><i class="fas fa-sign-out-alt"></i>Logout</a>
+            </div>
+        </aside>
+
+        <!-- Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Main -->
+        <div class="main-content">
+            <div class="top-bar">
+                <div>
+                    <button class="hamburger" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                    <span class="page-title">{% block page_title %}Dashboard{% endblock %}</span>
+                </div>
+                <div class="user-info">
+                    <small><i class="fas fa-user me-1"></i>{{ request.user.first_name|default:request.user.username }}</small>
+                </div>
+            </div>
+            <div class="page-content">
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/page_loader.js' %}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('adminSidebar').classList.toggle('open');
+            document.getElementById('sidebarOverlay').classList.toggle('open');
+        }
+        setTimeout(function() { document.querySelectorAll('.alert').forEach(function(a) { a.classList.add('fade'); setTimeout(function() { a.remove(); }, 3000); }); }, 3000);
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<div id="content-main">
+  <h1>GST Summary Report</h1>
+  <form method="get" class="form-inline" style="margin: 1rem 0;">
+    <label for="start_date">From</label>
+    <input type="date" name="start_date" id="start_date" value="{{ start_date }}">
+    <label for="end_date" style="margin-left: 1rem;">To</label>
+    <input type="date" name="end_date" id="end_date" value="{{ end_date }}">
+    <button type="submit" class="button" style="margin-left: 1rem;">Filter</button>
+  </form>
+  <div class="results">
+    <table>
+      <thead>
+        <tr>
+          <th>HSN</th><th>GST rate</th><th>Brand</th><th>Place of supply</th>
+          <th>Qty</th><th>Taxable</th><th>CGST</th><th>SGST</th>
+          <th>IGST</th><th>Total GST</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in summary %}
+        <tr>
+          <td>{{ row.hsn_code }}</td>
+          <td>{{ row.gst_rate }}%</td>
+          <td>{{ row.brand|default:"-" }}</td>
+          <td>{{ row.state }} ({{ row.state_code }})</td>
+          <td>{{ row.quantity }}</td>
+          <td>₹{{ row.taxable_value }}</td>
+          <td>₹{{ row.cgst_amount }}</td>
+          <td>₹{{ row.sgst_amount }}</td>
+          <td>₹{{ row.igst_amount }}</td>
+          <td>₹{{ row.total_gst }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="10">No GST invoice rows found for this period.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top: 1rem;">
+    <a href="{% url 'admin:store_gstinvoice_changelist' %}">Back to GST invoices</a>
+  </p>
+</div>
+{% endblock %}

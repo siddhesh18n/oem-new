@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-label="Product image coming soon">
+  <rect width="400" height="400" fill="#f1f6ee"/>
+  <g fill="#d7e8d2">
+    <ellipse cx="160" cy="185" rx="46" ry="62" transform="rotate(-24 160 185)"/>
+    <ellipse cx="240" cy="190" rx="46" ry="62" transform="rotate(24 240 190)"/>
+    <ellipse cx="200" cy="170" rx="42" ry="58"/>
+  </g>
+  <text x="200" y="305" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#68766d">Image coming soon</text>
+</svg>

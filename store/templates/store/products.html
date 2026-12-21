@@ -1,0 +1,289 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% load store_extras %}
+
+{% block title %}Shop Dry Fruits and Nuts - OWNEATMART{% endblock %}
+{% block meta_description %}Browse dry fruits and nuts at OWNEATMART. Choose a category and pack size, pay securely online and get home delivery.{% endblock %}
+{% block meta_keywords %}dry fruits, nuts, almonds, cashews, walnuts, raisins, dates, buy dry fruits online, OWNEATMART{% endblock %}
+{% block og_title %}Shop Dry Fruits and Nuts - OWNEATMART{% endblock %}
+{% block og_description %}Browse dry fruits and nuts at OWNEATMART.{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'css/product-listing.css' %}?v=20261031-1">
+{% endblock %}
+
+{% block extra_schema %}
+{% if seo_breadcrumb_schema %}
+<script type="application/ld+json">{{ seo_breadcrumb_schema|to_json|safe }}</script>
+{% endif %}
+{% if seo_item_list_schema %}
+<script type="application/ld+json">{{ seo_item_list_schema|to_json|safe }}</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="ph-container" style="padding-top:32px;padding-bottom:48px;">
+
+  <!-- Page Header & View Controls -->
+  <div class="pl-page-head">
+    <div>
+      <h1 style="font-size:clamp(24px,3vw,36px);font-weight:700;letter-spacing:-0.02em;margin:0;">Shop Dry Fruits &amp; Nuts</h1>
+      <span id="product-count" style="font-size:13px;color:var(--ph-text-muted);margin-top:4px;display:block;">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }}</span>
+    </div>
+    <div class="pl-head-actions">
+      <div class="pl-view-switch" role="group" aria-label="Product view">
+        <button type="button" class="pl-view-btn is-active" id="pl-card-view" data-pl-view="cards" aria-pressed="true" aria-label="Product card view" title="Product card view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="8" height="8" rx="1.2"/>
+            <line x1="14.5" y1="4" x2="21" y2="4"/>
+            <line x1="14.5" y1="8" x2="19" y2="8"/>
+            <rect x="3" y="14.5" width="8" height="6.5" rx="1.2"/>
+            <line x1="14.5" y1="15.5" x2="21" y2="15.5"/>
+            <line x1="14.5" y1="19.5" x2="19" y2="19.5"/>
+          </svg>
+        </button>
+        <button type="button" class="pl-view-btn" id="pl-grid-view" data-pl-view="grid" aria-pressed="false" aria-label="Product image grid view" title="Product image grid view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7.5" height="7.5" rx="0.8"/>
+            <rect x="13.5" y="3" width="7.5" height="7.5" rx="0.8"/>
+            <rect x="3" y="13.5" width="7.5" height="7.5" rx="0.8"/>
+            <rect x="13.5" y="13.5" width="7.5" height="7.5" rx="0.8"/>
+          </svg>
+        </button>
+      </div>
+
+      <select id="sort-select" name="sort" class="pl-sort-select" aria-label="Sort products">
+        <option value="" {% if not selected_sort %}selected{% endif %}>Sort by</option>
+        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest</option>
+        <option value="popularity" {% if selected_sort == 'popularity' %}selected{% endif %}>Popularity</option>
+        <option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+        <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>Name</option>
+        <option value="discount" {% if selected_sort == 'discount' %}selected{% endif %}>Biggest Discount</option>
+      </select>
+
+      <button type="button" class="pl-filter-btn" id="pl-filter-open" aria-label="Open filters" aria-haspopup="dialog" aria-controls="pl-filter-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="4" y1="6" x2="20" y2="6"/>
+          <circle cx="9" cy="6" r="2.1" fill="#fff"/>
+          <line x1="4" y1="12" x2="20" y2="12"/>
+          <circle cx="15" cy="12" r="2.1" fill="#fff"/>
+          <line x1="4" y1="18" x2="20" y2="18"/>
+          <circle cx="8" cy="18" r="2.1" fill="#fff"/>
+        </svg>
+        <span class="pl-filter-count" data-pl-filter-count aria-hidden="true">0</span>
+      </button>
+    </div>
+  </div>
+
+  {% if main_categories %}
+  <nav class="oem-chips" aria-label="Product categories">
+    <a class="oem-chip{% if not selected_main_categories %} is-active{% endif %}" href="{% url 'product_list' %}">All</a>
+    {% for cat in main_categories %}
+    <a class="oem-chip{% if cat.id|stringformat:"i" in selected_main_categories %} is-active{% endif %}" href="{% url 'product_list' %}?main_category={{ cat.id }}">{{ cat.name }}</a>
+    {% endfor %}
+  </nav>
+  {% endif %}
+
+  <!-- Products Grid -->
+  <div class="row g-3" id="products-grid">
+    {% for item in product_items %}
+    {% include 'store/includes/product_grid_item.html' %}
+    {% empty %}
+    <div class="col-12 text-center" style="padding:80px 0;">
+      <div style="margin-bottom:24px;"><i class="fas fa-search" style="font-size:48px;color:var(--ph-text-muted);opacity:0.4;"></i></div>
+      <h3 style="font-size:20px;color:var(--ph-text-muted);font-weight:600;">No products found</h3>
+      <p style="font-size:14px;color:var(--ph-text-muted);margin-top:8px;">Try another category, or <a href="{% url 'product_list' %}" style="color:var(--oem-green);font-weight:600;">clear all filters</a>.</p>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav aria-label="Products pagination" style="margin-top:40px;" id="pagination-section">
+    <ul style="display:flex;gap:6px;justify-content:center;list-style:none;padding:0;margin:0;">
+      {% if page_obj.has_previous %}
+      <li>
+        <a class="pagination-link" href="#" data-page="1" style="display:flex;align-items:center;justify-content:center;min-width:40px;height:40px;border:1px solid var(--ph-border);border-radius:var(--ph-radius-full);font-size:13px;font-weight:500;text-decoration:none;color:var(--ph-text);transition:all 0.2s ease;" aria-label="First">&laquo;&laquo;</a>
+      </li>
+      <li>
+        <a class="pagination-link" href="#" data-page="{{ page_obj.previous_page_number }}" style="display:flex;align-items:center;justify-content:center;min-width:40px;height:40px;border:1px solid var(--ph-border);border-radius:var(--ph-radius-full);font-size:13px;font-weight:500;text-decoration:none;color:var(--ph-text);transition:all 0.2s ease;" aria-label="Previous">&laquo;</a>
+      </li>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li>
+          <span style="display:flex;align-items:center;justify-content:center;min-width:40px;height:40px;border-radius:var(--ph-radius-full);font-size:13px;font-weight:600;background:var(--ph-primary);color:#fff;">{{ num }}</span>
+        </li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <li>
+          <a class="pagination-link" href="#" data-page="{{ num }}" style="display:flex;align-items:center;justify-content:center;min-width:40px;height:40px;border:1px solid var(--ph-border);border-radius:var(--ph-radius-full);font-size:13px;font-weight:500;text-decoration:none;color:var(--ph-text);transition:all 0.2s ease;">{{ num }}</a>
+        </li>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+      <li>
+        <a class="pagination-link" href="#" data-page="{{ page_obj.next_page_number }}" style="display:flex;align-items:center;justify-content:center;min-width:40px;height:40px;border:1px solid var(--ph-border);border-radius:var(--ph-radius-full);font-size:13px;font-weight:500;text-decoration:none;color:var(--ph-text);transition:all 0.2s ease;" aria-label="Next">&raquo;</a>
+      </li>
+      <li>
+        <a class="pagination-link" href="#" data-page="{{ page_obj.paginator.num_pages }}" style="display:flex;align-items:center;justify-content:center;min-width:40px;height:40px;border:1px solid var(--ph-border);border-radius:var(--ph-radius-full);font-size:13px;font-weight:500;text-decoration:none;color:var(--ph-text);transition:all 0.2s ease;" aria-label="Last">&raquo;&raquo;</a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+
+  <div id="loading-spinner" style="display:none;text-align:center;padding:48px 0;">
+    <div style="width:32px;height:32px;border:3px solid var(--ph-border);border-top-color:var(--ph-primary);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto;"></div>
+    <span style="font-size:13px;color:var(--ph-text-muted);margin-top:12px;display:block;">Loading...</span>
+  </div>
+
+</div>
+
+<!-- Filter drawer -->
+<div class="pl-filter-backdrop" id="pl-filter-backdrop" aria-hidden="true"></div>
+
+<aside class="pl-filter-drawer" id="pl-filter-drawer" role="dialog" aria-modal="true" aria-labelledby="pl-filter-title" aria-hidden="true" inert>
+  <div class="pl-drawer-header">
+    <h2 class="pl-drawer-title" id="pl-filter-title">
+      Filters
+      <span class="pl-drawer-count" id="pl-drawer-filter-count" aria-hidden="true">0</span>
+    </h2>
+    <button type="button" class="pl-drawer-close" data-pl-close-filter aria-label="Close filters">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <line x1="5" y1="5" x2="19" y2="19"/>
+        <line x1="19" y1="5" x2="5" y2="19"/>
+      </svg>
+    </button>
+  </div>
+
+  <form method="get" id="filter-form" action="{% url 'product_list' %}">
+    <input type="hidden" name="page" id="page-input" value="{{ page_obj.number }}">
+    <input type="hidden" name="sort" id="sort-hidden" value="{{ selected_sort }}">
+    {% if request.GET.q %}<input type="hidden" name="q" value="{{ request.GET.q }}">{% endif %}
+
+    <div class="pl-drawer-body">
+      <div class="pl-active-filters" id="pl-active-filters" aria-live="polite"></div>
+
+      <details class="pl-accordion" open>
+        <summary>
+          <span>Category</span>
+          <svg class="pl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="pl-acc-content">
+          {% for cat in main_categories %}
+          <label class="pl-check">
+            <input type="checkbox" name="main_category" value="{{ cat.id }}" {% if cat.id|stringformat:"i" in selected_main_categories %}checked{% endif %}>
+            <span class="pl-check-text">{{ cat.name }}</span>
+          </label>
+          {% empty %}
+          <p class="pl-empty-option">No categories available.</p>
+          {% endfor %}
+        </div>
+      </details>
+
+      <details class="pl-accordion">
+        <summary>
+          <span>Brand</span>
+          <svg class="pl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="pl-acc-content">
+          {% for brand in brands %}
+          <label class="pl-check">
+            <input type="checkbox" name="brand" value="{{ brand.name }}" {% if brand.name in selected_brands %}checked{% endif %}>
+            <span class="pl-check-text">{{ brand.name }}</span>
+            <span class="pl-check-count">{{ brand.product_count }}</span>
+          </label>
+          {% empty %}
+          <p class="pl-empty-option">No brands available.</p>
+          {% endfor %}
+        </div>
+      </details>
+
+      <details class="pl-accordion">
+        <summary>
+          <span>Type</span>
+          <svg class="pl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="pl-acc-content">
+          {% for sc in subcategories %}
+          <label class="pl-check pl-subcategory-item" data-main-cat="{{ sc.main_category_id }}">
+            <input type="checkbox" name="category" value="{{ sc.id }}" {% if sc.id|stringformat:"i" in selected_categories %}checked{% endif %}>
+            <span class="pl-check-text">{{ sc.name }}</span>
+          </label>
+          {% empty %}
+          <p class="pl-empty-option">No types available.</p>
+          {% endfor %}
+        </div>
+      </details>
+
+      <details class="pl-accordion">
+        <summary>
+          <span>Pack Size</span>
+          <svg class="pl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="pl-acc-content">
+          {% for s in sizes %}
+          <label class="pl-check">
+            <input type="checkbox" name="size" value="{{ s.name }}" {% if s.name in selected_sizes %}checked{% endif %}>
+            <span class="pl-check-text">{{ s.name }}</span>
+          </label>
+          {% empty %}
+          <p class="pl-empty-option">No pack sizes available.</p>
+          {% endfor %}
+        </div>
+      </details>
+
+      <details class="pl-accordion">
+        <summary>
+          <span>Price Range</span>
+          <svg class="pl-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="pl-acc-content">
+          <div class="pl-price-fields">
+            <input type="number" name="min_price" min="0" inputmode="numeric" placeholder="Min" value="{{ request.GET.min_price }}" aria-label="Minimum price">
+            <span>&ndash;</span>
+            <input type="number" name="max_price" min="0" inputmode="numeric" placeholder="Max" value="{{ request.GET.max_price }}" aria-label="Maximum price">
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="pl-drawer-footer">
+      <button type="button" class="pl-btn pl-btn-clear" data-pl-clear-filters>Clear All</button>
+      <button type="submit" class="pl-btn pl-btn-apply" data-pl-apply-filters>Apply Filters</button>
+      <button type="button" class="pl-btn pl-btn-close" data-pl-close-filter>Close</button>
+    </div>
+  </form>
+</aside>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.pagination-link:hover {
+  background: var(--ph-primary) !important;
+  color: #ffffff !important;
+  border-color: var(--ph-primary) !important;
+}
+
+.filter-select:focus,
+.filter-input:focus {
+  outline: none;
+  border-color: var(--ph-primary) !important;
+  box-shadow: 0 0 0 2px rgba(17,17,17,0.08);
+}
+
+@media (max-width: 767px) {
+  #filter-form select,
+  #filter-form input[type="number"] {
+    font-size: 14px;
+  }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/product-listing.js' %}?v=20261031-1"></script>
+{% endblock %}

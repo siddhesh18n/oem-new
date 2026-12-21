@@ -1,0 +1,64 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Categories — OWNEATMART Admin{% endblock %}
+{% block page_title %}Categories{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="admin-form-card">
+      <h6 class="fw-bold mb-3"><i class="fas fa-plus me-2"></i>New Category</h6>
+      <form method="post" action="{% url 'adm_category_create' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Category Name <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Parent (leave empty for Main Category)</label>
+          <select name="parent_id" class="form-select">
+            <option value="">— Main Category —</option>
+            {% for mc in main_categories %}<option value="{{ mc.id }}">{{ mc.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-dark w-100"><i class="fas fa-save me-2"></i>Create</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    {% for mc in main_categories %}
+    <div class="admin-table-wrap mb-3">
+      <div class="table-header">
+        <h6><a href="{% url 'product_list' %}?main_category={{ mc.id }}" class="text-decoration-none text-dark"><i class="fas fa-folder me-2"></i>{{ mc.name }}</a></h6>
+        <form method="post" action="{% url 'adm_category_edit' mc.id 'main' %}" class="d-inline">
+          {% csrf_token %}
+          <input type="text" name="name" value="{{ mc.name }}" class="form-control form-control-sm d-inline" style="width:auto;display:inline!important;" required>
+          <button type="submit" class="btn btn-sm btn-link"><i class="fas fa-check text-success"></i></button>
+        </form>
+      </div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Sub Category</th><th>Products</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+            {% for sub in mc.subcategories.all %}
+            <tr>
+              <td class="small"><a href="{% url 'product_list' %}?category={{ sub.id }}" class="text-decoration-none">{{ sub.name }}</a></td>
+              <td><a href="{% url 'product_list' %}?category={{ sub.id }}" class="badge bg-secondary text-decoration-none">{{ sub.products.count }}</a></td>
+              <td class="text-end">
+                <form method="post" action="{% url 'adm_category_edit' sub.id 'sub' %}" class="d-inline">
+                  {% csrf_token %}
+                  <input type="text" name="name" value="{{ sub.name }}" class="form-control form-control-sm d-inline" style="width:120px;display:inline!important;" required>
+                  <input type="hidden" name="parent_id" value="{{ mc.id }}">
+                  <button type="submit" class="btn btn-sm btn-link"><i class="fas fa-check text-success"></i></button>
+                </form>
+              </td>
+            </tr>
+            {% empty %}<tr><td colspan="3" class="text-muted small">No sub-categories.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% empty %}<div class="empty-state"><i class="fas fa-folder-open"></i>No categories yet.</div>{% endfor %}
+  </div>
+</div>
+{% endblock %}

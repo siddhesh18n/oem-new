@@ -1,0 +1,85 @@
+{% extends 'store/admin/base_admin.html' %}
+{% load static %}
+{% block title %}Branch Inventory - Admin - OWNEATMART{% endblock %}
+{% block page_title %}Branch Inventory{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-12">
+        <div class="table-wrap p-4">
+            <h6 class="fw-bold mb-3"><i class="fas fa-link me-2"></i>Map Branches to Stores</h6>
+            <div class="row g-3">
+                {% for branch in branches %}
+                <div class="col-md-6 col-xl-4">
+                    <form method="post" class="d-flex align-items-center gap-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="map_branch">
+                        <input type="hidden" name="branch_id" value="{{ branch.id }}">
+                        <span class="small fw-semibold flex-grow-1">{{ branch.name }}</span>
+                        <select name="store_id" class="form-select form-select-sm" aria-label="Store mapped to {{ branch.name }}">
+                            <option value="">Not mapped</option>
+                            {% for store in stores %}
+                            <option value="{{ store.id }}" {% if branch.store_id == store.id %}selected{% endif %}>
+                                {{ store.store_code|default:store.store_id }} — {{ store.manager_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-dark btn-sm">Save</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="small text-muted mt-3 mb-0">Mapped branch stock is added to the store's inventory total.</p>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="table-wrap p-4">
+            <h6 class="fw-bold mb-3"><i class="fas fa-search me-2"></i>Search & Update</h6>
+            <form method="get" class="mb-3">
+                <label class="form-label small fw-semibold">Search by Barcode / SKU / Product</label>
+                <div class="d-flex gap-2">
+                    <input type="text" name="q" class="form-control" placeholder="Search..." value="{{ q }}">
+                    <button type="submit" class="btn btn-dark btn-sm"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+            <hr>
+            <form method="post" id="branchForm">
+                {% csrf_token %}
+                <label class="form-label small fw-semibold">Barcode</label>
+                <input type="text" name="barcode" class="form-control mb-3" placeholder="Enter barcode to update" required>
+                <h6 class="fw-bold small mb-2">Branch Stock</h6>
+                {% for branch in branches %}
+                <div class="mb-2 d-flex align-items-center gap-2">
+                    <label class="small fw-medium" style="min-width:100px;">{{ branch.name }}</label>
+                    <input type="number" name="stock_{{ branch.id }}" class="form-control form-control-sm" style="width:100px;" min="0" value="0">
+                </div>
+                {% endfor %}
+                <button type="submit" class="btn btn-dark w-100 mt-3"><i class="fas fa-save me-2"></i>Update Stock</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="table-wrap">
+            <div class="table-header"><h6><i class="fas fa-store-alt me-2"></i>Branch Stock Records</h6></div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Product</th><th>Color</th><th>Size</th><th>Branch</th><th>Mapped Store</th><th>Stock</th></tr></thead>
+                    <tbody>
+                        {% for bs in branch_stocks %}
+                        <tr>
+                            <td class="small">{{ bs.variant.product.name|truncatechars:30 }}</td>
+                            <td class="small">{{ bs.variant.color.name|default:'-' }}</td>
+                            <td class="small">{{ bs.variant.size.name|default:'-' }}</td>
+                            <td class="small fw-medium">{{ bs.branch.name }}</td>
+                            <td class="small">{% if bs.branch.store %}{{ bs.branch.store.store_code|default:bs.branch.store.store_id }}{% else %}-{% endif %}</td>
+                            <td><span class="badge bg-dark">{{ bs.stock }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6" class="text-center py-4 text-muted">No branch stock records.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

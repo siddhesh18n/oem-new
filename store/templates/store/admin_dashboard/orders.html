@@ -1,0 +1,191 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Orders — OWNEATMART Admin{% endblock %}
+{% block page_title %}{% endblock %}
+
+{% block content %}
+<div class="orders-page">
+
+  <div class="orders-header">
+    <div class="orders-heading">
+      <h1>Orders</h1>
+      <p>{{ total }} order{{ total|pluralize }} · {{ current_label }}</p>
+    </div>
+    <div class="orders-actions">
+      <form class="orders-search" method="get" action="{% url 'adm_order_list' %}">
+        {% if current_status != 'all' %}<input type="hidden" name="status" value="{{ current_status }}">{% endif %}
+        <i class="fas fa-search"></i>
+        <input type="text" id="orderSearch" name="q" value="{{ query }}" placeholder="Search orders, customers, phone..." autocomplete="off">
+      </form>
+      <a href="{% url 'checkout' %}" class="btn-create" target="_blank" rel="noopener">
+        <i class="fas fa-plus"></i> Create New
+      </a>
+    </div>
+  </div>
+
+  <div class="orders-tabs">
+    {% for tab in tabs %}
+    <a href="{{ tab.url }}" class="tab {% if tab.active %}active{% endif %}">
+      {{ tab.label }}
+      <span class="count">{{ tab.count }}</span>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="orders-card">
+    <div class="orders-table-scroll">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>Order No.</th>
+            <th>Customer</th>
+            <th>Placed Time</th>
+            <th>Order Slot</th>
+            <th>Amount</th>
+            <th>Status</th>
+            <th>Courier &amp; Charge</th>
+            <th>Completion Time</th>
+            <th class="th-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr>
+            <td>
+              <div class="order-no-cell">
+                <span class="order-icon"><i class="fas fa-shopping-bag"></i></span>
+                <div>
+                  <div class="order-number">{{ order.order_number }}</div>
+                  <div class="order-store">{% if order.assigned_store %}{{ order.assigned_store.store_code|default:order.assigned_store.store_id }}{% else %}WAREHOUSE{% endif %}</div>
+                  <div class="order-items-preview">
+                    {% for item in order.items.all %}
+                    <div class="order-item-preview">
+                      {% if item.product.primary_image %}
+                      <img class="order-item-image" src="{{ item.product.primary_image }}" alt="{{ item.product.name }}" loading="lazy">
+                      {% else %}
+                      <span class="order-item-image-placeholder"><i class="fas fa-image"></i></span>
+                      {% endif %}
+                      <div class="order-item-details">
+                        <div class="order-item-name">{{ item.product.name }}</div>
+                        {% if item.variant %}
+                        <div class="order-item-meta">
+                          {% if item.variant.size %}Size: {{ item.variant.size }}{% elif item.size %}Size: {{ item.size }}{% endif %}
+                          {% if item.variant.color %} · {{ item.variant.color }}{% elif item.color %} · {{ item.color }}{% endif %}
+                        </div>
+                        {% else %}
+                        <div class="order-item-meta">
+                          {% if item.size %}Size: {{ item.size }}{% endif %}
+                          {% if item.color %} · {{ item.color }}{% endif %}
+                        </div>
+                        {% endif %}
+                        {% if item.sku or item.product.sku %}
+                        <div class="order-item-meta">SKU: {{ item.sku|default:item.product.sku }}</div>
+                        {% endif %}
+                      </div>
+                    </div>
+                    {% endfor %}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="customer-cell">
+                <div class="customer-name">{{ order.customer_name|default:order.user.get_full_name|default:order.user.username }}</div>
+                <div class="customer-actions">
+                  <a href="https://www.google.com/maps/search/?api=1&query={{ order.shipping_address|urlencode }},{{ order.shipping_city|urlencode }}" target="_blank" rel="noopener" title="Location">
+                    <i class="fas fa-map-marker-alt"></i>
+                  </a>
+                  {% if order.user.email %}
+                  <a href="mailto:{{ order.user.email }}" title="Email"><i class="fas fa-envelope"></i></a>
+                  {% endif %}
+                  {% if order.customer_mobile %}
+                  <a href="tel:{{ order.customer_mobile }}" title="Phone"><i class="fas fa-phone"></i></a>
+                  {% endif %}
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="date-cell">
+                <div class="date">{{ order.created_at|date:"d M Y" }}</div>
+                <div class="time">{{ order.created_at|date:"h:i A" }}</div>
+              </div>
+            </td>
+            <td><span class="muted">-</span></td>
+            <td>
+              <div class="amount-cell">
+                <div class="amount">₹{{ order.total_amount|floatformat:2|intcomma }}</div>
+                <div class="count">{{ order.items_count }} Item{{ order.items_count|pluralize }}</div>
+              </div>
+            </td>
+            <td>
+              <div class="status-cell">
+                <span class="status-pill {{ order.status }}">{{ order.get_status_display }}</span>
+                {% if order.status == 'delivered' %}
+                <div class="fill-rate">Fill Rate: 100%</div>
+                {% endif %}
+              </div>
+            </td>
+            <td>
+              <div class="courier-cell">
+                <div class="courier">{{ order.courier_name|default:'-' }}</div>
+                <div class="charge">{{ order.shipping_charge|default:'-' }}</div>
+              </div>
+            </td>
+            <td>
+              {% if order.status == 'delivered' %}
+              <div class="date-cell">
+                <div class="date">{{ order.updated_at|date:"d M Y" }}</div>
+                <div class="time">{{ order.updated_at|date:"h:i A" }}</div>
+              </div>
+              {% else %}
+              <span class="muted">-</span>
+              {% endif %}
+            </td>
+            <td class="td-actions">
+              <div class="actions-wrap">
+                <button type="button" class="dots-btn" aria-label="Order actions" aria-haspopup="true"><i class="fas fa-ellipsis-v"></i></button>
+                <div class="dots-menu" role="menu">
+                  <a href="{% url 'adm_order_detail' order.id %}" role="menuitem"><i class="fas fa-eye"></i> View Details</a>
+                  <a href="{% if order.invoice_url %}{{ order.invoice_url }}{% else %}{% url 'adm_generate_invoice' order.id %}{% endif %}" role="menuitem"><i class="fas fa-file-invoice"></i> View Invoice</a>
+                  <a href="{% if order.invoice_url %}{{ order.invoice_url }}{% else %}{% url 'adm_generate_invoice' order.id %}{% endif %}" target="_blank" rel="noopener" role="menuitem"><i class="fas fa-print"></i> Print Invoice</a>
+                  <a href="{% url 'adm_order_detail' order.id %}#logs" role="menuitem"><i class="fas fa-history"></i> View Logs</a>
+                </div>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="9">
+              <div class="orders-empty">
+                <i class="fas fa-inbox"></i>
+                <p>No orders found{% if query %} matching "{{ query }}"{% endif %}.</p>
+                <a href="{% url 'adm_order_list' %}" class="btn-create" style="display:inline-flex;"><i class="fas fa-undo"></i> Clear filters</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if total %}
+    <div class="orders-footer">
+      <div class="showing">Showing {{ start }}–{{ end }} of {{ total }} order{{ total|pluralize }}</div>
+      <nav class="pagination" aria-label="Order list pagination">
+        {% if prev_url %}
+        <a class="page-btn prev" href="{{ prev_url }}">Previous</a>
+        {% endif %}
+        {% for p in pagination %}
+        <a class="page-btn {% if p.active %}active{% endif %}" href="{{ p.url }}">{{ p.number }}</a>
+        {% endfor %}
+        {% if next_url %}
+        <a class="page-btn next" href="{{ next_url }}">Next</a>
+        {% endif %}
+      </nav>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

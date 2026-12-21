@@ -1,0 +1,121 @@
+{% comment %}
+Shared form fields for the API Key Management add drawer and detail edit form.
+Expects: providers (choice list), config (optional APIKeyConfig instance).
+{% endcomment %}
+<div class="row g-3">
+  <div class="col-md-7">
+    <label class="form-label apikey-form-label" for="apikey_name">API Name <span class="text-danger">*</span></label>
+    <input type="text" class="form-control" id="apikey_name" name="name" maxlength="100"
+           value="{% if config %}{{ config.name }}{% endif %}" required autocomplete="off">
+    <div class="field-error" data-error-for="name"></div>
+  </div>
+  <div class="col-md-5">
+    <label class="form-label apikey-form-label" for="apikey_provider">API Provider <span class="text-danger">*</span></label>
+    <select class="form-select" id="apikey_provider" name="provider" required>
+      {% for value, label in providers %}
+        <option value="{{ value }}" {% if config and config.provider == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <div class="field-error" data-error-for="provider"></div>
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label apikey-form-label" for="apikey_key">API Key</label>
+    <input type="password" class="form-control" id="apikey_key" name="api_key" autocomplete="new-password" placeholder="Leave blank to keep current value">
+    <div class="form-text" data-hint-for="api_key">{% if config and config.api_key %}Saved: {{ config.api_key|length|floatformat:'0' }} characters.{% else %}Not configured.{% endif %}</div>
+    <div class="field-error" data-error-for="api_key"></div>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label apikey-form-label" for="apikey_secret">API Secret <span class="text-muted">(optional)</span></label>
+    <input type="password" class="form-control" id="apikey_secret" name="api_secret" autocomplete="new-password" placeholder="Leave blank to keep current value">
+    <div class="form-text" data-hint-for="api_secret">{% if config and config.api_secret %}Saved: {{ config.api_secret|length|floatformat:'0' }} characters.{% else %}Not configured.{% endif %}</div>
+    <div class="field-error" data-error-for="api_secret"></div>
+  </div>
+
+  <div class="col-12">
+    <label class="form-label apikey-form-label" for="apikey_url">API URL / Endpoint</label>
+    <input type="text" class="form-control" id="apikey_url" name="api_url" maxlength="500"
+           value="{% if config %}{{ config.api_url }}{% endif %}" placeholder="https://api.example.com/v1">
+    <div class="field-error" data-error-for="api_url"></div>
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label apikey-form-label" for="apikey_client_id">Client ID <span class="text-muted">(optional)</span></label>
+    <input type="password" class="form-control" id="apikey_client_id" name="client_id" autocomplete="new-password" placeholder="Leave blank to keep current value">
+    <div class="form-text" data-hint-for="client_id">{% if config and config.client_id %}Saved: {{ config.client_id|length|floatformat:'0' }} characters.{% else %}Not configured.{% endif %}</div>
+    <div class="field-error" data-error-for="client_id"></div>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label apikey-form-label" for="apikey_client_secret">Client Secret <span class="text-muted">(optional)</span></label>
+    <input type="password" class="form-control" id="apikey_client_secret" name="client_secret" autocomplete="new-password" placeholder="Leave blank to keep current value">
+    <div class="form-text" data-hint-for="client_secret">{% if config and config.client_secret %}Saved: {{ config.client_secret|length|floatformat:'0' }} characters.{% else %}Not configured.{% endif %}</div>
+    <div class="field-error" data-error-for="client_secret"></div>
+  </div>
+
+  <div class="col-md-6">
+    <label class="form-label apikey-form-label" for="apikey_environment">Environment</label>
+    <select class="form-select" id="apikey_environment" name="environment">
+      <option value="development" {% if not config or config.environment == 'development' %}selected{% endif %}>Development</option>
+      <option value="production" {% if config and config.environment == 'production' %}selected{% endif %}>Production</option>
+    </select>
+    <div class="field-error" data-error-for="environment"></div>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label apikey-form-label" for="apikey_status">Status</label>
+    <select class="form-select" id="apikey_status" name="is_active">
+      <option value="true" {% if not config or config.is_active %}selected{% endif %}>Active</option>
+      <option value="false" {% if config and not config.is_active %}selected{% endif %}>Inactive</option>
+    </select>
+  </div>
+
+  <div class="col-12">
+    <label class="form-label apikey-form-label" for="apikey_description">Description</label>
+    <textarea class="form-control" id="apikey_description" name="description" rows="3" maxlength="2000"
+              placeholder="What is this integration used for?">{% if config %}{{ config.description }}{% endif %}</textarea>
+    <div class="field-error" data-error-for="description"></div>
+  </div>
+</div>
+
+<div class="apikey-advanced">
+  <div class="d-flex align-items-center justify-content-between mb-2">
+    <h6 class="small fw-bold mb-0"><i class="fas fa-sliders-h me-1"></i> Environment file mapping</h6>
+    <div class="form-check form-switch mb-0">
+      <input class="form-check-input" type="checkbox" id="apikey_env_sync" name="env_sync_enabled"
+             {% if not config or config.env_sync_enabled %}checked{% endif %}>
+      <label class="form-check-label small" for="apikey_env_sync">Sync to .env</label>
+    </div>
+  </div>
+  <p class="text-muted small mb-2">Only these named variables are ever written to <code>.env</code>. Leave blank to use the provider defaults. Secrets are encrypted in the database.</p>
+  <div class="row g-2">
+    <div class="col-md-6">
+      <label class="form-label small">API key variable</label>
+      <input type="text" class="form-control form-control-sm" name="env_api_key" maxlength="120"
+             value="{% if config %}{{ config.env_api_key }}{% endif %}" placeholder="CASHFREE_APP_ID">
+      <div class="field-error" data-error-for="env_api_key"></div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small">API secret variable</label>
+      <input type="text" class="form-control form-control-sm" name="env_api_secret" maxlength="120"
+             value="{% if config %}{{ config.env_api_secret }}{% endif %}" placeholder="CASHFREE_SECRET_KEY">
+      <div class="field-error" data-error-for="env_api_secret"></div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small">Endpoint variable</label>
+      <input type="text" class="form-control form-control-sm" name="env_api_url" maxlength="120"
+             value="{% if config %}{{ config.env_api_url }}{% endif %}" placeholder="CASHFREE_API_URL">
+      <div class="field-error" data-error-for="env_api_url"></div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small">Client ID variable</label>
+      <input type="text" class="form-control form-control-sm" name="env_client_id" maxlength="120"
+             value="{% if config %}{{ config.env_client_id }}{% endif %}" placeholder="CLIENT_ID">
+      <div class="field-error" data-error-for="env_client_id"></div>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label small">Client secret variable</label>
+      <input type="text" class="form-control form-control-sm" name="env_client_secret" maxlength="120"
+             value="{% if config %}{{ config.env_client_secret }}{% endif %}" placeholder="CLIENT_SECRET">
+      <div class="field-error" data-error-for="env_client_secret"></div>
+    </div>
+  </div>
+</div>

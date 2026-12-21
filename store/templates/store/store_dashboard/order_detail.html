@@ -1,0 +1,96 @@
+{% extends 'store/store_dashboard/base.html' %}
+{% load static %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block page_title %}Order #{{ order.order_number }}{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white py-3">
+        <h6 class="mb-0"><i class="fas fa-box me-2"></i>Order Items</h6>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead class="table-light">
+              <tr><th>Product</th><th>SKU</th><th>Variant</th><th>Qty</th><th>Price</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              {% for item in order.items.all %}
+              <tr>
+                <td class="small">{{ item.product.name }}</td>
+                <td class="font-monospace small">{{ item.sku|default:item.product.sku }}</td>
+                <td class="small">{% if item.color or item.size %}{{ item.color }} {{ item.size }}{% else %}-{% endif %}</td>
+                <td>{{ item.quantity }}</td>
+                <td>₹{{ item.price|floatformat:0 }}</td>
+                <td>₹{{ item.quantity|floatformat:0|add:item.price|floatformat:0 }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot class="table-light">
+              <tr><td colspan="5" class="text-end fw-medium">Total:</td><td class="fw-bold">₹{{ order.total_amount|floatformat:0 }}</td></tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mt-3">
+      <div class="card-header bg-white py-3">
+        <h6 class="mb-0"><i class="fas fa-truck me-2"></i>Shipping Details</h6>
+      </div>
+      <div class="card-body">
+        <p class="mb-1">{{ order.shipping_address }}</p>
+        <p class="mb-1">{{ order.shipping_city }}, {{ order.shipping_state }} — {{ order.shipping_zipcode }}</p>
+        <p class="mb-0">{{ order.customer_name }} | {{ order.customer_mobile }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white py-3">
+        <h6 class="mb-0"><i class="fas fa-cog me-2"></i>Update Status</h6>
+      </div>
+      <div class="card-body">
+        <div class="mb-3">
+          <label class="form-label small">Current Status</label>
+          <div class="mb-2">
+            <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'shipped' %}info{% elif order.status == 'processing' %}primary{% elif order.status == 'confirmed' %}secondary{% else %}warning{% endif %} fs-6">
+              {{ order.get_status_display }}
+            </span>
+          </div>
+        </div>
+        {% if order.store_can_process %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label small">Change To</label>
+            <select name="status" class="form-select">
+              {% for action in order.store_actions %}
+              <option value="{{ action.value }}">{{ action.label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <button type="submit" class="btn btn-dark w-100"><i class="fas fa-save me-2"></i>Update</button>
+        </form>
+        {% else %}
+        <p class="text-muted small mb-0">This order has no further store processing steps.</p>
+        {% endif %}
+        <p class="text-muted small mt-3 mb-0">Cancellation, returns, and stock restoration are handled by an administrator.</p>
+      </div>
+    </div>
+
+    <div class="card shadow-sm border-0 mt-3">
+      <div class="card-body text-center text-muted small">
+        <i class="fas fa-calendar me-1"></i>Ordered: {{ order.created_at|date:"d M Y, h:i A" }}
+        {% if order.allocated_at %}<br><i class="fas fa-check-circle me-1 text-success"></i>Allocated: {{ order.allocated_at|date:"d M Y, h:i A" }}{% endif %}
+      </div>
+    </div>
+
+    <div class="mt-3">
+      <a href="{% url 'store_dashboard_orders' %}" class="btn btn-outline-secondary w-100"><i class="fas fa-arrow-left me-2"></i>Back to Orders</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

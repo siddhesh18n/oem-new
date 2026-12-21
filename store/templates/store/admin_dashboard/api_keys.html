@@ -1,0 +1,136 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}API Keys Management — OWNEATMART Admin{% endblock %}
+{% block page_title %}API Keys Management{% endblock %}
+
+{% block extra_head %}
+<link href="{% static 'css/api_keys.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="apikey-page">
+
+  <div class="apikey-heading">
+    <div>
+      <h1><i class="fas fa-key text-warning me-2"></i>API Keys Management</h1>
+      <p>Centralized, secure control of every API integration. Credentials are encrypted at rest and masked by default.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <input type="search" id="apiKeySearch" class="form-control form-control-sm" style="max-width:220px;" placeholder="Search configurations…" aria-label="Search API keys">
+      <button type="button" class="btn btn-sm btn-outline-dark" id="apiKeyImportEnv" title="Detect integrations already configured in .env">
+        <i class="fas fa-file-import me-1"></i> Import from .env
+      </button>
+      <button type="button" class="btn btn-sm btn-dark" data-bs-toggle="offcanvas" data-bs-target="#apiKeyDrawer" data-add-apikey>
+        <i class="fas fa-plus me-1"></i> Add New API Key
+      </button>
+    </div>
+  </div>
+
+  <div class="apikey-card">
+    <div class="apikey-card-header">
+      <h2><i class="fas fa-list me-2"></i>Configured integrations <span class="badge bg-light text-dark ms-1">{{ configs|length }}</span></h2>
+      <span class="text-muted small"><i class="fas fa-shield-alt me-1"></i> Only administrators can manage credentials</span>
+    </div>
+
+    <div class="apikey-table-wrap">
+      <table class="table apikey-table mb-0">
+        <thead>
+          <tr>
+            <th>API Name</th>
+            <th>Provider Name</th>
+            <th>API Key Status</th>
+            <th>Environment</th>
+            <th>Created Date</th>
+            <th>Last Updated</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in configs %}
+          <tr data-apikey-row>
+            <td>
+              <a class="apikey-name" href="{% url 'adm_api_key_detail' c.id %}">
+                <span class="apikey-provider-icon"><i class="fas fa-key"></i></span>{{ c.name }}
+              </a>
+              {% if c.description %}<div class="text-muted small ms-4">{{ c.description|truncatechars:60 }}</div>{% endif %}
+            </td>
+            <td>{{ c.get_provider_display }}</td>
+            <td>
+              {% if c.is_active %}<span class="apikey-badge on"><i class="fas fa-circle" style="font-size:.45rem;"></i> Active</span>
+              {% else %}<span class="apikey-badge off"><i class="fas fa-circle" style="font-size:.45rem;"></i> Inactive</span>{% endif %}
+            </td>
+            <td>
+              {% if c.environment == 'production' %}<span class="apikey-badge prod">Production</span>
+              {% else %}<span class="apikey-badge dev">Development</span>{% endif %}
+            </td>
+            <td class="text-muted">{{ c.created_at|date:'M d, Y' }}</td>
+            <td class="text-muted">{{ c.updated_at|date:'M d, Y H:i' }}</td>
+            <td>
+              <div class="apikey-actions justify-content-end">
+                <a href="{% url 'adm_api_key_detail' c.id %}" class="btn btn-sm btn-outline-primary" title="View details"><i class="fas fa-eye"></i></a>
+                <button type="button" class="btn btn-sm btn-outline-secondary" title="Edit"
+                        data-bs-toggle="offcanvas" data-bs-target="#apiKeyDrawer"
+                        data-edit-apikey="{{ c.id }}" data-edit-name="{{ c.name }}"><i class="fas fa-edit"></i></button>
+                <button type="button" class="btn btn-sm btn-outline-danger" title="Delete"
+                        data-bs-toggle="modal" data-bs-target="#apiKeyDeleteModal"
+                        data-delete-apikey="{{ c.id }}" data-delete-name="{{ c.name }}"><i class="fas fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="apikey-empty"><i class="fas fa-key fa-2x d-block mb-2"></i>No API configurations yet. Add your first API key to get started.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit drawer -->
+<div class="offcanvas offcanvas-end apikey-offcanvas" tabindex="-1" id="apiKeyDrawer" aria-labelledby="apiKeyDrawerTitle">
+  <div class="offcanvas-header">
+    <h5 class="offcanvas-title" id="apiKeyDrawerTitle">Add New API Key</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+  </div>
+  <div class="offcanvas-body">
+    <form id="apiKeyForm" novalidate>
+      {% include 'store/admin_dashboard/api_key_form_fields.html' with providers=providers %}
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-dark flex-fill" id="apiKeySubmitLabel">Save API Key</button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="offcanvas">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete confirmation -->
+<div class="modal fade" id="apiKeyDeleteModal" tabindex="-1" aria-labelledby="apiKeyDeleteTitle">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold" id="apiKeyDeleteTitle"><i class="fas fa-triangle-exclamation text-danger me-2"></i>Delete API configuration</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p class="small mb-2">Are you sure you want to permanently delete <strong id="apiKeyDeleteName"></strong>? This cannot be undone.</p>
+        <input type="hidden" id="apiKeyDeleteId" value="">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="apiKeyPurgeEnv">
+          <label class="form-check-label small" for="apiKeyPurgeEnv">Also remove this configuration's credentials from <code>.env</code></label>
+        </div>
+        <p class="text-muted small mt-2 mb-0">Leave unchecked to keep existing environment variables intact for currently running services.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-sm btn-danger" id="apiKeyDeleteConfirm"><i class="fas fa-trash me-1"></i> Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{{ configs_data|json_script:"apiKeyConfigs" }}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/api_keys.js' %}"></script>
+{% endblock %}

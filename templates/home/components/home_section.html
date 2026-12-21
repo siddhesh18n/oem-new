@@ -1,0 +1,61 @@
+{% load static %}
+<section class="ph-section ph-editor-section">
+  <div class="ph-container">
+    {% if section.section_type == 'custom_html' %}
+      {{ section.custom_html|safe }}
+    {% elif section.section_type == 'gallery' %}
+      <div class="ph-section-header ph-reveal">
+        <div>
+          <h2 class="ph-section-title">{{ section.title }}</h2>
+          {% if section.subtitle %}<p class="ph-section-subtitle">{{ section.subtitle }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="ph-editor-gallery ph-reveal">
+        {% if section.image %}
+        <div class="ph-editor-media">
+          <img src="{{ section.image.url }}" alt="{{ section.title }}" loading="lazy">
+        </div>
+        {% endif %}
+        <div class="ph-editor-body">
+          {% if section.description %}<p class="ph-editor-desc">{{ section.description|linebreaksbr }}</p>{% endif %}
+          {% if section.button_text and section.button_url %}
+          <a href="{{ section.button_url }}" class="ph-btn ph-btn-primary ph-ripple">{{ section.button_text }}</a>
+          {% endif %}
+        </div>
+      </div>
+    {% elif section.section_type == 'features' %}
+      <div class="ph-section-header ph-reveal" style="justify-content:center;text-align:center;">
+        <div>
+          <h2 class="ph-section-title">{{ section.title }}</h2>
+          {% if section.subtitle %}<p class="ph-section-subtitle" style="margin:16px auto 0;">{{ section.subtitle }}</p>{% endif %}
+        </div>
+      </div>
+      <div class="ph-editor-features ph-reveal">
+        <div class="ph-feature-card">
+          <div class="ph-feature-icon"><i class="fas fa-star"></i></div>
+          <h3 class="ph-feature-title">{{ section.title }}</h3>
+          {% if section.description %}<p class="ph-feature-desc">{{ section.description }}</p>{% endif %}
+          {% if section.button_text and section.button_url %}
+          <a href="{{ section.button_url }}" class="ph-btn ph-btn-primary ph-ripple" style="margin-top:16px;">{{ section.button_text }}</a>
+          {% endif %}
+        </div>
+      </div>
+    {% else %}
+      <div class="ph-editor-text-image ph-reveal">
+        {% if section.image %}
+        <div class="ph-editor-media">
+          <img src="{{ section.image.url }}" alt="{{ section.title }}" loading="lazy">
+        </div>
+        {% endif %}
+        <div class="ph-editor-body">
+          <h2 class="ph-section-title">{{ section.title }}</h2>
+          {% if section.subtitle %}<p class="ph-section-subtitle">{{ section.subtitle }}</p>{% endif %}
+          {% if section.description %}<p class="ph-editor-desc">{{ section.description|linebreaksbr }}</p>{% endif %}
+          {% if section.button_text and section.button_url %}
+          <a href="{{ section.button_url }}" class="ph-btn ph-btn-primary ph-ripple">{{ section.button_text }}</a>
+          {% endif %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>

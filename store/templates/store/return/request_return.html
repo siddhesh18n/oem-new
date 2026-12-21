@@ -1,0 +1,122 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Request Return - Order #{{ order.order_number }} | OWNEATMART{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'profile_orders' %}">My Orders</a></li>
+            <li class="breadcrumb-item active">Request Return</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white border-bottom py-3 px-4">
+                    <h4 class="mb-1"><i class="fas fa-undo-alt me-2"></i>Request a Return</h4>
+                    <p class="text-muted small mb-0">
+                        Order <strong>#{{ order.order_number }}</strong> ·
+                        This return stays linked to your original order for tracking and refunds.
+                    </p>
+                </div>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-3">1. Select items to return</h6>
+                        <div class="table-responsive mb-4">
+                            <table class="table align-middle">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Product</th>
+                                        <th>SKU</th>
+                                        <th>Ordered</th>
+                                        <th style="width: 130px;">Return Qty</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in order.items.all %}
+                                    <tr>
+                                        <td>
+                                            <input type="hidden" name="order_item_id" value="{{ item.id }}">
+                                            <div class="fw-semibold small">{{ item.product.name }}</div>
+                                            <div class="text-muted small">{{ item.color|default:'' }} {{ item.size|default:'' }}</div>
+                                        </td>
+                                        <td class="small">{{ item.sku|default:item.variant.sku|default:'-' }}</td>
+                                        <td>{{ item.quantity }}</td>
+                                        <td>
+                                            <input type="number" class="form-control form-control-sm"
+                                                   name="quantity_{{ item.id }}" value="{{ item.quantity }}"
+                                                   min="1" max="{{ item.quantity }}" required>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h6 class="fw-bold mb-3">2. Reason for return</h6>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-5">
+                                <select name="reason" class="form-select" required>
+                                    {% for value, label in reasons %}
+                                    <option value="{{ value }}">{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-7">
+                                <input type="text" name="reason_details" class="form-control"
+                                       placeholder="Additional details (optional)" maxlength="1000">
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold mb-3">3. Pickup address</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small text-muted">Full name</label>
+                                <input class="form-control" name="pickup_name" value="{{ order.customer_name }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small text-muted">Phone</label>
+                                <input class="form-control" name="pickup_phone" value="{{ order.customer_mobile }}" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small text-muted">Address</label>
+                                <textarea class="form-control" name="pickup_address" rows="2" required>{{ order.shipping_address }}</textarea>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted">City</label>
+                                <input class="form-control" name="pickup_city" value="{{ order.shipping_city }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted">State</label>
+                                <input class="form-control" name="pickup_state" value="{{ order.shipping_state }}" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small text-muted">PIN code</label>
+                                <input class="form-control" name="pickup_pincode" value="{{ order.shipping_zipcode }}"
+                                       pattern="[0-9]{6}" maxlength="6" required>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info mt-4 mb-0 small">
+                            <i class="fas fa-info-circle me-1"></i>
+                            We will compare live reverse-pickup rates from all connected delivery
+                            partners. You choose the partner and pay the return shipping charge
+                            online before the pickup is booked.
+                        </div>
+                    </div>
+                    <div class="card-footer bg-white border-top py-3 px-4 d-flex justify-content-end gap-2">
+                        <a href="{% url 'profile_orders' %}" class="btn btn-outline-secondary">Cancel</a>
+                        <button type="submit" class="btn btn-dark">
+                            <i class="fas fa-arrow-right me-1"></i>Continue to Delivery Partners
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

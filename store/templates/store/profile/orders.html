@@ -1,0 +1,128 @@
+{% load store_extras %}
+{% if orders %}
+<style>
+.status-timeline { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.status-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.status-dot.active { background: #000; box-shadow: 0 0 0 3px rgba(0,0,0,0.2); }
+.status-dot.pending { background: #9ca3af; }
+.status-dot.allocated { background: #4b5563; }
+.status-dot.packed { background: #6b7280; }
+.status-dot.shipped { background: #374151; }
+.status-dot.delivered { background: #000; }
+.status-dot.cancelled { background: #6b7280; }
+.status-dot.returned { background: #212529; }
+.store-badge { background: #f3f4f6; color: #374151; padding: 2px 10px; border-radius: 12px; font-size: 12px; display: inline-block; }
+.backorder-badge { background: #f3f4f6; color: #6b7280; padding: 2px 10px; border-radius: 12px; font-size: 12px; display: inline-block; }
+</style>
+
+<div class="d-flex flex-column gap-3">
+    {% for order in orders %}
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="card-header bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2 py-3 px-4">
+            <div>
+                <span class="text-muted small">Order</span>
+                <span class="fw-bold ms-1">#{{ order.order_number }}</span>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="text-muted small"><i class="far fa-calendar-alt me-1"></i>{{ order.created_at|date:"d M Y, h:i A" }}</span>
+                <span class="badge bg-{% if order.payment_status == 'completed' %}success{% elif order.payment_status == 'pending' %}warning{% else %}danger{% endif %} bg-opacity-10 text-{% if order.payment_status == 'completed' %}success{% elif order.payment_status == 'pending' %}warning{% else %}danger{% endif %} rounded-pill px-3 py-1">
+                    {{ order.get_payment_status_display }}
+                </span>
+                <span class="badge bg-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'returned' %}dark{% elif order.status == 'shipped' or order.status == 'out_for_delivery' %}info{% elif order.status == 'allocated' %}primary{% elif order.status == 'packed' %}secondary{% else %}secondary{% endif %} bg-opacity-10 text-{% if order.status == 'delivered' %}success{% elif order.status == 'cancelled' %}danger{% elif order.status == 'returned' %}dark{% elif order.status == 'shipped' or order.status == 'out_for_delivery' %}info{% elif order.status == 'allocated' %}primary{% elif order.status == 'packed' %}secondary{% else %}secondary{% endif %} rounded-pill px-3 py-1">
+                    {{ order.get_status_display }}
+                </span>
+                {% if order.is_backorder %}
+                <span class="backorder-badge"><i class="fas fa-exclamation-triangle me-1"></i>Backorder</span>
+                {% endif %}
+                {% if order.has_refund %}
+                <span class="badge bg-{% if order.refund_status == 'completed' %}success{% elif order.refund_status == 'failed' %}danger{% else %}warning text-dark{% endif %} bg-opacity-10 text-{% if order.refund_status == 'completed' %}success{% elif order.refund_status == 'failed' %}danger{% else %}warning{% endif %} rounded-pill px-3 py-1">
+                    <i class="fas fa-undo-alt me-1"></i>Refund: {{ order.get_refund_status_display }}{% if order.refund_amount %} (₹{{ order.refund_amount }}){% endif %}
+                </span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body p-4">
+            <div class="d-flex flex-column gap-3">
+                {% for item in order.items.all %}
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-2 overflow-hidden bg-light flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 64px; height: 64px;">
+                        <a href="{% url 'product_detail' item.product.id %}">
+                            {% with img=item.product.primary_image %}
+                            {% if img %}
+                            <img src="{{ img }}" alt="{{ item.product.name }}" class="w-100 h-100" style="object-fit: cover;">
+                            {% else %}
+                            <i class="fas fa-clock text-muted fa-2x"></i>
+                            {% endif %}
+                            {% endwith %}
+                        </a>
+                    </div>
+                    <div class="flex-grow-1 min-w-0">
+                        <a href="{% url 'product_detail' item.product.id %}" class="text-decoration-none text-dark fw-semibold small">{{ item.product.name }}</a>
+                        <div class="d-flex flex-wrap gap-2 small text-muted">
+                            <span><strong>SKU:</strong> {{ item.sku|default:item.variant.sku }}</span>
+                            {% if item.color %}<span><strong>Color:</strong> {{ item.color }}</span>{% endif %}
+                            {% if item.size %}<span><strong>Size:</strong> {{ item.size }}</span>{% endif %}
+                            <span><strong>Qty:</strong> {{ item.quantity }}</span>
+                        </div>
+                    </div>
+                    <div class="text-end flex-shrink-0">
+                        <div class="fw-bold">₹{{ item.price }}</div>
+                        <div class="small text-muted">₹{{ item.price|multiply:item.quantity }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="card-footer bg-white border-top d-flex flex-wrap align-items-center justify-content-between gap-2 py-3 px-4">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <div class="fw-bold">Total: ₹{{ order.total_amount }}</div>
+                
+                {% if order.assigned_store %}
+                <div class="store-badge">
+                    <i class="fas fa-store me-1"></i>{{ order.assigned_store.manager_name }}
+                    {% if order.assigned_store.city %}- {{ order.assigned_store.city }}{% endif %}
+                </div>
+                {% endif %}
+                
+                {% if order.tracking_number %}
+                <div class="small text-muted">
+                    <i class="fas fa-truck me-1"></i>{{ order.courier_name|default:"Courier" }}: {{ order.tracking_number }}
+                </div>
+                {% endif %}
+            </div>
+            <div class="d-flex gap-2">
+                {% if order.payment_status != 'completed' and order.status != 'cancelled' and order.status != 'returned' %}
+                <form method="post" action="{% url 'payment_retry' order.order_number %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-dark btn-sm"><i class="fas fa-lock me-1"></i>Complete Payment</button>
+                </form>
+                {% endif %}
+                {% if order.can_cancel %}
+                <form method="post" action="{% url 'cancel_order' order.order_number %}" class="d-inline" onsubmit="return confirm('Are you sure you want to cancel order #{{ order.order_number }}? Any eligible payment will be refunded automatically.');">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.path }}">
+                    <button type="submit" class="btn btn-outline-danger btn-sm"><i class="fas fa-ban me-1"></i>Cancel Order</button>
+                </form>
+                {% endif %}
+                <a href="{% url 'track_order' order.order_number %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-truck me-1"></i>Track</a>
+                {% if order.active_return %}
+                <a href="{% url 'return_detail' order.active_return.return_id %}" class="btn btn-outline-dark btn-sm"><i class="fas fa-undo-alt me-1"></i>Return {{ order.active_return.return_id }}</a>
+                {% elif order.status == 'delivered' %}
+                <a href="{% url 'return_request' order.order_number %}" class="btn btn-outline-dark btn-sm"><i class="fas fa-undo-alt me-1"></i>Request Return</a>
+                {% endif %}
+                {% if order.payment_status == 'completed' %}
+                <a href="{% url 'download_invoice' order.order_number %}" class="btn btn-outline-primary btn-sm"><i class="fas fa-download me-1"></i>Invoice</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div class="mb-3"><i class="fas fa-box-open fa-4x text-muted"></i></div>
+    <h5 class="text-muted">No orders yet</h5>
+    <p class="text-muted mb-3">Looks like you haven't placed any orders yet.</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary"><i class="fas fa-shopping-bag me-2"></i>Start Shopping</a>
+</div>
+{% endif %}

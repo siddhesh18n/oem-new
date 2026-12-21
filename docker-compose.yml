@@ -1,0 +1,79 @@
+# Three tiers (+ a TLS front door):
+#   [ caddy: HTTPS ] -> [ nginx: static, limits ] -> [ web: Django/Gunicorn ] -> [ db: PostgreSQL ]
+# Only caddy publishes ports (80/443). The database is reachable only from `web`.
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    env_file: ./config/.env            # POSTGRES_DB / POSTGRES_USER / POSTGRES_PASSWORD
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  web:
+    build: .
+    restart: unless-stopped
+    # No env_file on purpose: the app reads /app/config/.env itself, so changes made in the
+    # admin API-key panel survive restarts. Only wiring values are set here.
+    environment:
+      ENV_FILE: /app/config/.env
+      API_KEYS_ENV_FILE: /app/config/.env
+      DB_HOST: db
+    volumes:
+      - ./config:/app/config            # writable dir holding .env (see README_DOCKER.md)
+      - ./media:/app/media              # uploads (shared read-only with nginx)
+      - static_data:/app/staticfiles    # collectstatic output (shared read-only with nginx)
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [frontend, backend]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/admin/login/')"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
+
+  nginx:
+    build: ./nginx
+    restart: unless-stopped
+    volumes:
+      - static_data:/var/www/static:ro
+      - ./media:/var/www/media:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    networks: [frontend]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-:80}   # your domain, or :80 without one (set in ./.env)
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data                  # certificates live here
+      - caddy_config:/config
+    depends_on:
+      - nginx
+    networks: [frontend]
+
+networks:
+  frontend:
+  backend:
+    internal: true        # no outside access at all for the DB network
+
+volumes:
+  postgres_data:
+  static_data:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,26 @@
+<div id="tabSportsPageLoader" class="ts-page-loader" role="status" aria-label="Loading OWNEATMART" aria-live="polite">
+  <div class="ts-loader-orbit" aria-hidden="true">
+    <div class="ts-loader-logo">
+      <img src="https://i1.zopping.com/zopsmart-media/28410/images/320/20250811/7f87e576-5376-4b22-8851-9e29d72dae43-Rectangle262.webp"
+           alt=""
+           onerror="this.parentElement.classList.add('logo-failed')">
+      <span class="ts-loader-mark">TS</span>
+    </div>
+  </div>
+</div>
+
+<noscript>
+  <style>#tabSportsPageLoader { display: none !important; }</style>
+</noscript>
+
+<script>
+  document.documentElement.classList.add('ts-page-loading');
+  // Failsafe: never leave a blocked page if the external loader JS is unavailable.
+  window.setTimeout(function () {
+    var loader = document.getElementById('tabSportsPageLoader');
+    if (loader && !loader.classList.contains('is-hidden')) {
+      loader.classList.add('is-hidden');
+      document.documentElement.classList.remove('ts-page-loading');
+    }
+  }, 8000);
+</script>

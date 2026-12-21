@@ -1,0 +1,75 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Import Products — OWNEATMART Admin{% endblock %}
+{% block page_title %}Import Products{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="admin-form-card">
+      <i class="fas fa-file-import fa-3x text-muted d-block text-center mb-3"></i>
+      <h6 class="fw-bold text-center">Import Products</h6>
+      <p class="text-muted small text-center">CSV or Excel file with product data</p>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Select File</label>
+          <input type="file" name="import_file" class="form-control" accept=".csv,.xlsx" required>
+        </div>
+        <div class="mb-3 form-check">
+          <input type="checkbox" name="download_images" value="1" class="form-check-input" id="dlImages" checked>
+          <label class="form-check-label small" for="dlImages">Download images from URLs</label>
+        </div>
+        <button type="submit" class="btn btn-dark w-100"><i class="fas fa-upload me-2"></i>Import Products</button>
+      </form>
+      <hr>
+      <a href="{% url 'adm_download_sample' %}" class="btn btn-outline-dark w-100">
+        <i class="fas fa-download me-1"></i>Download Sample File
+      </a>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if import_result %}
+    <div class="admin-table-wrap mb-3">
+      <div class="table-header"><h6 class="text-success"><i class="fas fa-check-circle me-2"></i>Import Result</h6></div>
+      <div class="p-3">
+        <div class="row g-2 text-center">
+          <div class="col-3"><div class="stat-box"><div class="stat-value text-success">{{ import_result.created }}</div><div class="stat-label">Created</div></div></div>
+          <div class="col-3"><div class="stat-box"><div class="stat-value text-primary">{{ import_result.updated }}</div><div class="stat-label">Updated</div></div></div>
+          <div class="col-3"><div class="stat-box"><div class="stat-value text-info">{{ import_result.variants_created }}</div><div class="stat-label">Variants</div></div></div>
+          <div class="col-3"><div class="stat-box"><div class="stat-value text-warning">{{ import_result.images_downloaded }}</div><div class="stat-label">Images</div></div></div>
+        </div>
+        {% if import_result.errors %}
+        <hr>
+        <h6 class="text-danger small">Errors ({{ import_result.errors|length }})</h6>
+        <div class="small text-danger" style="max-height:150px;overflow-y:auto;">
+          {% for err in import_result.errors|slice:":20" %}<div class="py-1">{{ err }}</div>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="admin-table-wrap">
+      <div class="table-header"><h6><i class="fas fa-history me-2"></i>Recent Imports</h6></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>File</th><th>Date</th><th>Imported</th><th>Failed</th><th></th></tr></thead>
+          <tbody>
+            {% for log in recent_logs %}
+            <tr>
+              <td class="font-monospace small">{{ log.file_name }}</td>
+              <td class="small text-muted">{{ log.created_at|date:"d M Y H:i" }}</td>
+              <td><span class="badge bg-success">{{ log.imported_count }}</span></td>
+              <td>{% if log.failed_count > 0 %}<span class="badge bg-danger">{{ log.failed_count }}</span>{% else %}<span class="badge bg-light text-muted">0</span>{% endif %}</td>
+              <td>{% if log.error_report %}<a href="{% url 'adm_download_errors' log.id %}" class="btn btn-sm btn-outline-danger"><i class="fas fa-download"></i></a>{% endif %}</td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="text-muted text-center py-3">No imports yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Returns — OWNEATMART Admin{% endblock %}
+{% block page_title %}{% endblock %}
+
+{% block content %}
+<div class="orders-page">
+  <div class="orders-header">
+    <div class="orders-heading">
+      <h1>Returns &amp; Reverse Pickup</h1>
+      <p>{{ returns|length }} return request{{ returns|length|pluralize }}</p>
+    </div>
+  </div>
+
+  <div class="orders-card">
+    <div class="d-flex flex-wrap gap-2 p-3 border-bottom">
+      <form method="get" class="d-flex gap-2 flex-grow-1">
+        <input type="text" name="q" value="{{ query }}" class="form-control form-control-sm"
+               placeholder="Order ID, Return ID, customer, AWB..." style="max-width: 340px;">
+        <select name="status" class="form-select form-select-sm" style="max-width: 240px;">
+          <option value="">All statuses</option>
+          {% for code, label in status_choices %}
+          <option value="{{ code }}" {% if code == current_status %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn btn-sm btn-dark">Filter</button>
+      </form>
+    </div>
+
+    <div class="orders-table-scroll">
+      <table class="orders-table table table-sm align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Return ID</th>
+            <th>Customer</th>
+            <th>Product / SKU</th>
+            <th>Partner</th>
+            <th>Actual</th>
+            <th>Service ₹20</th>
+            <th>Customer Paid</th>
+            <th>Txn ID</th>
+            <th>Reverse AWB</th>
+            <th>Status</th>
+            <th>Refund / Completion</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in returns %}
+          <tr>
+            <td><strong>#{{ r.order.order_number }}</strong></td>
+            <td><a href="{% url 'adm_return_detail' r.return_id %}">{{ r.return_id }}</a></td>
+            <td>
+              {{ r.order.customer_name|default:r.user.get_full_name|default:r.user.email }}<br>
+              <small class="text-muted">{{ r.user.email }}</small>
+            </td>
+            <td>
+              {% for item in r.items.all %}
+                {{ item.order_item.product.name }}<br>
+                <small class="text-muted">{{ item.order_item.sku }} · Qty {{ item.quantity }}</small>
+              {% endfor %}
+            </td>
+            <td>{{ r.selected_provider_name|default:"—" }}</td>
+            <td>₹{{ r.actual_shipping_cost }}</td>
+            <td>₹{{ r.platform_charge }}</td>
+            <td><strong>₹{{ r.customer_charge }}</strong></td>
+            <td><small>{{ r.payment_transaction_id|default:"—" }}</small></td>
+            <td>{{ r.reverse_awb|default:"—" }}</td>
+            <td><span class="badge bg-secondary">{{ r.get_status_display }}</span></td>
+            <td>
+              {{ r.refund_status }}
+              {% if r.refund_amount %}(₹{{ r.refund_amount }}){% endif %}
+              {% if r.completed_at %}<br><small class="text-muted">{{ r.completed_at|date:"d M Y" }}</small>{% endif %}
+            </td>
+            <td>
+              <a href="{% url 'adm_return_detail' r.return_id %}" class="btn btn-sm btn-outline-primary">View</a>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="13" class="text-center text-muted py-4">No return requests found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

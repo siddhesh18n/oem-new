@@ -1,0 +1,43 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Brands — OWNEATMART Admin{% endblock %}
+{% block page_title %}Brands{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4">
+    <div class="admin-form-card">
+      <h6 class="fw-bold mb-3"><i class="fas fa-plus me-2"></i>New Brand</h6>
+      <form method="post" action="{% url 'adm_brand_create' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Brand Name <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-dark w-100"><i class="fas fa-save me-2"></i>Create</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="admin-table-wrap">
+      <div class="table-header"><h6><i class="fas fa-tag me-2"></i>{{ brands|length }} Brands</h6></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>#</th><th>Brand</th><th>Slug</th><th>Active</th><th>Products</th></tr></thead>
+          <tbody>
+            {% for b in brands %}
+            <tr>
+              <td class="text-muted small">{{ forloop.counter }}</td>
+              <td class="fw-medium">{{ b.name }}</td>
+              <td class="small text-muted font-monospace">{{ b.slug }}</td>
+              <td>{% if b.is_active %}<i class="fas fa-check-circle text-success"></i>{% else %}<i class="fas fa-times-circle text-danger"></i>{% endif %}</td>
+              <td><span class="badge bg-secondary">{{ b.product_count }}</span></td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="empty-state">No brands yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

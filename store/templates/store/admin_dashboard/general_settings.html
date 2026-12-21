@@ -1,0 +1,45 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}General Settings — OWNEATMART Admin{% endblock %}
+{% block page_title %}General Settings{% endblock %}
+
+{% block extra_head %}
+<link href="{% static 'css/integrations.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="integrations-page">
+  <div class="integration-hero">
+    <div class="integration-hero-copy">
+      <h1><i class="fas fa-gears me-2"></i>General Settings</h1>
+      <p>System defaults and shortcuts for managing store configuration.</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <section class="integration-panel">
+        <div class="integration-panel-head"><h2><i class="fas fa-circle-info me-2"></i>Store defaults</h2></div>
+        <div class="integration-panel-body">
+          <dl class="row mb-0 small">
+            <dt class="col-sm-4">Site name</dt><dd class="col-sm-8">{{ site_name }}</dd>
+            <dt class="col-sm-4">Time zone</dt><dd class="col-sm-8">{{ timezone }}</dd>
+            <dt class="col-sm-4">Debug mode</dt><dd class="col-sm-8">{{ debug_mode|yesno:'On,Off' }}</dd>
+          </dl>
+          <p class="form-text mb-0 mt-3">Sensitive credentials are managed in the Integrations and API Keys sections only.</p>
+        </div>
+      </section>
+    </div>
+    <div class="col-lg-5">
+      <section class="integration-panel h-100">
+        <div class="integration-panel-head"><h2><i class="fas fa-arrow-up-right-from-square me-2"></i>Manage</h2></div>
+        <div class="integration-panel-body d-grid gap-2">
+          <a class="btn btn-sm btn-outline-dark text-start" href="{% url 'adm_integrations' %}"><i class="fas fa-plug me-2"></i>Integrations</a>
+          <a class="btn btn-sm btn-outline-dark text-start" href="{% url 'adm_api_key_list' %}"><i class="fas fa-key me-2"></i>API Keys Management</a>
+          <a class="btn btn-sm btn-outline-dark text-start" href="{% url 'adm_website_content' %}"><i class="fas fa-globe me-2"></i>Website Content</a>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

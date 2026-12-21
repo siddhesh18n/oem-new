@@ -1,0 +1,388 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}My Account - OWNEATMART{% endblock %}
+
+{% block content %}
+<style>
+    .profile-sidebar {
+        background: #fff;
+        min-height: calc(100vh - 160px);
+        border-radius: 12px;
+        padding: 1.5rem 0;
+        position: sticky;
+        top: 100px;
+        border: 1px solid #e5e7eb;
+    }
+    .profile-sidebar .user-info {
+        padding: 0 1.25rem 1.25rem;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 0.75rem;
+        text-align: center;
+    }
+    .profile-sidebar .user-info .avatar {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #e5e7eb;
+        margin-bottom: 0.75rem;
+    }
+    .profile-sidebar .user-info .avatar-placeholder {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: #f3f4f6;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.75rem;
+        color: #6b7280;
+        border: 3px solid #e5e7eb;
+        margin-bottom: 0.75rem;
+    }
+    .profile-sidebar .user-info .user-name {
+        color: #000;
+        font-weight: 600;
+        font-size: 1rem;
+        margin-bottom: 0.15rem;
+    }
+    .profile-sidebar .user-info .user-email {
+        color: #6b7280;
+        font-size: 0.8rem;
+    }
+    .profile-sidebar .nav-item {
+        margin: 0.15rem 0.5rem;
+    }
+    .profile-sidebar .nav-link {
+        color: #374151;
+        border-radius: 8px;
+        padding: 0.65rem 1rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.25s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .profile-sidebar .nav-link i {
+        width: 20px;
+        text-align: center;
+        font-size: 1rem;
+    }
+    .profile-sidebar .nav-link:hover {
+        color: #000;
+        background: #f3f4f6;
+        transform: translateX(4px);
+    }
+    .profile-sidebar .nav-link.active {
+        color: #fff;
+        background: #000;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    }
+    .profile-sidebar .nav-link.logout-link {
+        color: #9ca3af;
+        border-top: 1px solid #e5e7eb;
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+    }
+    .profile-sidebar .nav-link.logout-link:hover {
+        color: #000;
+        background: #f3f4f6;
+    }
+    .profile-sidebar .nav-item .badge {
+        margin-left: auto;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    .profile-content {
+        min-height: calc(100vh - 160px);
+    }
+    .profile-content .section-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 1.5rem;
+        padding-bottom: 1rem;
+        border-bottom: 2px solid #f1f3f5;
+    }
+    .profile-content .section-header h4 {
+        font-weight: 700;
+        color: #000;
+        margin: 0;
+    }
+    .profile-content .section-header h4 i {
+        color: #000;
+        margin-right: 0.5rem;
+    }
+    .offcanvas-header {
+        background: #fff;
+        color: #000;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .offcanvas-header .btn-close {
+        filter: none;
+    }
+    .offcanvas-body {
+        background: #fff;
+        padding: 0;
+    }
+    .offcanvas-body .list-group-item.active {
+        background: #000;
+        border-color: #000;
+        color: #fff;
+    }
+    .offcanvas-body .list-group-item-action:hover {
+        background: #f3f4f6;
+    }
+    .mobile-menu-toggle {
+        display: none;
+    }
+    @media (max-width: 991.98px) {
+        .mobile-menu-toggle {
+            display: inline-flex;
+        }
+        .profile-sidebar {
+            display: none;
+        }
+        .profile-content {
+            min-height: auto;
+        }
+    }
+    .stat-card {
+        border: none;
+        border-radius: 12px;
+        padding: 1.25rem;
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        height: 100%;
+    }
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+    .stat-card .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.25rem;
+        margin-bottom: 0.75rem;
+    }
+    .stat-card .stat-number {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 0.1rem;
+    }
+    .stat-card .stat-label {
+        font-size: 0.85rem;
+        color: #6c757d;
+        font-weight: 500;
+    }
+</style>
+
+<div class="container py-4">
+    <!-- Mobile Offcanvas Toggle -->
+    <div class="d-flex align-items-center gap-3 mb-3 d-lg-none">
+        <button class="btn btn-dark mobile-menu-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#profileOffcanvas" aria-controls="profileOffcanvas">
+            <i class="fas fa-bars"></i>
+        </button>
+        <h5 class="fw-bold mb-0">
+            {% if active_section == 'dashboard' %}Dashboard
+            {% elif active_section == 'personal' %}Personal Details
+            {% elif active_section == 'orders' %}My Orders
+            {% elif active_section == 'wishlist' %}My Wishlist
+            {% elif active_section == 'addresses' %}Saved Addresses
+            {% elif active_section == 'wallet' %}My Wallet
+            {% elif active_section == 'refer' %}Refer & Earn
+            {% elif active_section == 'help' %}Help & Support
+            {% elif active_section == 'change_password' %}Change Password
+            {% endif %}
+        </h5>
+    </div>
+
+    <div class="row g-4">
+        <!-- Desktop Sidebar -->
+        <div class="col-lg-3">
+            <div class="profile-sidebar">
+                <div class="user-info">
+                    {% if profile.profile_photo %}
+                        <img src="{{ profile.profile_photo.url }}" alt="{{ user.first_name }}" class="avatar">
+                    {% else %}
+                        <div class="avatar-placeholder">
+                            <i class="fas fa-user"></i>
+                        </div>
+                    {% endif %}
+                    <div class="user-name">{{ user.first_name }} {{ user.last_name }}</div>
+                    <div class="user-email">{{ user.email }}</div>
+                </div>
+                <nav class="nav flex-column">
+                    <div class="nav-item">
+                        <a class="nav-link {% if active_section == 'dashboard' %}active{% endif %}" href="{% url 'profile' %}?section=dashboard">
+                            <i class="fas fa-th-large"></i> Dashboard
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a class="nav-link {% if active_section == 'personal' %}active{% endif %}" href="{% url 'profile' %}?section=personal">
+                            <i class="fas fa-user-edit"></i> Personal Details
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a class="nav-link {% if active_section == 'orders' %}active{% endif %}" href="{% url 'profile' %}?section=orders">
+                            <i class="fas fa-shopping-bag"></i> Orders
+                            {% if orders_count > 0 %}<span class="badge bg-light text-dark">{{ orders_count }}</span>{% endif %}
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a class="nav-link {% if active_section == 'wishlist' %}active{% endif %}" href="{% url 'profile' %}?section=wishlist">
+                            <i class="fas fa-heart"></i> Wishlist
+                            {% if wishlist_count > 0 %}<span class="badge bg-dark">{{ wishlist_count }}</span>{% endif %}
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a class="nav-link {% if active_section == 'addresses' %}active{% endif %}" href="{% url 'profile' %}?section=addresses">
+                            <i class="fas fa-map-marker-alt"></i> Addresses
+                            {% if address_count > 0 %}<span class="badge bg-light text-dark">{{ address_count }}</span>{% endif %}
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a class="nav-link {% if active_section == 'wallet' %}active{% endif %}" href="{% url 'profile' %}?section=wallet">
+                            <i class="fas fa-wallet"></i> Wallet
+                            {% if wallet.balance > 0 %}<span class="badge bg-dark">₹{{ wallet.balance|floatformat:0 }}</span>{% endif %}
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a class="nav-link {% if active_section == 'refer' %}active{% endif %}" href="{% url 'profile' %}?section=refer">
+                            <i class="fas fa-gift"></i> Refer & Earn
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a class="nav-link {% if active_section == 'help' %}active{% endif %}" href="{% url 'profile' %}?section=help">
+                            <i class="fas fa-headset"></i> Help & Support
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a class="nav-link {% if active_section == 'change_password' %}active{% endif %}" href="{% url 'profile' %}?section=change_password">
+                            <i class="fas fa-lock"></i> Change Password
+                        </a>
+                    </div>
+                    <div class="nav-item">
+                        <a class="nav-link logout-link" href="{% url 'logout' %}">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </nav>
+            </div>
+        </div>
+
+        <!-- Mobile Offcanvas Sidebar -->
+        <div class="offcanvas offcanvas-start" tabindex="-1" id="profileOffcanvas" aria-labelledby="profileOffcanvasLabel">
+            <div class="offcanvas-header">
+                <h5 class="offcanvas-title" id="profileOffcanvasLabel">
+                    <i class="fas fa-user-circle me-2"></i>{{ user.first_name }} {{ user.last_name }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            </div>
+            <div class="offcanvas-body p-0">
+                <div class="list-group list-group-flush">
+                    <div class="list-group-item border-0 text-center py-3 bg-light">
+                        <div class="fw-semibold">{{ user.first_name }} {{ user.last_name }}</div>
+                        <small class="text-muted">{{ user.email }}</small>
+                    </div>
+                    <a class="list-group-item list-group-item-action border-0 {% if active_section == 'dashboard' %}active{% endif %}" href="{% url 'profile' %}?section=dashboard" onclick="navigateProfile(event, this)">
+                        <i class="fas fa-th-large me-2"></i> Dashboard
+                    </a>
+                    <a class="list-group-item list-group-item-action border-0 {% if active_section == 'personal' %}active{% endif %}" href="{% url 'profile' %}?section=personal" onclick="navigateProfile(event, this)">
+                        <i class="fas fa-user-edit me-2"></i> Personal Details
+                    </a>
+                    <a class="list-group-item list-group-item-action border-0 {% if active_section == 'orders' %}active{% endif %}" href="{% url 'profile' %}?section=orders" onclick="navigateProfile(event, this)">
+                        <i class="fas fa-shopping-bag me-2"></i> Orders
+                        {% if orders_count > 0 %}<span class="badge bg-dark float-end">{{ orders_count }}</span>{% endif %}
+                    </a>
+                    <a class="list-group-item list-group-item-action border-0 {% if active_section == 'wishlist' %}active{% endif %}" href="{% url 'profile' %}?section=wishlist" onclick="navigateProfile(event, this)">
+                        <i class="fas fa-heart me-2"></i> Wishlist
+                        {% if wishlist_count > 0 %}<span class="badge bg-dark float-end">{{ wishlist_count }}</span>{% endif %}
+                    </a>
+                    <a class="list-group-item list-group-item-action border-0 {% if active_section == 'addresses' %}active{% endif %}" href="{% url 'profile' %}?section=addresses" onclick="navigateProfile(event, this)">
+                        <i class="fas fa-map-marker-alt me-2"></i> Addresses
+                        {% if address_count > 0 %}<span class="badge bg-dark float-end">{{ address_count }}</span>{% endif %}
+                    </a>
+                    <a class="list-group-item list-group-item-action border-0 {% if active_section == 'wallet' %}active{% endif %}" href="{% url 'profile' %}?section=wallet" onclick="navigateProfile(event, this)">
+                        <i class="fas fa-wallet me-2"></i> Wallet
+                        {% if wallet.balance > 0 %}<span class="badge bg-dark float-end">₹{{ wallet.balance|floatformat:0 }}</span>{% endif %}
+                    </a>
+                    <a class="list-group-item list-group-item-action border-0 {% if active_section == 'refer' %}active{% endif %}" href="{% url 'profile' %}?section=refer" onclick="navigateProfile(event, this)">
+                        <i class="fas fa-gift me-2"></i> Refer & Earn
+                    </a>
+                    <a class="list-group-item list-group-item-action border-0 {% if active_section == 'help' %}active{% endif %}" href="{% url 'profile' %}?section=help" onclick="navigateProfile(event, this)">
+                        <i class="fas fa-headset me-2"></i> Help & Support
+                    </a>
+                    <a class="list-group-item list-group-item-action border-0 {% if active_section == 'change_password' %}active{% endif %}" href="{% url 'profile' %}?section=change_password" onclick="navigateProfile(event, this)">
+                        <i class="fas fa-lock me-2"></i> Change Password
+                    </a>
+                    <a class="list-group-item list-group-item-action border-0 text-secondary" href="{% url 'logout' %}" onclick="navigateProfile(event, this)">
+                        <i class="fas fa-sign-out-alt me-2"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="col-lg-9">
+            <div class="profile-content">
+                <div class="section-header d-none d-lg-flex">
+                    <h4>
+                        {% if active_section == 'dashboard' %}<i class="fas fa-th-large"></i> Dashboard
+                        {% elif active_section == 'personal' %}<i class="fas fa-user-edit"></i> Personal Details
+                        {% elif active_section == 'orders' %}<i class="fas fa-shopping-bag"></i> My Orders
+                        {% elif active_section == 'wishlist' %}<i class="fas fa-heart"></i> My Wishlist
+                        {% elif active_section == 'addresses' %}<i class="fas fa-map-marker-alt"></i> Saved Addresses
+                        {% elif active_section == 'wallet' %}<i class="fas fa-wallet"></i> My Wallet
+                        {% elif active_section == 'refer' %}<i class="fas fa-gift"></i> Refer & Earn
+                        {% elif active_section == 'help' %}<i class="fas fa-headset"></i> Help & Support
+                        {% elif active_section == 'change_password' %}<i class="fas fa-lock"></i> Change Password
+                        {% endif %}
+                    </h4>
+                </div>
+
+                {% if active_section == 'dashboard' %}
+                    {% include 'store/profile/dashboard.html' %}
+                {% elif active_section == 'personal' %}
+                    {% include 'store/profile/personal.html' %}
+                {% elif active_section == 'orders' %}
+                    {% include 'store/profile/orders.html' %}
+                {% elif active_section == 'wishlist' %}
+                    {% include 'store/profile/wishlist.html' %}
+                {% elif active_section == 'addresses' %}
+                    {% include 'store/profile/addresses.html' %}
+                {% elif active_section == 'wallet' %}
+                    {% include 'store/profile/wallet.html' %}
+                {% elif active_section == 'refer' %}
+                    {% include 'store/profile/refer.html' %}
+                {% elif active_section == 'help' %}
+                    {% include 'store/profile/help.html' %}
+                {% elif active_section == 'change_password' %}
+                    {% include 'store/profile/change_password.html' %}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+function navigateProfile(e, el) {
+    var offcanvas = document.getElementById('profileOffcanvas');
+    if (offcanvas && offcanvas.classList.contains('show')) {
+        var bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvas);
+        if (bsOffcanvas) {
+            bsOffcanvas.hide();
+            setTimeout(function() { window.location.href = el.getAttribute('href'); }, 200);
+            e.preventDefault();
+            return;
+        }
+    }
+    window.location.href = el.getAttribute('href');
+    e.preventDefault();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% load humanize %}
+<div class="orders-card" id="abandonedCartsCard">
+  <div class="orders-table-scroll">
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Order Type &amp; Store</th>
+          <th>Cart ID</th>
+          <th>Customer</th>
+          <th>No. of Items</th>
+          <th>Total Cart Value</th>
+          <th>Created date &amp; time</th>
+          <th class="th-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cart in abandoned_carts %}
+        <tr>
+          <td>
+            <div class="order-no-cell">
+              <span class="order-icon"><i class="fas fa-cart-arrow-down"></i></span>
+              <div>
+                <div class="order-number">DELIVERY</div>
+                <div class="order-store">WAREHOUSE</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="order-number">{{ cart.cart_id }}</div>
+          </td>
+          <td>
+            <div class="customer-cell">
+              <div class="customer-name">{{ cart.customer_name }}</div>
+              <div class="customer-actions">
+                {% if cart.address %}
+                <a href="https://www.google.com/maps/search/?api=1&query={{ cart.address.address_line1|urlencode }},{{ cart.address.city|urlencode }}" target="_blank" rel="noopener" title="Location">
+                  <i class="fas fa-map-marker-alt"></i>
+                </a>
+                {% endif %}
+                {% if cart.customer_email %}
+                <a href="mailto:{{ cart.customer_email }}" title="Email"><i class="fas fa-envelope"></i></a>
+                {% endif %}
+                {% if cart.customer_phone %}
+                <a href="tel:{{ cart.customer_phone }}" title="Phone"><i class="fas fa-phone"></i></a>
+                {% endif %}
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="amount-cell">
+              <div class="count">{{ cart.total_items }} Item{{ cart.total_items|pluralize }}</div>
+            </div>
+          </td>
+          <td>
+            <div class="amount">₹{{ cart.total_value|floatformat:2|intcomma }}</div>
+          </td>
+          <td>
+            <div class="date-cell">
+              <div class="date">{{ cart.created_at|date:"d M Y" }}</div>
+              <div class="time">{{ cart.created_at|date:"h:i A" }}</div>
+            </div>
+          </td>
+          <td class="td-actions">
+            <div class="actions-wrap">
+              <button type="button" class="dots-btn" aria-label="Cart actions" aria-haspopup="true"><i class="fas fa-ellipsis-v"></i></button>
+              <div class="dots-menu" role="menu">
+                <a href="{% url 'adm_abandoned_cart_detail' cart_id=cart.id %}" role="menuitem"><i class="fas fa-eye"></i> View Cart</a>
+                <a href="{% url 'adm_customer_list' %}?q={{ cart.customer_name|urlencode }}" role="menuitem"><i class="fas fa-user"></i> View Customer</a>
+                <a href="{% url 'adm_abandoned_cart_detail' cart_id=cart.id %}#items" role="menuitem"><i class="fas fa-box-open"></i> View Cart Items</a>
+              </div>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7">
+            <div class="orders-empty">
+              <i class="fas fa-inbox"></i>
+              <p>No abandoned carts found{% if query %} matching "{{ query }}"{% endif %}.</p>
+              {% if query %}
+              <a href="{% url 'adm_abandoned_carts' %}" class="btn-create" style="display:inline-flex;"><i class="fas fa-undo"></i> Clear search</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if total %}
+  <div class="orders-footer">
+    <div class="showing">Showing {{ start }}–{{ end }} of {{ total }} customer{{ total|pluralize }} with abandoned carts</div>
+    <nav class="pagination" aria-label="Abandoned carts pagination">
+      {% if prev_url %}
+      <a class="page-btn prev" href="{{ prev_url }}">Previous</a>
+      {% endif %}
+      {% for p in pagination %}
+      <a class="page-btn {% if p.active %}active{% endif %}" href="{{ p.url }}">{{ p.number }}</a>
+      {% endfor %}
+      {% if next_url %}
+      <a class="page-btn next" href="{{ next_url }}">Next</a>
+      {% endif %}
+    </nav>
+  </div>
+  {% endif %}
+</div>

@@ -1,0 +1,134 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Abandoned Cart — OWNEATMART Admin{% endblock %}
+{% block page_title %}{% endblock %}
+
+{% block content %}
+<div class="orders-page" style="max-width:960px;">
+
+  <div class="orders-header" style="margin-bottom:18px;">
+    <div class="orders-heading">
+      <h1 style="font-size:1.5rem;">Abandoned Cart Details</h1>
+      <p>Cart ID: <strong>CART-{{ cart.id|stringformat:"06d" }}</strong> · Abandoned</p>
+    </div>
+    <div class="orders-actions">
+      <a href="{% url 'adm_abandoned_carts' %}" class="btn-create" style="background:var(--om-ink-soft);">
+        <i class="fas fa-arrow-left"></i> Back to List
+      </a>
+    </div>
+  </div>
+
+  <div class="orders-card" style="margin-bottom:20px;">
+    <div style="padding:20px;">
+      <h6 style="font-weight:700;color:var(--om-ink);margin-bottom:16px;"><i class="fas fa-info-circle me-2"></i>Cart Information</h6>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="text-muted small mb-1">Cart ID</div>
+          <div class="fw-semibold">CART-{{ cart.id|stringformat:"06d" }}</div>
+        </div>
+        <div class="col-md-4">
+          <div class="text-muted small mb-1">Customer</div>
+          <div class="fw-semibold">{{ cart.user.get_full_name|default:cart.user.username }}</div>
+          <div class="small text-muted">{{ cart.user.email }}</div>
+          {% if profile and profile.phone %}
+          <div class="small text-muted"><i class="fas fa-phone me-1"></i>{{ profile.phone }}</div>
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <div class="text-muted small mb-1">Address</div>
+          {% if address %}
+          <div class="small">{{ address.address_line1 }}{% if address.area %}, {{ address.area }}{% endif %}</div>
+          <div class="small">{{ address.city }}, {{ address.state }} - {{ address.pincode }}</div>
+          {% else %}
+          <div class="small text-muted">No address saved</div>
+          {% endif %}
+        </div>
+        <div class="col-md-4">
+          <div class="text-muted small mb-1">Order Type</div>
+          <div class="fw-semibold">DELIVERY</div>
+        </div>
+        <div class="col-md-4">
+          <div class="text-muted small mb-1">Store</div>
+          <div class="fw-semibold">WAREHOUSE</div>
+        </div>
+        <div class="col-md-4">
+          <div class="text-muted small mb-1">Created</div>
+          <div class="fw-semibold">{{ cart.created_at|date:"d M Y, h:i A" }}</div>
+        </div>
+        <div class="col-md-4">
+          <div class="text-muted small mb-1">Last Activity</div>
+          <div class="fw-semibold">{{ cart.updated_at|date:"d M Y, h:i A" }}</div>
+        </div>
+        <div class="col-md-4">
+          <div class="text-muted small mb-1">Status</div>
+          <span class="status-pill abandoned">Abandoned</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="orders-card" id="items">
+    <div style="padding:20px;">
+      <h6 style="font-weight:700;color:var(--om-ink);margin-bottom:16px;"><i class="fas fa-box-open me-2"></i>Cart Items</h6>
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th class="small text-muted">#</th>
+              <th class="small text-muted">Product</th>
+              <th class="small text-muted">Variant</th>
+              <th class="small text-muted text-center">Qty</th>
+              <th class="small text-muted text-end">Price</th>
+              <th class="small text-muted text-end">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in cart_items %}
+            <tr>
+              <td class="small text-muted">{{ forloop.counter }}</td>
+              <td>
+                <div class="d-flex align-items-center gap-2">
+                  {% if entry.item.variant and entry.item.variant.image %}
+                  <img src="{{ entry.item.variant.image.url }}" alt="{{ entry.item.product.name }}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;">
+                  {% elif entry.item.product.image %}
+                  <img src="{{ entry.item.product.image.url }}" alt="{{ entry.item.product.name }}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;">
+                  {% else %}
+                  <div style="width:40px;height:40px;background:#f0f0f5;border-radius:8px;display:flex;align-items:center;justify-content:center;"><i class="fas fa-image text-muted"></i></div>
+                  {% endif %}
+                  <div>
+                    <div class="fw-medium small">{{ entry.item.product.name }}</div>
+                    {% if entry.item.product.sku %}
+                    <div class="text-muted" style="font-size:0.7rem;">SKU: {{ entry.item.product.sku }}</div>
+                    {% endif %}
+                  </div>
+                </div>
+              </td>
+              <td class="small">
+                {% if entry.item.color %}{{ entry.item.color }}{% endif %}
+                {% if entry.item.size %} / {{ entry.item.size }}{% endif %}
+                {% if not entry.item.color and not entry.item.size %}-{% endif %}
+              </td>
+              <td class="small text-center fw-medium">{{ entry.item.quantity }}</td>
+              <td class="small text-end">₹{{ entry.price|floatformat:2|intcomma }}</td>
+              <td class="small text-end fw-bold">₹{{ entry.line_total|floatformat:2|intcomma }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">No items found.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="5" class="text-end fw-bold">Total</td>
+              <td class="text-end fw-bold" style="font-size:1rem;">₹{{ total|floatformat:2|intcomma }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

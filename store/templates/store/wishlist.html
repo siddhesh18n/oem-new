@@ -1,0 +1,48 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h2 fw-bold mb-4">My Wishlist</h1>
+        </div>
+    </div>
+
+    {% if wishlist_products %}
+    <div class="row g-4">
+        {% for product in wishlist_products %}
+        <div class="col-xl-3 col-lg-4 col-md-6 col-6">
+            <div class="position-relative">
+                <a href="{% url 'remove_from_wishlist' product.id %}" 
+                   class="position-absolute btn btn-light btn-sm rounded-circle shadow-sm border-0" 
+                   style="z-index: 10; top: 8px; right: 8px; width: 32px; height: 32px; display:flex;align-items:center;justify-content:center;" title="Remove">
+                    <i class="fas fa-times text-danger" style="font-size:0.8rem;"></i>
+                </a>
+                {% include 'home/components/product_card.html' with item=product %}
+                <div class="mt-2 px-0">
+                    <a href="{% url 'product_detail' product.id %}" class="btn btn-dark btn-sm w-100">
+                        <i class="fas fa-shopping-bag me-1"></i>Move to Cart
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty Wishlist -->
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-heart fa-4x text-muted"></i>
+            </div>
+            <h3 class="text-muted">Your Wishlist is Empty</h3>
+            <p class="text-muted mb-4">Start adding your favorite watches to your wishlist!</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-bag me-2"></i>Explore Watches
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

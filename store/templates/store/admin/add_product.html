@@ -1,0 +1,110 @@
+{% extends 'store/admin/base_admin.html' %}
+{% load static %}
+{% block title %}Add Product - Admin - OWNEATMART{% endblock %}
+{% block page_title %}Add Product{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="row g-4">
+    {% csrf_token %}
+    <div class="col-lg-8">
+        <div class="table-wrap p-4">
+            <h6 class="fw-bold mb-3">Basic Information</h6>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label small fw-semibold">Product Name *</label>
+                    <input type="text" name="name" class="form-control" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">SKU</label>
+                    <input type="text" name="sku" class="form-control" placeholder="Auto if blank">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Gender</label>
+                    <select name="gender" class="form-select">
+                        <option value="">-- Select --</option>
+                        <option value="men">Men</option>
+                        <option value="women">Women</option>
+                        <option value="kids">Kids</option>
+                        <option value="unisex">Unisex</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Brand</label>
+                    <select name="brand" class="form-select">
+                        <option value="">-- Select --</option>
+                        {% for b in brands %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Category</label>
+                    <select name="category" class="form-select" id="catSelect">
+                        <option value="">-- Select --</option>
+                        {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-semibold">Subcategory</label>
+                    <select name="subcategory" class="form-select" id="subcatSelect">
+                        <option value="">-- Select --</option>
+                        {% for s in subcategories %}<option value="{{ s.id }}" data-cat="{{ s.main_category_id }}">{{ s.name }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small fw-semibold">Description</label>
+                    <textarea name="description" class="form-control" rows="3"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="table-wrap p-4">
+            <h6 class="fw-bold mb-3">Images</h6>
+            <input type="file" name="images" class="form-control form-control-sm mb-2" multiple accept="image/*">
+            <small class="text-muted">First image = primary. Supports multiple.</small>
+            <hr>
+            <button type="submit" class="btn btn-dark w-100"><i class="fas fa-save me-2"></i>Create Product</button>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="table-wrap p-4">
+            <h6 class="fw-bold mb-3">Colors</h6>
+            <div class="d-flex flex-wrap gap-2">
+                {% for c in colors %}
+                <label class="color-chip">
+                    <input type="checkbox" name="colors" value="{{ c.id }}" class="d-none">
+                    <span class="chip" style="background:{{ c.hex_code }};width:36px;height:36px;border-radius:50%;border:2px solid #ddd;display:inline-block;cursor:pointer;position:relative;"></span>
+                    <small class="d-block text-center" style="font-size:0.6rem;">{{ c.name }}</small>
+                </label>
+                {% endfor %}
+            </div>
+            <h6 class="fw-bold mb-3 mt-4">Sizes</h6>
+            <div class="d-flex flex-wrap gap-2">
+                {% for s in sizes %}
+                <label class="size-chip">
+                    <input type="checkbox" name="sizes" value="{{ s.id }}" class="d-none">
+                    <span class="chip btn btn-outline-secondary btn-sm" style="cursor:pointer;min-width:44px;">{{ s.name }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            <small class="text-muted d-block mt-3">Variants will be auto-created for every color-size combination.</small>
+        </div>
+    </div>
+</form>
+<style>
+.color-chip input:checked+.chip { border-color:#000 !important; box-shadow:0 0 0 2px #fff,0 0 0 4px #000; }
+.size-chip input:checked+.chip { background:#000 !important; color:#fff !important; border-color:#000 !important; }
+</style>
+<script>
+$(function() {
+    $('#catSelect').on('change', function() {
+        var cid = this.value;
+        $('#subcatSelect option').each(function() {
+            $(this).toggle($(this).data('cat') == cid || !cid);
+        });
+        if (!$('#subcatSelect option:selected').data('cat') != cid) $('#subcatSelect').val('');
+    });
+    $('.color-chip input, .size-chip input').on('change', function() {
+        $(this).closest('label').find('.chip').toggleClass('active', this.checked);
+    });
+});
+</script>
+{% endblock %}

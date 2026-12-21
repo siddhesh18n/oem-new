@@ -1,0 +1,204 @@
+{% extends 'store/base.html' %}
+{% load store_extras %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h2 fw-bold mb-4">Shopping Cart</h1>
+        </div>
+    </div>
+
+    {% if cart_items %}
+    <div class="row">
+        <!-- Cart Items -->
+        <div class="col-lg-8">
+            <div class="card border-0">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Cart Items ({{ cart_items|length }})</h5>
+                </div>
+                <div class="card-body p-0">
+                    {% for item in cart_items %}
+                    {% with v=item.variant p=item.product %}
+                    <div class="cart-item border-bottom p-4">
+                        <div class="row align-items-center">
+                            <!-- Product Image -->
+                            <div class="col-md-2 col-3">
+                                <a href="{% url 'product_detail' p.id %}" class="d-block position-relative" style="height: 80px;">
+                                {% with images=p.all_images %}
+                                {% if images %}
+                                <img src="{{ images.0 }}" class="img-fluid rounded product-main-img" alt="{{ p.name }}" style="height: 80px; width:100%; object-fit: cover; position:absolute;top:0;left:0;">
+                                {% if images|length > 1 %}
+                                <img src="{{ images.1 }}" class="img-fluid rounded product-hover-img" alt="{{ p.name }}" style="height: 80px; width:100%; object-fit: cover; position:absolute;top:0;left:0;">
+                                {% endif %}
+                                {% else %}
+                                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 80px; width:100%;">
+                                    <i class="fas fa-clock text-muted"></i>
+                                </div>
+                                {% endif %}
+                                {% endwith %}
+                                </a>
+                            </div>
+
+                            <!-- Product Details -->
+                            <div class="col-md-4 col-9">
+                                <h6 class="fw-semibold mb-1">{{ p.name }}</h6>
+                                <p class="text-muted small mb-1">{{ p.brand }}</p>
+                                <div class="d-flex flex-wrap gap-1 mb-1">
+                                    {% if item.size %}
+                                    <span class="badge bg-light text-dark border">Size: {{ item.size }}</span>
+                                    {% endif %}
+                                    {% if item.color %}
+                                    <span class="badge bg-light text-dark border">Color: {{ item.color }}</span>
+                                    {% elif v and v.color %}
+                                    <span class="badge bg-light text-dark border">Color: {{ v.color.name }}</span>
+                                    {% endif %}
+                                    {% if v %}
+                                    <span class="badge bg-light text-dark border">Barcode: {{ v.barcode|default:p.barcode }}</span>
+                                    {% endif %}
+                                </div>
+                                {% with stock_count=item_stock_map|get_item:item.id %}
+                                <p class="small mb-0 {% if stock_count and stock_count > 0 %}text-success{% else %}text-danger{% endif %}">
+                                    <i class="fas fa-check-circle me-1"></i>
+                                    {% if stock_count and stock_count > 0 %}In Stock{% else %}Out of Stock{% endif %}
+                                    {% if stock_count and stock_count > 0 and stock_count < item.quantity %}
+                                    <span class="text-warning">(only {{ stock_count }} available)</span>
+                                    {% endif %}
+                                </p>
+                                {% endwith %}
+                            </div>
+
+                            <!-- Quantity Controls -->
+                            <div class="col-md-3 col-6">
+                                <div class="d-flex align-items-center">
+                                    {% with stock_count=item_stock_map|get_item:item.id %}
+                                    <form method="post" action="{% url 'update_cart' item.id %}" class="d-flex align-items-center" data-max-stock="{{ stock_count }}">
+                                        {% csrf_token %}
+                                        <button type="submit" name="action" value="decrease" class="btn btn-outline-secondary btn-sm" {% if item.quantity <= 1 %}disabled{% endif %}>
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                        <span class="mx-3 fw-semibold">{{ item.quantity }}</span>
+                                        <button type="submit" name="action" value="increase" class="btn btn-outline-secondary btn-sm" {% if item.quantity >= stock_count %}disabled{% endif %}>
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </form>
+                                    {% endwith %}
+                                </div>
+                            </div>
+
+                            <!-- Price & Remove -->
+                            <div class="col-md-3 col-6 text-end">
+                                <div class="mb-2">
+                                    {% with details=item_details|get_item:item.id %}
+                                    {% if details.discount_pct > 0 %}
+                                    <span class="text-muted text-decoration-line-through" style="font-size:0.8rem;">₹{{ details.mrp|floatformat:2 }}</span>
+                                    {% endif %}
+                                    <span class="h6 text-danger">₹{{ details.price|floatformat:2 }}</span>
+                                    {% if details.discount_pct > 0 %}
+                                    <span class="badge bg-danger ms-1" style="font-size:0.65rem;">{{ details.discount_pct }}% OFF</span>
+                                    {% endif %}
+                                    <small class="text-muted d-block">per item {% if details.savings > 0 %}<span class="text-success">You save ₹{{ details.savings|floatformat:2 }}</span>{% endif %}</small>
+                                    {% endwith %}
+                                </div>
+                                <form method="post" action="{% url 'update_cart' item.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" name="action" value="remove" class="btn btn-outline-danger btn-sm">
+                                        <i class="fas fa-trash"></i> Remove
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endwith %}
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Clear Cart Button -->
+            <div class="text-end mt-3">
+                <form method="post" action="{% url 'clear_cart' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger">
+                        <i class="fas fa-trash me-2"></i>Clear Entire Cart
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 100px;">
+                <div class="card-header bg-white">
+                    <h5 class="card-title mb-0">Order Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal ({{ cart_items|length }} items)</span>
+                        <span>₹{{ total_mrp|floatformat:2 }}</span>
+                    </div>
+                    {% if total_discount > 0 %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-success"><i class="fas fa-tag me-1"></i>Total Discount</span>
+                        <span class="text-success fw-semibold">-₹{{ total_discount|floatformat:2 }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Shipping</span>
+                        <span class="text-success">FREE</span>
+                    </div>
+                    <hr>
+                    <div class="d-flex justify-content-between mb-3">
+                        <strong>Total Amount</strong>
+                        <strong class="h5 text-danger">₹{{ total|floatformat:2 }}</strong>
+                    </div>
+                    {% if total_discount > 0 %}
+                    <div class="alert alert-success py-2 px-3 mb-3" style="font-size:0.85rem;">
+                        <i class="fas fa-check-circle me-1"></i> You are saving <strong>₹{{ total_discount|floatformat:2 }}</strong> on this order!
+                    </div>
+                    {% endif %}
+
+                    <!-- Checkout Button -->
+                    <div class="d-grid">
+                        <a href="{% url 'checkout' %}" class="btn btn-danger btn-lg {% if has_out_of_stock %}disabled{% endif %}" {% if has_out_of_stock %}aria-disabled="true" tabindex="-1" style="pointer-events:none;opacity:0.5;"{% endif %}>
+                            <i class="fas fa-lock me-2"></i>Proceed to Checkout
+                        </a>
+                        {% if has_out_of_stock %}
+                        <p class="text-danger small mt-2 mb-0"><i class="fas fa-exclamation-triangle me-1"></i>Some items are out of stock. Please remove them to proceed.</p>
+                        {% endif %}
+                    </div>
+
+                    <!-- Continue Shopping -->
+                    <div class="text-center mt-3">
+                        <a href="{% url 'product_list' %}" class="text-decoration-none">
+                            <i class="fas fa-arrow-left me-2"></i>Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <!-- Empty Cart -->
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center py-5">
+            <div class="mb-4"><i class="fas fa-shopping-cart fa-4x text-muted"></i></div>
+            <h3 class="text-muted">Your Cart is Empty</h3>
+            <p class="text-muted mb-4">Discover our amazing collection and add some items to your cart!</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">
+                <i class="fas fa-shopping-bag me-2"></i>Start Shopping
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.cart-item:hover { background-color: #f8f9fa; }
+.cart-item .product-main-img { display: block; }
+.cart-item .product-hover-img { display: none; }
+.cart-item:hover .product-main-img { display: none; }
+.cart-item:hover .product-hover-img { display: block; }
+.sticky-top { z-index: 1020; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+</style>
+{% endblock %}

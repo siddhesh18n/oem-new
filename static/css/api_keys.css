@@ -1,0 +1,188 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   API Key Management — admin panel styles
+   Uses the same tokens as static/css/admin_dashboard.css.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.apikey-page .apikey-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.apikey-page .apikey-heading h1 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0;
+  color: #1a1d29;
+}
+.apikey-page .apikey-heading p {
+  margin: 4px 0 0;
+  font-size: .82rem;
+  color: #6c757d;
+}
+.apikey-page .apikey-card {
+  background: #fff;
+  border: 1px solid #e9ecef;
+  border-radius: var(--card-radius, 12px);
+  box-shadow: var(--card-shadow, 0 2px 8px rgba(0,0,0,.04));
+  padding: 18px;
+  margin-bottom: 18px;
+}
+.apikey-page .apikey-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.apikey-page .apikey-card-header h2 {
+  font-size: .95rem;
+  font-weight: 700;
+  margin: 0;
+  color: #1a1d29;
+}
+.apikey-page .apikey-table-wrap { overflow-x: auto; }
+.apikey-page .apikey-table { width: 100%; font-size: .82rem; min-width: 860px; }
+.apikey-page .apikey-table thead th {
+  text-transform: uppercase;
+  font-size: .68rem;
+  letter-spacing: .06em;
+  color: #8b8fa3;
+  font-weight: 700;
+  border-bottom: 1px solid #eef0f4;
+  padding: 10px 12px;
+  white-space: nowrap;
+}
+.apikey-page .apikey-table tbody td {
+  padding: 12px;
+  vertical-align: middle;
+  border-bottom: 1px solid #f1f2f6;
+}
+.apikey-page .apikey-table tbody tr:last-child td { border-bottom: 0; }
+.apikey-page .apikey-table tbody tr:hover { background: #fafafd; }
+.apikey-page .apikey-name {
+  font-weight: 650;
+  color: #1a1d29;
+  text-decoration: none;
+}
+.apikey-page .apikey-name:hover { color: #b8892c; }
+.apikey-page .apikey-provider-icon {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: #f4f1e8;
+  color: #a67c1e;
+  margin-right: 7px;
+}
+.apikey-page .apikey-actions { display: flex; gap: 4px; }
+.apikey-page .apikey-actions .btn { padding: .25rem .45rem; font-size: .78rem; }
+.apikey-page .apikey-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: .7rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.apikey-page .apikey-badge.on { background: #e6f7ee; color: #1a7f4b; }
+.apikey-page .apikey-badge.off { background: #f0f1f4; color: #6c7080; }
+.apikey-page .apikey-badge.dev { background: #eef3ff; color: #3f5fb0; }
+.apikey-page .apikey-badge.prod { background: #fff1e6; color: #a55a17; }
+.apikey-page .apikey-badge.failed { background: #fdecec; color: #b02a37; }
+
+/* Add / edit drawer */
+.apikey-page .apikey-offcanvas { width: min(520px, 100vw); }
+.apikey-page .apikey-offcanvas .offcanvas-header {
+  background: #1a1d29;
+  color: #fff;
+  padding: 16px 20px;
+}
+.apikey-page .apikey-offcanvas .offcanvas-header .btn-close { filter: invert(1); }
+.apikey-page .apikey-offcanvas .offcanvas-title { font-size: .95rem; font-weight: 650; }
+.apikey-page .apikey-offcanvas .offcanvas-body { padding: 20px; }
+.apikey-page .apikey-form-label {
+  font-size: .76rem;
+  font-weight: 650;
+  color: #343a40;
+  margin-bottom: 5px;
+}
+.apikey-page .form-control, .apikey-page .form-select { font-size: .84rem; border-radius: 9px; }
+.apikey-page .form-label { font-size: .78rem; font-weight: 600; }
+.apikey-page .form-text { font-size: .7rem; }
+.apikey-page .field-error { color: #b02a37; font-size: .72rem; margin-top: 3px; }
+.apikey-page .apikey-advanced {
+  border-top: 1px dashed #e3e6ee;
+  margin-top: 16px;
+  padding-top: 14px;
+}
+
+/* Detail page */
+.apikey-page .apikey-crumb { font-size: .78rem; color: #8b8fa3; margin-bottom: 10px; }
+.apikey-page .apikey-crumb a { color: #6c757d; text-decoration: none; }
+.apikey-page .apikey-crumb a:hover { color: #b8892c; }
+.apikey-page .apikey-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+.apikey-page .apikey-meta-item {
+  background: #fafafd;
+  border: 1px solid #f0f1f5;
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+.apikey-page .apikey-meta-item span { display: block; font-size: .68rem; color: #8b8fa3; text-transform: uppercase; letter-spacing: .05em; }
+.apikey-page .apikey-meta-item strong { display: block; font-size: .82rem; margin-top: 3px; color: #1a1d29; word-break: break-word; }
+.apikey-page .apikey-secret-row {
+  display: grid;
+  grid-template-columns: minmax(130px, 190px) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid #f1f2f6;
+}
+.apikey-page .apikey-secret-row:last-child { border-bottom: 0; }
+.apikey-page .apikey-secret-label { font-size: .78rem; font-weight: 650; color: #343a40; }
+.apikey-page .apikey-secret-value {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: .8rem;
+  color: #495057;
+  background: #f7f8fb;
+  border-radius: 7px;
+  padding: 7px 10px;
+  overflow-wrap: anywhere;
+  min-height: 34px;
+}
+.apikey-page .apikey-secret-actions { display: flex; gap: 4px; }
+.apikey-page .apikey-test-result {
+  border-radius: 9px;
+  padding: 12px 14px;
+  font-size: .82rem;
+  margin-top: 12px;
+  display: none;
+}
+.apikey-page .apikey-test-result.show { display: block; }
+.apikey-page .apikey-test-result.ok { background: #e9f8ef; border: 1px solid #bfe6ce; color: #176b3e; }
+.apikey-page .apikey-test-result.bad { background: #fdecec; border: 1px solid #f4c7cb; color: #8f1d28; }
+.apikey-page .apikey-audit { font-size: .78rem; max-height: 340px; overflow-y: auto; }
+.apikey-page .apikey-audit th { font-size: .68rem; text-transform: uppercase; color: #8b8fa3; }
+.apikey-page .btn-accent { background: #b8892c; border-color: #b8892c; color: #fff; }
+.apikey-page .btn-accent:hover, .apikey-page .btn-accent:focus { background: #a37720; border-color: #a37720; color: #fff; }
+.apikey-toast-stack { position: fixed; right: 18px; bottom: 18px; z-index: 1080; display: grid; gap: 8px; }
+.apikey-page .apikey-empty { text-align: center; padding: 34px 12px; color: #8b8fa3; font-size: .85rem; }
+
+@media (max-width: 767.98px) {
+  .apikey-page .apikey-secret-row {
+    grid-template-columns: 1fr auto;
+  }
+  .apikey-page .apikey-secret-value { grid-column: 1 / -1; grid-row: 2; }
+  .apikey-page .apikey-card { padding: 14px; }
+}

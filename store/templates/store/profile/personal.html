@@ -1,0 +1,83 @@
+{% load static %}
+<div class="card border-0 shadow-sm rounded-3 mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap align-items-start gap-4">
+            <div class="position-relative" style="width: 130px; height: 130px; flex-shrink: 0;">
+                <div class="rounded-circle overflow-hidden border border-3 border-white shadow-sm" style="width: 130px; height: 130px; background: #f0f0f0;">
+                    {% if profile.profile_photo %}
+                        <img src="{{ profile.profile_photo.url }}" alt="{{ user.first_name }}" class="w-100 h-100" style="object-fit: cover;">
+                    {% else %}
+                        <div class="d-flex align-items-center justify-content-center h-100 bg-light text-muted">
+                            <i class="fas fa-user fa-4x"></i>
+                        </div>
+                    {% endif %}
+                </div>
+                <button type="button" class="btn btn-light btn-sm rounded-circle shadow-sm position-absolute bottom-0 end-0" onclick="document.getElementById('id_profile_photo').click();" style="width: 36px; height: 36px;">
+                    <i class="fas fa-camera text-dark"></i>
+                </button>
+            </div>
+            <div class="flex-grow-1" id="personalDisplay">
+                <h4 class="fw-bold mb-1">{{ user.first_name }} {{ user.last_name }}</h4>
+                <p class="text-muted mb-2"><i class="fas fa-envelope me-2"></i>{{ user.email }}</p>
+                <div class="d-flex flex-wrap gap-3 small text-muted">
+                    {% if profile.phone %}<span><i class="fas fa-phone me-1"></i>{{ profile.phone }}</span>{% endif %}
+                    {% if profile.date_of_birth %}<span><i class="fas fa-birthday-cake me-1"></i>{{ profile.date_of_birth|date:"d M Y" }}</span>{% endif %}
+                    {% if profile.gender %}<span><i class="fas fa-venus-mars me-1"></i>{{ profile.get_gender_display }}</span>{% endif %}
+                </div>
+                <button class="btn btn-outline-dark btn-sm mt-3" onclick="toggleEdit()"><i class="fas fa-pen me-1"></i>Edit</button>
+            </div>
+        </div>
+
+        <form method="post" enctype="multipart/form-data" class="d-none mt-3" id="personalForm">
+            {% csrf_token %}
+            <input type="hidden" name="form" value="personal">
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">First Name</label>
+                    {{ personal_form.first_name }}
+                    {% if personal_form.first_name.errors %}<div class="text-danger small mt-1">{{ personal_form.first_name.errors }}</div>{% endif %}
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Last Name</label>
+                    {{ personal_form.last_name }}
+                    {% if personal_form.last_name.errors %}<div class="text-danger small mt-1">{{ personal_form.last_name.errors }}</div>{% endif %}
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Email</label>
+                    {{ personal_form.email }}
+                    {% if personal_form.email.errors %}<div class="text-danger small mt-1">{{ personal_form.email.errors }}</div>{% endif %}
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Phone</label>
+                    {{ personal_form.phone }}
+                    {% if personal_form.phone.errors %}<div class="text-danger small mt-1">{{ personal_form.phone.errors }}</div>{% endif %}
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Date of Birth</label>
+                    {{ personal_form.date_of_birth }}
+                    {% if personal_form.date_of_birth.errors %}<div class="text-danger small mt-1">{{ personal_form.date_of_birth.errors }}</div>{% endif %}
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label fw-semibold small">Gender</label>
+                    {{ personal_form.gender }}
+                    {% if personal_form.gender.errors %}<div class="text-danger small mt-1">{{ personal_form.gender.errors }}</div>{% endif %}
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold small">Profile Photo</label>
+                    {{ personal_form.profile_photo }}
+                </div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-dark"><i class="fas fa-check me-1"></i>Save Changes</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="toggleEdit()">Cancel</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function toggleEdit() {
+    document.getElementById('personalDisplay').classList.toggle('d-none');
+    document.getElementById('personalForm').classList.toggle('d-none');
+}
+</script>

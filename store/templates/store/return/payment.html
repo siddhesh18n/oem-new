@@ -1,0 +1,55 @@
+{% extends 'store/base.html' %}
+{% load static %}
+
+{% block title %}Pay Return Shipping - Return {{ return_request.return_id }} | OWNEATMART{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white border-bottom py-3 px-4">
+                    <h4 class="mb-1"><i class="fas fa-credit-card me-2"></i>Return Shipping Payment</h4>
+                    <p class="text-muted small mb-0">Secure payment powered by our payment gateway.</p>
+                </div>
+                <div class="card-body p-4">
+                    <table class="table table-borderless mb-4">
+                        <tbody>
+                            <tr>
+                                <td class="text-muted">Original order</td>
+                                <td class="text-end fw-semibold">#{{ order.order_number }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Return ID</td>
+                                <td class="text-end fw-semibold">{{ return_request.return_id }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Delivery partner</td>
+                                <td class="text-end fw-semibold">{{ return_request.selected_provider_name }}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-muted">Pickup PIN code</td>
+                                <td class="text-end fw-semibold">{{ return_request.pickup_pincode }}</td>
+                            </tr>
+                            <tr class="border-top">
+                                <td class="fw-bold">Amount payable</td>
+                                <td class="text-end fw-bold fs-4">₹{{ return_request.customer_charge }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-dark btn-lg w-100">
+                            <i class="fas fa-lock me-1"></i>Pay ₹{{ return_request.customer_charge }} Securely
+                        </button>
+                    </form>
+                    <p class="text-muted small text-center mt-3 mb-0">
+                        The reverse pickup is booked automatically only after your payment is confirmed.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

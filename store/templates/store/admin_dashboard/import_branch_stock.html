@@ -1,0 +1,108 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Import Pricing — OWNEATMART Admin{% endblock %}
+{% block page_title %}Import Pricing{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="admin-form-card">
+      <i class="fas fa-tags fa-3x text-muted d-block text-center mb-3"></i>
+      <h6 class="fw-bold text-center">Update Pricing by Barcode</h6>
+      <p class="text-muted small text-center">Upload Excel/CSV with Barcode, MRP, Discount, Stock &amp; Store ID columns</p>
+      <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label">Select File</label>
+          <input type="file" name="import_file" class="form-control" accept=".csv,.xlsx" required>
+        </div>
+        <button type="submit" class="btn btn-dark w-100"><i class="fas fa-upload me-2"></i>Update Pricing</button>
+      </form>
+      <hr>
+      <a href="{% url 'adm_download_branch_stock_sample' %}" class="btn btn-outline-dark w-100">
+        <i class="fas fa-download me-1"></i>Download Sample File
+      </a>
+      <hr>
+      <div class="small text-muted">
+        <strong>File format:</strong>
+        <ul class="mb-0 ps-3 mt-1">
+          <li><strong>Barcode</strong> — Product variant barcode</li>
+          <li><strong>MRP</strong> — New maximum retail price</li>
+          <li><strong>Discount</strong> — Discount amount in ₹ (price = MRP − discount)</li>
+          <li><strong>Stock</strong> — New inventory stock quantity</li>
+          <li><strong>Store ID</strong> — Store identifier to update store-level inventory</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="admin-table-wrap mb-3">
+      <div class="table-header"><h6 class="text-success"><i class="fas fa-check-circle me-2"></i>Import Result</h6></div>
+      <div class="p-3">
+        <div class="row g-2 text-center">
+          <div class="col-6"><div class="stat-box"><div class="stat-value text-primary">{{ result.updated }}</div><div class="stat-label">Updated</div></div></div>
+          <div class="col-6"><div class="stat-box"><div class="stat-value text-danger">{{ result.not_found }}</div><div class="stat-label">Not Found</div></div></div>
+        </div>
+        {% if result.errors %}
+        <hr>
+        <h6 class="text-danger small">Errors ({{ result.errors|length }})</h6>
+        <div class="small text-danger" style="max-height:150px;overflow-y:auto;">
+          {% for err in result.errors|slice:":20" %}<div class="py-1">{{ err }}</div>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="admin-table-wrap mt-4">
+  <div class="table-header">
+    <h6><i class="fas fa-database me-2"></i>Current Variants (Barcode, MRP, Discount &amp; Stock)</h6>
+    <form method="get" class="d-flex gap-2">
+      <input type="text" name="q" class="form-control form-control-sm" placeholder="Search barcode, SKU, product..." value="{{ q }}" style="width:220px;">
+      <button type="submit" class="btn btn-dark btn-sm"><i class="fas fa-search"></i></button>
+      {% if q %}<a href="{% url 'adm_import_branch_stock' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>{% endif %}
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th>Barcode</th>
+          <th>SKU</th>
+          <th>Product</th>
+          <th>MRP (₹)</th>
+          <th>Discount (₹)</th>
+          <th>Price (₹)</th>
+          <th>Stock</th>
+          {% for branch in branches %}
+          <th class="small">{{ branch.name }}</th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in variants %}
+        <tr>
+          <td class="font-monospace small">{{ v.barcode|default:'-' }}</td>
+          <td class="font-monospace small">{{ v.sku }}</td>
+          <td class="small">{{ v.product.name|truncatechars:30 }}</td>
+          <td>₹{{ v.mrp|floatformat:0 }}</td>
+          <td class="text-danger">{% if v.discount_amt > 0 %}₹{{ v.discount_amt|floatformat:0 }}{% else %}-{% endif %}</td>
+          <td class="fw-medium">₹{{ v.price|floatformat:0 }}</td>
+          <td><span class="badge bg-dark">{{ v.stock }}</span></td>
+          {% for branch in branches %}
+          <td class="small">
+            {% for bs in v.branch_stock_list %}{% if bs.branch_id == branch.id %}{{ bs.stock }}{% endif %}{% endfor %}
+          </td>
+          {% endfor %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="99" class="empty-state">No variants found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

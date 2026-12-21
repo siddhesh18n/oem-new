@@ -1,0 +1,414 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Website Content — OWNEATMART Admin{% endblock %}
+{% block page_title %}Website Content Management{% endblock %}
+
+{% block extra_head %}
+<style>
+  .content-card {
+    background: #fff;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+    padding: 20px;
+    margin-bottom: 16px;
+    transition: box-shadow 0.2s;
+  }
+  .content-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+  .content-card img { border-radius: 8px; max-height: 120px; object-fit: cover; }
+  .banner-thumb { width: 100%; height: 100px; object-fit: cover; border-radius: 8px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; color: #aaa; }
+  .modal-header { background: #1a1a2e; color: #fff; border-radius: 12px 12px 0 0; }
+  .modal-header .btn-close { filter: invert(1); }
+  .status-badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 20px; }
+  .tab-pills .nav-link { border-radius: 8px; font-weight: 600; font-size: 0.85rem; }
+  .tab-pills .nav-link.active { background: #1a1a2e; color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<ul class="nav nav-pills tab-pills mb-4" role="tablist">
+  <li class="nav-item">
+    <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#bannersTab">
+      <i class="fas fa-image me-1"></i> Banners
+    </button>
+  </li>
+  <li class="nav-item">
+    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#sectionsTab">
+      <i class="fas fa-layer-group me-1"></i> Sections
+    </button>
+  </li>
+  <li class="nav-item ms-auto">
+    <a href="/" target="_blank" class="btn btn-sm btn-outline-dark">
+      <i class="fas fa-external-link-alt me-1"></i> Preview Website
+    </a>
+  </li>
+</ul>
+
+<div class="tab-content">
+
+  <!-- ═══════ BANNERS TAB ═══════ -->
+  <div class="tab-pane fade show active" id="bannersTab">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0">Hero Banners (Slider)</h6>
+      <button class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#addBannerModal">
+        <i class="fas fa-plus me-1"></i> Add Banner
+      </button>
+    </div>
+    {% if banners %}
+    <div class="row g-3">
+      {% for b in banners %}
+      <div class="col-lg-4 col-md-6">
+        <div class="content-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h6 class="fw-bold mb-0">{{ b.title|default:"Untitled Banner" }}</h6>
+              <small class="text-muted">Order: {{ b.sort_order }}</small>
+            </div>
+            <div>
+              {% if b.is_active %}
+                <span class="badge bg-success status-badge">Active</span>
+              {% else %}
+                <span class="badge bg-secondary status-badge">Inactive</span>
+              {% endif %}
+            </div>
+          </div>
+          <div class="banner-thumb mb-2">
+            <img src="{{ b.image.url }}" alt="{{ b.title }}" style="width:100%;height:100px;object-fit:cover;">
+          </div>
+          {% if b.subtitle %}<p class="small text-muted mb-2">{{ b.subtitle|truncatewords:15 }}</p>{% endif %}
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-primary flex-fill" data-bs-toggle="modal" data-bs-target="#editBanner{{ b.id }}">
+              <i class="fas fa-edit me-1"></i> Edit
+            </button>
+            <a href="{% url 'adm_banner_delete' b.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this banner?')">
+              <i class="fas fa-trash"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Edit Banner Modal -->
+        <div class="modal fade" id="editBanner{{ b.id }}" tabindex="-1">
+          <div class="modal-dialog">
+            <div class="modal-content">
+              <form method="post" action="{% url 'adm_banner_edit' b.id %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-header">
+                  <h6 class="modal-title fw-bold">Edit Banner</h6>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold">Title</label>
+                    <input type="text" name="title" class="form-control" value="{{ b.title }}">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold">Subtitle</label>
+                    <input type="text" name="subtitle" class="form-control" value="{{ b.subtitle }}">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold">Link URL</label>
+                    <input type="text" name="link_url" class="form-control" value="{{ b.link_url }}">
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-6 mb-3">
+                      <label class="form-label small fw-semibold">Sort Order</label>
+                      <input type="number" name="sort_order" class="form-control" value="{{ b.sort_order }}">
+                    </div>
+                    <div class="col-6 mb-3 d-flex align-items-end">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="is_active" {% if b.is_active %}checked{% endif %}>
+                        <label class="form-check-label small fw-semibold">Active</label>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold">Replace Desktop Image</label>
+                    <input type="file" name="image" class="form-control" accept="image/*">
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold">Replace Mobile Image (optional)</label>
+                    <input type="file" name="mobile_image" class="form-control" accept="image/*">
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-sm btn-dark">Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="fas fa-image fa-3x mb-3 opacity-25"></i>
+      <p>No banners yet. Add your first banner to show on the homepage hero slider.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- ═══════ SECTIONS TAB ═══════ -->
+  <div class="tab-pane fade" id="sectionsTab">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0">Content Sections</h6>
+      <button class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#addSectionModal">
+        <i class="fas fa-plus me-1"></i> Add Section
+      </button>
+    </div>
+    {% if sections %}
+    <div class="row g-3">
+      {% for s in sections %}
+      <div class="col-lg-6">
+        <div class="content-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <h6 class="fw-bold mb-0">{{ s.title }}</h6>
+              <small class="text-muted">
+                {{ s.get_section_type_display }} &middot;
+                {{ s.get_position_display }} &middot;
+                Order: {{ s.sort_order }}
+              </small>
+            </div>
+            <div>
+              {% if s.is_active %}
+                <span class="badge bg-success status-badge">Active</span>
+              {% else %}
+                <span class="badge bg-secondary status-badge">Inactive</span>
+              {% endif %}
+            </div>
+          </div>
+          {% if s.image %}
+          <img src="{{ s.image.url }}" alt="{{ s.title }}" class="w-100 mb-2">
+          {% endif %}
+          {% if s.description %}<p class="small text-muted mb-2">{{ s.description|truncatewords:20 }}</p>{% endif %}
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-primary flex-fill" data-bs-toggle="modal" data-bs-target="#editSection{{ s.id }}">
+              <i class="fas fa-edit me-1"></i> Edit
+            </button>
+            <a href="{% url 'adm_section_delete' s.id %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this section?')">
+              <i class="fas fa-trash"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Edit Section Modal -->
+        <div class="modal fade" id="editSection{{ s.id }}" tabindex="-1">
+          <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+              <form method="post" action="{% url 'adm_section_edit' s.id %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-header">
+                  <h6 class="modal-title fw-bold">Edit Section</h6>
+                  <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                  <div class="row g-3">
+                    <div class="col-md-8 mb-3">
+                      <label class="form-label small fw-semibold">Title</label>
+                      <input type="text" name="title" class="form-control" value="{{ s.title }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                      <label class="form-label small fw-semibold">Sort Order</label>
+                      <input type="number" name="sort_order" class="form-control" value="{{ s.sort_order }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label small fw-semibold">Subtitle</label>
+                      <input type="text" name="subtitle" class="form-control" value="{{ s.subtitle }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label small fw-semibold">Section Type</label>
+                      <select name="section_type" class="form-select">
+                        <option value="text_image" {% if s.section_type == 'text_image' %}selected{% endif %}>Text + Image</option>
+                        <option value="gallery" {% if s.section_type == 'gallery' %}selected{% endif %}>Image Gallery</option>
+                        <option value="features" {% if s.section_type == 'features' %}selected{% endif %}>Features Strip</option>
+                        <option value="custom_html" {% if s.section_type == 'custom_html' %}selected{% endif %}>Custom HTML</option>
+                      </select>
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label class="form-label small fw-semibold">Description</label>
+                      <textarea name="description" class="form-control" rows="3">{{ s.description }}</textarea>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label small fw-semibold">Button Text</label>
+                      <input type="text" name="button_text" class="form-control" value="{{ s.button_text }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label small fw-semibold">Button URL</label>
+                      <input type="text" name="button_url" class="form-control" value="{{ s.button_url }}">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label small fw-semibold">Position on Page</label>
+                      <select name="position" class="form-select">
+                        <option value="before_products" {% if s.position == 'before_products' %}selected{% endif %}>Before Products</option>
+                        <option value="after_products" {% if s.position == 'after_products' %}selected{% endif %}>After Products</option>
+                        <option value="bottom" {% if s.position == 'bottom' %}selected{% endif %}>Bottom of Page</option>
+                      </select>
+                    </div>
+                    <div class="col-md-6 mb-3 d-flex align-items-end">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="is_active" {% if s.is_active %}checked{% endif %}>
+                        <label class="form-check-label small fw-semibold">Active</label>
+                      </div>
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label class="form-label small fw-semibold">Section Image</label>
+                      <input type="file" name="image" class="form-control" accept="image/*">
+                    </div>
+                    <div class="col-12 mb-3">
+                      <label class="form-label small fw-semibold">Custom HTML (for custom_html type)</label>
+                      <textarea name="custom_html" class="form-control font-monospace" rows="4">{{ s.custom_html }}</textarea>
+                    </div>
+                  </div>
+                </div>
+                <div class="modal-footer">
+                  <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancel</button>
+                  <button type="submit" class="btn btn-sm btn-dark">Save Changes</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-5 text-muted">
+      <i class="fas fa-layer-group fa-3x mb-3 opacity-25"></i>
+      <p>No sections yet. Add content sections to display on the homepage.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<!-- ═══════ ADD BANNER MODAL ═══════ -->
+<div class="modal fade" id="addBannerModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{% url 'adm_banner_create' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h6 class="modal-title fw-bold">Add New Banner</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Title</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Summer Sale">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Subtitle</label>
+            <input type="text" name="subtitle" class="form-control" placeholder="e.g. Up to 50% off on all watches">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Link URL</label>
+            <input type="text" name="link_url" class="form-control" value="/products/" placeholder="/products/">
+          </div>
+          <div class="row g-2">
+            <div class="col-6 mb-3">
+              <label class="form-label small fw-semibold">Sort Order</label>
+              <input type="number" name="sort_order" class="form-control" value="0">
+            </div>
+            <div class="col-6 mb-3 d-flex align-items-end">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="is_active" checked>
+                <label class="form-check-label small fw-semibold">Active</label>
+              </div>
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Desktop Image *</label>
+            <input type="file" name="image" class="form-control" accept="image/*" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold">Mobile Image (optional)</label>
+            <input type="file" name="mobile_image" class="form-control" accept="image/*">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-dark">Create Banner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ ADD SECTION MODAL ═══════ -->
+<div class="modal fade" id="addSectionModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <form method="post" action="{% url 'adm_section_create' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="modal-header">
+          <h6 class="modal-title fw-bold">Add New Section</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8 mb-3">
+              <label class="form-label small fw-semibold">Title</label>
+              <input type="text" name="title" class="form-control" placeholder="e.g. Why Choose Us">
+            </div>
+            <div class="col-md-4 mb-3">
+              <label class="form-label small fw-semibold">Sort Order</label>
+              <input type="number" name="sort_order" class="form-control" value="0">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-semibold">Subtitle</label>
+              <input type="text" name="subtitle" class="form-control" placeholder="e.g. Premium quality guaranteed">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-semibold">Section Type</label>
+              <select name="section_type" class="form-select">
+                <option value="text_image">Text + Image</option>
+                <option value="gallery">Image Gallery</option>
+                <option value="features">Features Strip</option>
+                <option value="custom_html">Custom HTML</option>
+              </select>
+            </div>
+            <div class="col-12 mb-3">
+              <label class="form-label small fw-semibold">Description</label>
+              <textarea name="description" class="form-control" rows="3" placeholder="Section body text..."></textarea>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-semibold">Button Text</label>
+              <input type="text" name="button_text" class="form-control" placeholder="e.g. Shop Now">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-semibold">Button URL</label>
+              <input type="text" name="button_url" class="form-control" value="/">
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label small fw-semibold">Position on Page</label>
+              <select name="position" class="form-select">
+                <option value="before_products">Before Products</option>
+                <option value="after_products">After Products</option>
+                <option value="bottom" selected>Bottom of Page</option>
+              </select>
+            </div>
+            <div class="col-md-6 mb-3 d-flex align-items-end">
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="is_active" checked>
+                <label class="form-check-label small fw-semibold">Active</label>
+              </div>
+            </div>
+            <div class="col-12 mb-3">
+              <label class="form-label small fw-semibold">Section Image</label>
+              <input type="file" name="image" class="form-control" accept="image/*">
+            </div>
+            <div class="col-12 mb-3">
+              <label class="form-label small fw-semibold">Custom HTML (for custom_html type)</label>
+              <textarea name="custom_html" class="form-control font-monospace" rows="4" placeholder="<div>...</div>"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-sm btn-dark">Create Section</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

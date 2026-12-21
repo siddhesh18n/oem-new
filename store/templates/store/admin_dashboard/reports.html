@@ -1,0 +1,142 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Reports — OWNEATMART Admin{% endblock %}
+{% block page_title %}Reports{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-md-6"><div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-rupee-sign"></i></div><div class="kpi-label">Total Revenue</div><div class="kpi-value">₹{{ total_revenue|floatformat:0 }}</div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-box"></i></div><div class="kpi-label">Total Products</div><div class="kpi-value">{{ total_products }}</div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-shopping-cart"></i></div><div class="kpi-label">Total Orders</div><div class="kpi-value">{{ total_orders }}</div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-users"></i></div><div class="kpi-label">Customers</div><div class="kpi-value">{{ total_customers }}</div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-md-6"><div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-hourglass-half"></i></div><div class="kpi-label">Pending Allocations</div><div class="kpi-value">{{ pending_allocations }}</div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-exclamation-triangle"></i></div><div class="kpi-label">Backorders</div><div class="kpi-value">{{ backorder_count }}</div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-check-circle"></i></div><div class="kpi-label">Delivered Orders</div><div class="kpi-value">{{ delivered_count }}</div></div></div>
+  <div class="col-xl-3 col-md-6"><div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-undo"></i></div><div class="kpi-label">Returns</div><div class="kpi-value">{{ returns_count }}</div></div></div>
+</div>
+
+{% if monthly_revenue %}
+<div class="admin-table-wrap mb-3">
+  <div class="table-header"><h6><i class="fas fa-chart-bar me-2"></i>Monthly Revenue (Last 12 Months)</h6></div>
+  <div class="p-3">
+    <div style="height:250px;">
+      <canvas id="revenueChart"
+        data-months='[{% for m in monthly_revenue %}"{{ m.month }}"{% if not forloop.last %},{% endif %}{% endfor %}]'
+        data-totals='[{% for m in monthly_revenue %}{{ m.total|floatformat:0 }}{% if not forloop.last %},{% endif %}{% endfor %}]'>
+      </canvas>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="admin-table-wrap">
+      <div class="table-header"><h6><i class="fas fa-chart-pie me-2"></i>Orders by Status</h6></div>
+      <div class="p-3">
+        <div style="height:220px;">
+          <canvas id="statusChart"
+            data-labels='[{% for s in orders_by_status %}"{{ s.status|title }}"{% if not forloop.last %},{% endif %}{% endfor %}]'
+            data-counts='[{% for s in orders_by_status %}{{ s.count }}{% if not forloop.last %},{% endif %}{% endfor %}]'
+            data-colors='["#000","#374151","#6b7280","#9ca3af","#d1d5db","#e5e7eb"]'>
+          </canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="admin-table-wrap">
+      <div class="table-header"><h6><i class="fas fa-fire me-2"></i>Top Products</h6></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>#</th><th>Product</th><th>SKU</th><th>Sold</th><th>Revenue</th></tr></thead>
+          <tbody>
+            {% for tp in top_products %}
+            <tr>
+              <td class="text-muted small">{{ forloop.counter }}</td>
+              <td class="small">{{ tp.product__name|truncatechars:35 }}</td>
+              <td class="font-monospace small text-muted">{{ tp.product__sku|default:'-' }}</td>
+              <td><span class="badge bg-secondary">{{ tp.total_qty }}</span></td>
+              <td>₹{{ tp.total_rev|floatformat:0 }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="text-muted">No sales yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-6">
+    <div class="admin-table-wrap">
+      <div class="table-header"><h6><i class="fas fa-store me-2"></i>Orders Per Store</h6></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Store</th><th>Orders</th><th>Revenue</th></tr></thead>
+          <tbody>
+            {% for ops in orders_per_store %}
+            <tr>
+              <td><strong>{{ ops.assigned_store__manager_name }}</strong> <code>{{ ops.assigned_store__store_id }}</code></td>
+              <td><span class="badge bg-primary">{{ ops.order_count }}</span></td>
+              <td>₹{{ ops.total_revenue|floatformat:0 }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="3" class="text-muted">No store orders yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="admin-table-wrap">
+      <div class="table-header"><h6><i class="fas fa-chart-line me-2"></i>Store Sales</h6></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Store</th><th>Orders</th><th>Total Sales</th></tr></thead>
+          <tbody>
+            {% for ss in store_sales %}
+            <tr>
+              <td><strong>{{ ss.manager_name }}</strong></td>
+              <td><span class="badge bg-primary">{{ ss.order_count }}</span></td>
+              <td>₹{{ ss.total_sales|floatformat:0|default:"0" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="3" class="text-muted">No sales data yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="admin-table-wrap mb-3">
+  <div class="table-header"><h6><i class="fas fa-exclamation-triangle me-2 text-dark"></i>Low Stock Alerts (≤5)</h6></div>
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Store</th><th>SKU</th><th>Product</th><th>Color</th><th>Size</th><th>Qty</th></tr></thead>
+      <tbody>
+        {% for item in low_stock_items %}
+        <tr>
+          <td><code>{{ item.store.store_id }}</code></td>
+          <td class="font-monospace">{{ item.sku }}</td>
+          <td>{{ item.variant.product.name|truncatechars:30 }}</td>
+          <td>{{ item.color.name|default:item.variant.color.name|default:"-" }}</td>
+          <td>{{ item.size.name|default:item.variant.size.name|default:"-" }}</td>
+          <td><span class="badge bg-{% if item.quantity == 0 %}danger{% else %}warning text-dark{% endif %}">{{ item.quantity }}</span></td>
+        </tr>
+        {% empty %}<tr><td colspan="6" class="text-muted">All stock levels are healthy.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/admin_dashboard.js' %}"></script>
+{% endblock %}

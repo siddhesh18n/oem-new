@@ -1,0 +1,103 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+
+{% block title %}Reassign Order #{{ order.order_number }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm border-0">
+  <div class="card-body p-4">
+    <h4 class="mb-1">Reassign Order #{{ order.order_number }}</h4>
+    <p class="text-muted">
+      Current store:
+      <strong>{{ order.assigned_store.manager_name|default:'Not assigned' }}</strong>
+      {% if order.reassigned_from %}
+      <br><small>Previously assigned to: {{ order.reassigned_from.manager_name }}</small>
+      {% endif %}
+    </p>
+    <div class="alert alert-info small">
+      <i class="fas fa-info-circle me-1"></i>
+      Orders can only be assigned to a store that has every item in stock.
+      If the store you pick cannot fulfil the order, it is automatically
+      assigned to the best store that can.
+    </div>
+    <hr>
+    <form method="post">
+      {% csrf_token %}
+      <div class="mb-3">
+        <label class="form-label">Select Store <span class="text-danger">*</span></label>
+        <select name="store_id" class="form-select" required>
+          <option value="">— Choose a store —</option>
+          {% for entry in store_availability %}
+          <option value="{{ entry.store.id }}">
+            {{ entry.store.manager_name }} ({{ entry.store.store_id }}) —
+            {% if entry.can_fulfill %}stock available{% else %}insufficient stock{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">
+        <i class="fas fa-exchange-alt me-1"></i>Reassign
+      </button>
+      <a href="{% url 'adm_auto_reassign_order' order.id %}" class="btn btn-success ms-2"
+         onclick="return confirm('Automatically assign this order to the best store with stock?')">
+        <i class="fas fa-magic me-1"></i>Auto-assign Best Store
+      </a>
+      <a href="{% url 'adm_order_detail' order.id %}" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+
+    <hr>
+    <h6 class="fw-bold mb-3"><i class="fas fa-warehouse me-2"></i>Store Stock Availability</h6>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead>
+          <tr>
+            <th>Store</th>
+            <th>Status</th>
+            <th>Stock (available / required)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in store_availability %}
+          <tr>
+            <td>
+              {{ entry.store.manager_name }}
+              <br><small class="text-muted">{{ entry.store.store_id }}</small>
+            </td>
+            <td>
+              {% if entry.can_fulfill %}
+              <span class="badge bg-success">Can fulfil</span>
+              {% else %}
+              <span class="badge bg-danger">Short by {{ entry.shortfall_total }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% for line in entry.lines %}
+              <div class="small">
+                {% if line.item %}
+                  {{ line.item.variant.sku|default:line.item.sku }}
+                {% else %}
+                  Item {{ forloop.counter }}
+                {% endif %}
+                — {{ line.available }} / {{ line.required }}
+                {% if line.shortfall %}
+                <span class="text-danger">(short {{ line.shortfall }})</span>
+                {% endif %}
+              </div>
+              {% empty %}
+              <span class="small text-muted">No variant items to allocate</span>
+              {% endfor %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="3" class="text-center text-muted py-3">
+              No active stores are available.
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

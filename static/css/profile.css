@@ -1,0 +1,293 @@
+/* ── Profile Dashboard (Minimal Black/White) ── */
+
+.profile-sidebar {
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 1.5rem 0;
+  position: sticky;
+  top: 88px;
+}
+
+.profile-sidebar .user-info {
+  padding: 0 1.25rem 1.25rem;
+  border-bottom: 1px solid #E5E7EB;
+  margin-bottom: 0.75rem;
+  text-align: center;
+}
+
+.profile-sidebar .user-info .avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%; object-fit: cover;
+  border: 2px solid #E5E7EB;
+  margin-bottom: 0.75rem;
+}
+
+.profile-sidebar .user-info .avatar-placeholder {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: #F9FAFB;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.75rem; color: #6B7280;
+  border: 2px solid #E5E7EB;
+  margin-bottom: 0.75rem;
+}
+
+.profile-sidebar .user-info .user-name { color: #000; font-weight: 600; font-size: 1rem; margin-bottom: 0.15rem; }
+.profile-sidebar .user-info .user-email { color: #6B7280; font-size: 0.8rem; }
+
+.profile-sidebar .nav-item { margin: 0.15rem 0.5rem; }
+
+.profile-sidebar .nav-link {
+  color: #6B7280;
+  border-radius: 8px;
+  padding: 0.65rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.profile-sidebar .nav-link i { width: 20px; text-align: center; font-size: 1rem; }
+
+.profile-sidebar .nav-link:hover {
+  color: #000;
+  background: #F9FAFB;
+}
+
+.profile-sidebar .nav-link.active {
+  color: #fff;
+  background: #000;
+}
+
+.profile-sidebar .nav-link.logout-link {
+  color: #000;
+  border-top: 1px solid #E5E7EB;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  font-weight: 600;
+}
+
+.profile-sidebar .nav-link.logout-link:hover {
+  color: #fff;
+  background: #000;
+}
+
+.profile-sidebar .nav-item .badge {
+  margin-left: auto;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.mobile-menu-toggle { display: none; }
+
+@media (max-width: 991.98px) {
+  .mobile-menu-toggle { display: inline-flex; }
+  .profile-sidebar { display: none; }
+  .profile-content { min-height: auto; }
+}
+
+/* ── Stat Cards ── */
+.stat-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 1.25rem;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  height: 100%;
+  background: #fff;
+}
+
+.stat-card:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+}
+
+.stat-card .stat-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.stat-card .stat-number { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.1rem; }
+.stat-card .stat-label { font-size: 0.85rem; color: #6B7280; font-weight: 500; }
+
+/* ── Profile Content ── */
+.profile-content { min-height: calc(100vh - 160px); }
+
+.profile-content .section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.profile-content .section-header h4 {
+  font-weight: 700;
+  color: #000;
+  margin: 0;
+}
+
+.profile-content .section-header h4 i { margin-right: 0.5rem; }
+
+/* ── Profile Photo Upload ── */
+.profile-photo-wrap {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: 0 auto;
+  cursor: pointer;
+}
+
+.profile-photo-wrap img {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #E5E7EB;
+}
+
+.profile-photo-wrap .photo-overlay {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  border: 2px solid #fff;
+  transition: transform 0.2s ease;
+}
+
+.profile-photo-wrap:hover .photo-overlay { transform: scale(1.1); }
+
+/* ── Order Cards ── */
+.order-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  transition: box-shadow 0.2s ease;
+}
+
+.order-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+
+.order-card .order-header {
+  background: #F9FAFB;
+  padding: 0.75rem 1.25rem;
+  border-radius: 12px 12px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.order-card .order-body { padding: 1rem 1.25rem; }
+
+.order-item-thumb {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: #F9FAFB;
+}
+
+/* ── Wishlist Product Card ── */
+.wishlist-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+  height: 100%;
+}
+
+.wishlist-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+
+.wishlist-card .wishlist-img {
+  height: 200px;
+  width: 100%;
+  object-fit: contain;
+  background: #F9FAFB;
+  padding: 1rem;
+}
+
+.wishlist-card .wishlist-body { padding: 0.75rem 1rem 1rem; }
+
+/* ── Address Card ── */
+.address-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  padding: 1.25rem;
+  height: 100%;
+  position: relative;
+  transition: box-shadow 0.2s ease;
+}
+
+.address-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+
+.address-card .address-type-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.address-card .address-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+/* ── Wallet ── */
+.wallet-balance-card {
+  background: #000;
+  border: none;
+  border-radius: 16px;
+  padding: 2rem;
+  color: #fff;
+}
+
+.wallet-balance-card .balance-amount {
+  font-size: 2.5rem;
+  font-weight: 800;
+}
+
+/* ── Referral ── */
+.referral-code-box {
+  background: #F9FAFB;
+  border: 2px dashed #D1D5DB;
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.referral-code-box .code {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: 3px;
+  color: #000;
+  font-family: monospace;
+}
+
+/* ── Offcanvas ── */
+.offcanvas-header { background: #000; color: #fff; }
+.offcanvas-header .btn-close { filter: invert(1); }
+.offcanvas-body { background: #fff; padding: 0; }
+.offcanvas-body .profile-sidebar { min-height: auto; border-radius: 0; position: static; border: none; }
+
+/* ── Responsive tweaks ── */
+@media (max-width: 575.98px) {
+  .wallet-balance-card .balance-amount { font-size: 1.75rem; }
+  .referral-code-box .code { font-size: 1.25rem; }
+  .order-card .order-header { flex-direction: column; align-items: flex-start; }
+}

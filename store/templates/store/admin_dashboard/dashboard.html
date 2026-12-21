@@ -1,0 +1,84 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}Dashboard — OWNEATMART Admin{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-box"></i></div><div class="kpi-label">Total Products</div><div class="kpi-value">{{ total_products }}</div></div>
+  </div>
+  <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-th"></i></div><div class="kpi-label">Total Variants</div><div class="kpi-value">{{ total_variants }}</div></div>
+  </div>
+  <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-folder"></i></div><div class="kpi-label">Categories</div><div class="kpi-value">{{ total_categories }}</div></div>
+  </div>
+  <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-tag"></i></div><div class="kpi-label">Brands</div><div class="kpi-value">{{ total_brands }}</div></div>
+  </div>
+  <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-shopping-cart"></i></div><div class="kpi-label">Total Orders</div><div class="kpi-value">{{ total_orders }}</div><div class="kpi-change up">Pending: {{ pending_orders }}</div></div>
+  </div>
+  <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-clock"></i></div><div class="kpi-label">Pending Orders</div><div class="kpi-value">{{ pending_orders }}</div></div>
+  </div>
+  <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-users"></i></div><div class="kpi-label">Customers</div><div class="kpi-value">{{ total_customers }}</div></div>
+  </div>
+  <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-rupee-sign"></i></div><div class="kpi-label">Revenue</div><div class="kpi-value">₹{{ total_revenue|floatformat:0 }}</div></div>
+  </div>
+  <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-exclamation-triangle"></i></div><div class="kpi-label">Low Stock</div><div class="kpi-value">{{ low_stock }}</div></div>
+  </div>
+  <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="kpi-card"><div class="kpi-icon" style="background:#e5e7eb;color:#374151;"><i class="fas fa-times-circle"></i></div><div class="kpi-label">Out of Stock</div><div class="kpi-value">{{ out_of_stock }}</div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="admin-table-wrap">
+      <div class="table-header"><h6><i class="fas fa-clock me-2"></i>Recent Orders</h6><a href="{% url 'adm_order_list' %}" class="btn btn-sm btn-outline-dark">View All</a></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+          <tbody>
+            {% for order in recent_orders %}
+            <tr>
+              <td class="fw-medium"><a href="{% url 'adm_order_detail' order.id %}" class="text-dark">#{{ order.order_number }}</a></td>
+              <td>{{ order.user.get_full_name|default:order.user.username }}</td>
+              <td>₹{{ order.total_amount|floatformat:0 }}</td>
+              <td><span class="status-badge {{ order.status }}">{{ order.status }}</span></td>
+              <td class="text-muted">{{ order.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}<tr><td colspan="5" class="empty-state">No orders yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="admin-table-wrap">
+      <div class="table-header"><h6><i class="fas fa-exclamation-circle me-2"></i>Low Stock</h6></div>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>SKU</th><th>Product</th><th>Stock</th></tr></thead>
+          <tbody>
+            {% for v in low_stock_variants %}
+            <tr>
+              <td class="font-monospace small">{{ v.sku }}</td>
+              <td class="small">{{ v.product.name|truncatechars:25 }}</td>
+              <td><span class="status-badge {% if v.stock == 0 %}delisted{% else %}pending{% endif %}">{{ v.stock }}</span></td>
+            </tr>
+            {% empty %}<tr><td colspan="3" class="empty-state">All stocked up!</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends 'store/base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-6 col-md-8">
+            <div class="card border-0 shadow-sm text-center">
+                <div class="card-body p-5">
+                    <div class="mb-4">
+                        <span class="d-inline-flex align-items-center justify-content-center rounded-circle bg-dark bg-opacity-10"
+                              style="width: 64px; height: 64px;">
+                            <i class="fas fa-lock fa-lg text-dark"></i>
+                        </span>
+                    </div>
+                    <h1 class="h4 fw-bold mb-2">Secure Payment</h1>
+                    {% if order %}
+                    <p class="text-muted mb-1">Order #{{ order.order_number }}</p>
+                    <p class="h5 fw-semibold mb-4">₹{{ order.total_amount|floatformat:2 }}</p>
+                    {% elif return_request %}
+                    <p class="text-muted mb-1">Return {{ return_request.return_id }}</p>
+                    <p class="h5 fw-semibold mb-4">₹{{ return_request.customer_charge|floatformat:2 }}</p>
+                    {% endif %}
+
+                    <p class="text-muted small mb-4">
+                        {% if has_return_url %}
+                        You will be redirected to Cashfree to pay using UPI, credit/debit card,
+                        net banking or wallet. Do not close this page.
+                        {% else %}
+                        Click <strong>Pay Now</strong> to open the secure Cashfree payment window.
+                        Complete the payment there; this page will then verify it automatically.
+                        {% endif %}
+                    </p>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" id="cashfree-pay-button" class="btn btn-dark btn-lg">
+                            <i class="fas fa-credit-card me-2"></i>Pay Now
+                        </button>
+                        <a href="{{ cancel_url }}" class="btn btn-link btn-sm text-muted">
+                            Cancel and return
+                        </a>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Payments are processed securely by Cashfree.
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+<script>
+(function () {
+    var paymentSessionId = "{{ payment_session_id|escapejs }}";
+    var cashfreeMode = "{{ cashfree_mode|escapejs }}";
+    var successUrl = "{{ success_url|escapejs }}";
+    var hasReturnUrl = {{ has_return_url|yesno:"true,false" }};
+
+    function openCashfreeCheckout() {
+        var cashfree = Cashfree({ mode: cashfreeMode });
+        var options = { paymentSessionId: paymentSessionId };
+
+        if (hasReturnUrl) {
+            // Cashfree redirects the browser back to our HTTPS callback URL.
+            options.redirectTarget = "_self";
+            cashfree.checkout(options);
+            return;
+        }
+
+        // Local/plain-HTTP development: Cashfree rejects non-HTTPS return
+        // URLs, so use the modal and verify the payment ourselves afterwards.
+        options.redirectTarget = "_modal";
+        var result = cashfree.checkout(options);
+        function goToSuccess() {
+            window.location.href = successUrl;
+        }
+        if (result && typeof result.then === 'function') {
+            result.then(goToSuccess).catch(goToSuccess);
+        } else {
+            window.setTimeout(goToSuccess, 3000);
+        }
+    }
+
+    document.getElementById('cashfree-pay-button').addEventListener('click', openCashfreeCheckout);
+
+    // Redirect mode can open automatically. Popup mode needs a real user
+    // gesture, otherwise browsers block the payment window.
+    if (hasReturnUrl) {
+        window.addEventListener('load', function () {
+            window.setTimeout(openCashfreeCheckout, 300);
+        });
+    }
+})();
+</script>
+{% endblock %}

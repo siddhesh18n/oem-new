@@ -1,0 +1,290 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% load store_extras %}
+
+{% block title %}{{ page_title }} - OWNEATMART{% endblock %}
+{% block meta_description %}Shop {{ gender_display }}'s collection at OWNEATMART. Discover premium dry fruits and nuts.{% endblock %}
+{% block meta_keywords %}{{ gender_display }}, {{ gender_display }} watches, shop {{ gender_display }}, OWNEATMART{% endblock %}
+{% block og_title %}{{ page_title }} - OWNEATMART{% endblock %}
+{% block og_description %}Shop {{ gender_display }}'s collection at OWNEATMART. Discover premium dry fruits and nuts.{% endblock %}
+
+{% block extra_schema %}
+{% if seo_breadcrumb_schema %}
+<script type="application/ld+json">{{ seo_breadcrumb_schema|to_json|safe }}</script>
+{% endif %}
+{% if seo_item_list_schema %}
+<script type="application/ld+json">{{ seo_item_list_schema|to_json|safe }}</script>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+<style>
+.section-hero {
+    position: relative;
+    min-height: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    overflow: hidden;
+    margin-bottom: 2rem;
+    border-radius: 0 0 24px 24px;
+}
+.section-hero-men, .section-hero-women, .section-hero-kids { background: #000; }
+.section-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+}
+.section-hero h1 { font-size: 3rem; font-weight: 800; text-transform: uppercase; letter-spacing: 4px; }
+.section-hero p { font-size: 1.15rem; max-width: 500px; margin: 0 auto; }
+@media (max-width: 768px) {
+    .section-hero { min-height: 180px; border-radius: 0; }
+    .section-hero h1 { font-size: 2rem; letter-spacing: 2px; }
+    .section-hero p { font-size: 0.95rem; }
+}
+
+.section-title-wrap { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.section-title-wrap h2 { font-size: 1.35rem; font-weight: 700; margin: 0; }
+.section-title-wrap h2 i { margin-right: 8px; }
+
+.cat-card {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+.cat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    border-color: #000;
+}
+.cat-card img { width: 80px; height: 80px; object-fit: cover; border-radius: 50%; margin-bottom: 0.75rem; }
+.cat-card-placeholder { width: 80px; height: 80px; border-radius: 50%; background: #f8f9fa; display: flex; align-items: center; justify-content: center; margin: 0 auto 0.75rem; font-size: 1.8rem; color: #adb5bd; }
+.cat-card h3 { font-size: 0.95rem; font-weight: 600; margin: 0; }
+
+.brand-card-sm {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-decoration: none;
+    color: inherit;
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 12px;
+    padding: 1.25rem 0.75rem;
+    transition: all 0.3s ease;
+    min-height: 100px;
+    justify-content: center;
+}
+.brand-card-sm:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    border-color: #000;
+}
+.brand-card-sm img { max-width: 80px; max-height: 40px; object-fit: contain; margin-bottom: 6px; }
+.brand-card-sm span { font-size: 0.8rem; font-weight: 600; color: #333; }
+.brand-card-sm-placeholder { width: 60px; height: 40px; background: #f8f9fa; border-radius: 8px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; color: #adb5bd; font-size: 1.2rem; }
+
+.filter-sidebar .card { border: 1px solid #eee; border-radius: 12px; }
+.filter-sidebar .card-header { background: transparent; border-bottom: 1px solid #eee; font-weight: 600; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.5px; padding: 0.75rem 1rem; }
+.filter-sidebar .card-body { padding: 0.75rem 1rem; }
+.filter-sidebar .form-check { margin-bottom: 0.4rem; }
+.filter-sidebar .form-check-input:checked { background-color: #000; border-color: #000; }
+.filter-sidebar .form-check-label { font-size: 0.85rem; cursor: pointer; }
+.filter-sidebar .btn-outline-dark { border-radius: 8px; font-size: 0.85rem; }
+</style>
+
+<!-- Hero -->
+<div class="section-hero section-hero-{{ gender }}">
+    <div class="section-hero-overlay"></div>
+    <div class="position-relative">
+        <h1 class="text-white mb-2">{{ gender_display }}</h1>
+        <p class="text-white-50">Discover our curated {{ gender_display|lower }}'s collection</p>
+    </div>
+</div>
+
+<div class="container pb-4">
+    {% if categories %}
+    <!-- Categories -->
+    <div class="mb-5">
+        <div class="section-title-wrap">
+            <h2><i class="fas fa-th-large"></i>Shop by Category</h2>
+            <a href="{% url 'product_list' %}?gender={{ gender }}" class="btn btn-outline-dark btn-sm rounded-pill">View All</a>
+        </div>
+        <div class="row g-3">
+            {% for cat in categories %}
+            <div class="col-lg-2 col-md-3 col-4">
+                <a href="{% url 'product_list' %}?gender={{ gender }}&main_category={{ cat.id }}" class="cat-card">
+                    {% if cat.image %}
+                    <img src="{{ cat.image.url }}" alt="{{ cat.name }}" loading="lazy">
+                    {% else %}
+                    <div class="cat-card-placeholder"><i class="fas fa-clock"></i></div>
+                    {% endif %}
+                    <h3>{{ cat.name }}</h3>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if brands %}
+    <!-- Brands -->
+    <div class="mb-5">
+        <div class="section-title-wrap">
+            <h2><i class="fas fa-tag"></i>Shop by Brand</h2>
+            <a href="{% url 'brand_list' %}" class="btn btn-outline-dark btn-sm rounded-pill">All Brands</a>
+        </div>
+        <div class="row g-3">
+            {% for brand in brands %}
+            <div class="col-lg-2 col-md-3 col-4">
+                <a href="{% url 'brand_detail' brand.slug %}" class="brand-card-sm">
+                    {% if brand.logo %}
+                    <img src="{{ brand.logo.url }}" alt="{{ brand.name }}" loading="lazy">
+                    {% else %}
+                    <div class="brand-card-sm-placeholder"><i class="fas fa-building"></i></div>
+                    {% endif %}
+                    <span>{{ brand.name }}</span>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Products with Sidebar Filters -->
+    <div class="row g-4">
+        <div class="col-lg-3">
+            <div class="filter-sidebar">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>Filters</span>
+                        <button class="btn btn-sm btn-outline-secondary d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#genderFilterCollapse">
+                            <i class="fas fa-sliders-h"></i>
+                        </button>
+                    </div>
+                    <div class="card-body collapse d-lg-block" id="genderFilterCollapse">
+                        <form id="gender-filter-form" action="{% url 'gender_section' gender %}" method="get">
+
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">Category</h6>
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio filter-main-cat" type="radio" name="main_category" value="" id="main-cat-all" {% if not selected_main_category %}checked{% endif %}>
+                                    <label class="form-check-label small" for="main-cat-all">All</label>
+                                </div>
+                                {% for cat in main_categories_sidebar %}
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio filter-main-cat" type="radio" name="main_category" value="{{ cat.id }}" id="main-cat-{{ cat.id }}" {% if selected_main_category == cat.id|stringformat:"i" %}checked{% endif %}>
+                                    <label class="form-check-label small" for="main-cat-{{ cat.id }}">{{ cat.name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">Brand</h6>
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="brand" value="" id="brand-all" {% if not selected_brand %}checked{% endif %}>
+                                    <label class="form-check-label small" for="brand-all">All</label>
+                                </div>
+                                {% for brand in brands_sidebar %}
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="brand" value="{{ brand.name }}" id="brand-{{ brand.id }}" {% if selected_brand == brand.name %}checked{% endif %}>
+                                    <label class="form-check-label small" for="brand-{{ brand.id }}">{{ brand.name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">Size</h6>
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="size" value="" id="size-all" {% if not selected_size %}checked{% endif %}>
+                                    <label class="form-check-label small" for="size-all">All</label>
+                                </div>
+                                {% for size in sizes %}
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="size" value="{{ size.name }}" id="size-{{ size.id }}" {% if selected_size == size.name %}checked{% endif %}>
+                                    <label class="form-check-label small" for="size-{{ size.id }}">{{ size.name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">Color</h6>
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="color" value="" id="color-all" {% if not selected_color %}checked{% endif %}>
+                                    <label class="form-check-label small" for="color-all">All</label>
+                                </div>
+                                {% for color in colors %}
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input filter-radio" type="radio" name="color" value="{{ color.name }}" id="color-{{ color.id }}" {% if selected_color == color.name %}checked{% endif %}>
+                                    <label class="form-check-label small" for="color-{{ color.id }}">{{ color.name }}</label>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="mb-3">
+                                <h6 class="fw-semibold mb-2">Price Range</h6>
+                                <div class="row g-1">
+                                    <div class="col-6">
+                                        <input type="number" name="min_price" class="form-control form-control-sm" placeholder="Min" value="{{ request.GET.min_price }}">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="number" name="max_price" class="form-control form-control-sm" placeholder="Max" value="{{ request.GET.max_price }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-dark btn-sm">
+                                    <i class="fas fa-filter me-2"></i>Apply
+                                </button>
+                                <a href="{% url 'gender_section' gender %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="fas fa-times me-2"></i>Clear All
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+                <h2 class="h4 fw-bold mb-0">{{ gender_display }}'s Products</h2>
+                <div class="d-flex gap-2 align-items-center">
+                    <span class="badge bg-dark fs-6">{{ product_items|length }} product{{ product_items|length|pluralize }}</span>
+                    <input type="hidden" name="sort" id="sort-hidden" value="{{ selected_sort }}">
+                    <select class="form-select form-select-sm" id="sort-select" style="width:auto;border-radius:8px;" onchange="document.getElementById('sort-hidden').value=this.value;document.getElementById('gender-filter-form').submit()">
+                        <option value="" {% if not selected_sort %}selected{% endif %}>Sort by</option>
+                        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest</option>
+                        <option value="price_low" {% if selected_sort == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                        <option value="price_high" {% if selected_sort == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                        <option value="name" {% if selected_sort == 'name' %}selected{% endif %}>Name</option>
+                        <option value="discount" {% if selected_sort == 'discount' %}selected{% endif %}>Biggest Discount</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                {% for item in product_items %}
+                <div class="col-xl-3 col-lg-3 col-md-6 col-sm-6 col-6">
+                    {% include 'home/components/product_card.html' %}
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <div class="mb-4"><i class="fas fa-box-open fa-4x text-muted"></i></div>
+                    <h3 class="text-muted">No Products Yet</h3>
+                    <p class="text-muted mb-4">No products found in this category</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

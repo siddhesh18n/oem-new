@@ -1,0 +1,47 @@
+{% extends 'store/admin/base_admin.html' %}
+{% load static %}
+{% block title %}Barcode Search - Admin - OWNEATMART{% endblock %}
+{% block page_title %}Barcode Search{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <div class="table-wrap p-4 text-center">
+            <i class="fas fa-qrcode fa-3x text-muted mb-3"></i>
+            <h6 class="fw-bold mb-3">Search by Barcode</h6>
+            <form method="post" class="d-flex gap-2">
+                {% csrf_token %}
+                <input type="text" name="barcode" class="form-control" placeholder="Enter barcode..." value="{{ barcode }}" required autofocus>
+                <button type="submit" class="btn btn-dark"><i class="fas fa-search"></i></button>
+            </form>
+        </div>
+
+        {% if result %}
+        <div class="table-wrap mt-4">
+            <div class="table-header"><h6>{% if result.found %}Result{% else %}Not Found{% endif %}</h6></div>
+            <div class="p-4">
+                {% if result.found %}
+                <table class="table table-sm">
+                    <tr><td class="small text-muted">Product</td><td class="fw-medium">{{ result.product_name }}</td></tr>
+                    <tr><td class="small text-muted">Color</td><td>{{ result.color }}</td></tr>
+                    <tr><td class="small text-muted">Size</td><td>{{ result.size }}</td></tr>
+                    <tr><td class="small text-muted">SKU</td><td class="font-monospace small">{{ result.sku }}</td></tr>
+                    <tr><td class="small text-muted">Price</td><td class="fw-medium">₹{{ result.price }}</td></tr>
+                    <tr><td class="small text-muted">Total Stock</td><td><span class="badge bg-dark">{{ result.total_stock }}</span></td></tr>
+                </table>
+                {% if result.branch_stock %}
+                <h6 class="fw-bold small mt-3 mb-2">Branch Stock</h6>
+                <table class="table table-sm">
+                    {% for branch, stock in result.branch_stock.items %}
+                    <tr><td>{{ branch }}</td><td class="fw-medium">{{ stock }}</td></tr>
+                    {% endfor %}
+                </table>
+                {% endif %}
+                {% else %}
+                <p class="text-muted mb-0 text-center">No variant found with barcode <strong>{{ result.barcode }}</strong></p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}{% if product %}Edit{% else %}Add{% endif %} Product — OWNEATMART Admin{% endblock %}
+{% block page_title %}{% if product %}Edit: {{ product.name }}{% else %}New Product{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="admin-form-card">
+        <h6 class="fw-bold mb-3"><i class="fas fa-info-circle me-2"></i>Basic Information</h6>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Product Name <span class="text-danger">*</span></label>
+            <input type="text" name="name" class="form-control" value="{{ product.name|default:'' }}" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">SKU</label>
+            <input type="text" name="sku" class="form-control" value="{{ product.sku|default:'' }}" {% if product %}readonly{% endif %}>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Gender</label>
+            <select name="gender" class="form-select">
+              <option value="">Select</option>
+              {% for g in gender_choices %}<option value="{{ g }}" {% if product.gender == g %}selected{% endif %}>{{ g|title }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Brand</label>
+            <select name="brand_ref" class="form-select">
+              <option value="">Select Brand</option>
+              {% for b in brands %}<option value="{{ b.id }}" {% if product.brand_ref_id == b.id %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Category</label>
+            <select name="sub_category" class="form-select">
+              <option value="">Select Category</option>
+              {% for cat in sub_categories %}<option value="{{ cat.id }}" {% if product.sub_category_id == cat.id %}selected{% endif %}>{{ cat.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Short Description</label>
+            <textarea name="short_description" class="form-control" rows="2">{{ product.short_description|default:'' }}</textarea>
+          </div>
+          <div class="col-12">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="4">{{ product.description|default:'' }}</textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="admin-form-card">
+        <h6 class="fw-bold mb-3"><i class="fas fa-cog me-2"></i>Status &amp; Pricing</h6>
+        <div class="mb-3">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            <option value="active" {% if product.status == 'active' or not product %}selected{% endif %}>Active</option>
+            <option value="inactive" {% if product.status == 'inactive' %}selected{% endif %}>Inactive</option>
+            <option value="delisted" {% if product.status == 'delisted' %}selected{% endif %}>Delisted</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Price (₹)</label>
+          <input type="number" name="price" class="form-control" value="{{ product.price|default:'0' }}" step="0.01">
+        </div>
+        <div class="mb-3">
+          <label class="form-label">MRP (₹)</label>
+          <input type="number" name="mrp" class="form-control" value="{{ product.mrp|default:'0' }}" step="0.01">
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="admin-form-card">
+        <h6 class="fw-bold mb-3"><i class="fas fa-palette me-2"></i>Variants: Colors &amp; Sizes</h6>
+        <p class="small text-muted mb-3">Select colors and sizes. Variants will be auto-generated for each combination.</p>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="form-check mb-2">
+              <input type="checkbox" id="selectAllColors" class="form-check-input">
+              <label class="form-check-label fw-medium" for="selectAllColors">Select All Colors</label>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              {% for c in colors %}
+              <div class="form-check form-check-inline">
+                <input type="checkbox" name="colors" value="{{ c.id }}" class="form-check-input color-checkbox"
+                  {% if c.id|stringformat:"s" in selected_colors %}checked{% endif %} id="color_{{ c.id }}">
+                <label class="form-check-label small" for="color_{{ c.id }}">
+                  <span class="color-swatch d-inline-block" style="width:14px;height:14px;border-radius:50%;background:{{ c.hex_code }};vertical-align:middle;margin-right:4px;"></span>
+                  {{ c.name }}
+                </label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="form-check mb-2">
+              <input type="checkbox" id="selectAllSizes" class="form-check-input">
+              <label class="form-check-label fw-medium" for="selectAllSizes">Select All Sizes</label>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              {% for s in sizes %}
+              <div class="form-check form-check-inline">
+                <input type="checkbox" name="sizes" value="{{ s.id }}" class="form-check-input size-checkbox"
+                  {% if s.id|stringformat:"s" in selected_sizes %}checked{% endif %} id="size_{{ s.id }}">
+                <label class="form-check-label small" for="size_{{ s.id }}">{{ s.name }}</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="admin-form-card">
+        <h6 class="fw-bold mb-3"><i class="fas fa-images me-2"></i>Images</h6>
+        <input type="file" name="images" class="form-control" multiple accept="image/*" data-preview="imagePreview">
+        <div class="mt-2 d-flex gap-2 flex-wrap" id="imagePreview">
+          {% if product %}
+            {% for img in product.variant_images.all %}
+              <img src="{% if img.image %}{{ img.image.url }}{% elif img.image_url %}{{ img.image_url }}{% endif %}" class="product-thumb" alt="" onerror="this.style.display='none'">
+            {% endfor %}
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <button type="submit" class="btn btn-dark px-4"><i class="fas fa-save me-2"></i>{% if product %}Update{% else %}Create{% endif %} Product</button>
+      <a href="{% url 'adm_product_list' %}" class="btn btn-outline-secondary px-4 ms-2">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

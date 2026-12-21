@@ -1,0 +1,236 @@
+{% extends 'store/admin_dashboard/base.html' %}
+{% load static %}
+{% block title %}{{ integration.name }} Integration — OWNEATMART Admin{% endblock %}
+{% block page_title %}{{ integration.name }} Integration{% endblock %}
+
+{% block extra_head %}
+<link href="{% static 'css/integrations.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+<div class="integration-detail-page" id="integrationDetail" data-integration-id="{{ integration.id }}" data-integration-slug="{{ integration.slug }}">
+  <nav class="integration-breadcrumb" aria-label="breadcrumb">
+    <a href="{% url 'adm_integrations' %}">Integrations</a>
+    <i class="fas fa-chevron-right"></i>
+    <span>{{ integration.name }}</span>
+  </nav>
+
+  <header class="integration-detail-hero">
+    <span class="integration-logo integration-logo-lg" style="--logo-color:{{ integration.logo_color }};">
+      {% if integration.logo %}
+        <img src="{{ integration.logo }}" alt="{{ integration.name }} logo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
+        <span class="integration-logo-fallback" style="display:none;">{{ integration.logo_text|default:integration.name|slice:':2'|upper }}</span>
+      {% else %}
+        <span class="integration-logo-fallback">
+          {% if integration.logo_icon %}<i class="{{ integration.logo_icon }}"></i>{% else %}{{ integration.logo_text|default:integration.name|slice:':2'|upper }}{% endif %}
+        </span>
+      {% endif %}
+    </span>
+    <div class="flex-grow-1">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <h1>{{ integration.name }}</h1>
+        <span class="integration-pill" id="integrationStatusPill">{{ integration.get_status_display }}</span>
+        <span class="integration-connection-badge status-{{ connection.state }}" id="connectionBadge">
+          <i class="fas fa-circle"></i> {{ connection.label }}
+        </span>
+      </div>
+      <p class="mb-1">{{ integration.description|default:'Configure this integration to connect your store.' }}</p>
+      <div class="integration-meta">
+        <span><strong>Provider:</strong> {{ integration.provider|default:'—' }}</span>
+        <span><strong>Category:</strong> {{ integration.get_category_display }}</span>
+        <span><strong>Environment:</strong> {{ integration.get_environment_display }}</span>
+      </div>
+    </div>
+    <div class="integration-hero-buttons">
+      <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editIntegrationModal">
+        <i class="fas fa-pen me-1"></i> Edit Details
+      </button>
+      <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteIntegrationModal">
+        <i class="fas fa-trash me-1"></i> Delete
+      </button>
+    </div>
+  </header>
+
+  <div class="row g-4">
+    <div class="col-xl-8">
+      <section class="integration-panel">
+        <div class="integration-panel-head">
+          <div>
+            <h2><i class="fas fa-sliders me-2"></i>Configuration</h2>
+            <p>Leave a credential field blank to keep the currently saved value.</p>
+          </div>
+          {% if integration.api_endpoint %}<span class="integration-endpoint"><i class="fas fa-link me-1"></i>{{ integration.api_endpoint }}</span>{% endif %}
+        </div>
+        <div class="integration-panel-body">
+          <form id="integrationConfigForm" novalidate>
+            {% for field in fields %}
+            <div class="integration-field" data-field-key="{{ field.key }}">
+              <div class="integration-field-label">
+                <label for="field-{{ field.key }}">{{ field.label }}{% if field.required %} <span class="text-danger">*</span>{% endif %}</label>
+                <div class="integration-field-actions">
+                  <span class="integration-field-state {% if field.configured or field.env_configured %}configured{% endif %}">
+                    {% if field.configured %}<i class="fas fa-database me-1"></i> Saved
+                    {% elif field.env_configured %}<i class="fas fa-file-lines me-1"></i> In .env
+                    {% else %}<i class="fas fa-circle-minus me-1"></i> Not set{% endif %}
+                  </span>
+                  {% if field.secret and can_reveal %}
+                    {% if field.configured or field.env_configured %}
+                      <button type="button" class="btn btn-sm btn-link reveal-btn" data-field="{{ field.key }}" data-purpose="revealed" title="Show credential"><i class="fas fa-eye"></i></button>
+                      <button type="button" class="btn btn-sm btn-link reveal-btn" data-field="{{ field.key }}" data-purpose="copy" title="Copy credential"><i class="fas fa-copy"></i></button>
+                    {% endif %}
+                  {% endif %}
+                </div>
+              </div>
+
+              {% if field.secret %}
+              <div class="integration-secret-value" data-secret-display="{{ field.key }}">
+                <i class="fas fa-lock"></i> <code>{{ field.masked|default:field.env_preview|default:'Not configured' }}</code>
+              </div>
+              {% endif %}
+
+              {% if field.choices %}
+              <select class="form-select form-select-sm" id="field-{{ field.key }}" name="{{ field.key }}">
+                {% for choice in field.choices %}
+                <option value="{{ choice }}" {% if field.value == choice %}selected{% endif %}>{{ choice|capfirst }}</option>
+                {% endfor %}
+              </select>
+              {% else %}
+              <input class="form-control form-control-sm {% if field.secret %}secret-input{% endif %}"
+                     id="field-{{ field.key }}" name="{{ field.key }}"
+                     type="{% if field.secret %}password{% elif field.type == 'email' %}email{% elif field.type == 'number' %}number{% else %}text{% endif %}"
+                     {% if field.value %}value="{{ field.value }}"{% endif %}
+                     placeholder="{% if field.secret %}Leave blank to keep saved value{% else %}{{ field.placeholder|default:field.label }}{% endif %}">
+              {% endif %}
+              <div class="integration-field-help">
+                {% if field.help %}{{ field.help }}{% endif %}
+                {% if field.env %}<span class="env-hint"><i class="fas fa-file-lines me-1"></i>{{ field.env }}</span>{% endif %}
+              </div>
+            </div>
+            {% empty %}
+            <p class="text-muted mb-0">This integration has no configurable fields.</p>
+            {% endfor %}
+
+            <div class="integration-form-actions">
+              <button type="submit" class="btn btn-sm btn-dark" id="saveConfigBtn"><i class="fas fa-floppy-disk me-1"></i>Save Changes</button>
+              <button type="button" class="btn btn-sm btn-outline-success" id="testConnectionBtn"><i class="fas fa-plug me-1"></i>Test Connection</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" id="toggleStatusBtn" data-current="{{ integration.status }}">
+                {% if integration.status == 'active' %}<i class="fas fa-pause me-1"></i> Deactivate{% else %}<i class="fas fa-play me-1"></i> Activate{% endif %}
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteCredentialsModal">
+                <i class="fas fa-eraser me-1"></i> Delete Credentials
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <div class="col-xl-4">
+      <section class="integration-panel integration-side-panel">
+        <div class="integration-panel-head"><h2><i class="fas fa-signal me-2"></i>Connection Status</h2></div>
+        <div class="integration-panel-body">
+          <div class="integration-status-summary status-{{ connection.state }}" id="connectionSummary">
+            <i class="fas fa-circle-check"></i>
+            <div>
+              <strong>{{ connection.label }}</strong>
+              <span>{% if connection.last_tested_at %}Last tested {{ connection.last_tested_at|date:'M d, Y H:i' }}{% else %}Not tested yet{% endif %}</span>
+            </div>
+          </div>
+          {% if connection.last_test_message %}<p class="integration-test-message">{{ connection.last_test_message }}</p>{% endif %}
+          {% if connection.missing_fields %}
+          <div class="integration-missing"><strong>Missing:</strong> {{ connection.missing_fields|join:', ' }}</div>
+          {% endif %}
+          <button type="button" class="btn btn-sm btn-dark w-100 mt-3" id="testConnectionBtnSide"><i class="fas fa-rotate me-1"></i> Run Connection Test</button>
+          <p class="form-text mt-2 mb-0">Status becomes “Connected” only after a successful server-side verification.</p>
+        </div>
+      </section>
+
+      <section class="integration-panel integration-side-panel mt-4">
+        <div class="integration-panel-head"><h2><i class="fas fa-clock-rotate-left me-2"></i>Test History</h2></div>
+        <div class="integration-panel-body p-0">
+          <div class="integration-log-list">
+            {% for log in logs %}
+            <div class="integration-log-item">
+              <span class="integration-log-status log-{{ log.connection_status }}"><i class="fas fa-circle"></i></span>
+              <div><strong>{{ log.status_label }}</strong><span>{{ log.tested_at|date:'M d, Y H:i' }} · {{ log.tested_by }}</span></div>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0 p-3">No connection tests recorded yet.</p>
+            {% endfor %}
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- Edit metadata -->
+<div class="modal fade" id="editIntegrationModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="editIntegrationForm">
+        <div class="modal-header"><h6 class="modal-title fw-bold"><i class="fas fa-pen me-2"></i>Edit Integration Details</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body row g-3">
+          <div class="col-12"><label class="form-label">Name</label><input class="form-control form-control-sm" name="name" value="{{ integration.name }}" required></div>
+          <div class="col-12"><label class="form-label">Provider</label><input class="form-control form-control-sm" name="provider" value="{{ integration.provider }}"></div>
+          <div class="col-12"><label class="form-label">Description</label><textarea class="form-control form-control-sm" name="description" rows="2">{{ integration.description }}</textarea></div>
+          <div class="col-12"><label class="form-label">API Endpoint</label><input class="form-control form-control-sm" name="api_endpoint" value="{{ integration.api_endpoint }}"></div>
+          <div class="col-md-6"><label class="form-label">Environment</label>
+            <select class="form-select form-select-sm" name="environment">
+              <option value="development" {% if integration.environment == 'development' %}selected{% endif %}>Testing / Development</option>
+              <option value="production" {% if integration.environment == 'production' %}selected{% endif %}>Production</option>
+            </select></div>
+          <div class="col-md-6"><label class="form-label">Status</label>
+            <select class="form-select form-select-sm" name="status">
+              <option value="active" {% if integration.status == 'active' %}selected{% endif %}>Active</option>
+              <option value="inactive" {% if integration.status == 'inactive' %}selected{% endif %}>Inactive</option>
+            </select></div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal" type="button">Cancel</button><button class="btn btn-sm btn-dark" type="submit">Save Details</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete credentials -->
+<div class="modal fade" id="deleteCredentialsModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="deleteCredentialsForm">
+        <div class="modal-header"><h6 class="modal-title fw-bold text-danger"><i class="fas fa-triangle-exclamation me-2"></i>Delete credentials</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          <p class="small">Select the saved credentials to delete. Operational records and order data are never affected.</p>
+          {% for field in fields %}
+          <div class="form-check">
+            <input class="form-check-input" type="checkbox" name="delete_key" value="{{ field.key }}" id="del-{{ field.key }}" {% if not field.configured %}disabled{% endif %}>
+            <label class="form-check-label small" for="del-{{ field.key }}">{{ field.label }}</label>
+          </div>
+          {% endfor %}
+          <div class="form-check mt-2">
+            <input class="form-check-input" type="checkbox" name="purge_env" id="purgeEnvCheck">
+            <label class="form-check-label small" for="purgeEnvCheck">Also remove mapped variables from <code>.env</code></label>
+          </div>
+        </div>
+        <div class="modal-footer"><button class="btn btn-sm btn-outline-secondary" type="button" data-bs-dismiss="modal">Cancel</button><button class="btn btn-sm btn-danger" type="submit">Delete Selected</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Delete integration -->
+<div class="modal fade" id="deleteIntegrationModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header"><h6 class="modal-title fw-bold text-danger"><i class="fas fa-triangle-exclamation me-2"></i>Delete integration</h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body"><p class="small mb-2">Permanently delete <strong>{{ integration.name }}</strong> and its saved credentials? Order and operational records will not be affected.</p></div>
+      <div class="modal-footer"><button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button class="btn btn-sm btn-danger" id="confirmDeleteIntegration">Delete Integration</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="integration-toast-wrap" id="integrationToastWrap" aria-live="polite"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/integration_detail.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'store/admin/base_admin.html' %}
+{% load static %}
+{% block title %}Dashboard - Admin - OWNEATMART{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-dark">
+            <div class="stat-number">{{ total_products }}</div>
+            <div class="stat-label">Total Products</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-dark">
+            <div class="stat-number">{{ total_variants }}</div>
+            <div class="stat-label">Total Variants</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-dark">
+            <div class="stat-number">{{ total_brands }}</div>
+            <div class="stat-label">Total Brands</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-dark">
+            <div class="stat-number">{{ total_categories }}</div>
+            <div class="stat-label">Categories</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-dark">
+            <div class="stat-number">{{ total_stock }}</div>
+            <div class="stat-label">Total Stock</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-dark">
+            <div class="stat-number">{{ total_orders }}</div>
+            <div class="stat-label">Orders</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-secondary">
+            <div class="stat-number">{{ low_stock }}</div>
+            <div class="stat-label">Low Stock</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-secondary">
+            <div class="stat-number">{{ out_of_stock }}</div>
+            <div class="stat-label">Out of Stock</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-dark">
+            <div class="stat-number">{{ delisted_count }}</div>
+            <div class="stat-label">Delisted</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-dark">
+            <div class="stat-number">{{ total_users }}</div>
+            <div class="stat-label">Users</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-3 col-md-4 col-6">
+        <div class="stat-card bg-dark">
+            <div class="stat-number">₹{{ total_revenue|floatformat:0 }}</div>
+            <div class="stat-label">Revenue</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="table-wrap">
+            <div class="table-header"><h6>Recent Orders</h6></div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>Order</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td><a href="/admin/orders/order/{{ order.id }}/" class="text-decoration-none small fw-medium">{{ order.order_number }}</a></td>
+                            <td class="small">{{ order.user.username }}</td>
+                            <td class="small fw-medium">₹{{ order.total_amount|floatformat:2 }}</td>
+                            <td><span class="status-badge {{ order.status }}">{{ order.status }}</span></td>
+                        </tr>
+                        {% empty %}<tr><td colspan="4" class="text-center py-3 text-muted small">No orders yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="table-wrap">
+            <div class="table-header"><h6>Low Stock Variants</h6></div>
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead><tr><th>SKU</th><th>Product</th><th>Stock</th></tr></thead>
+                    <tbody>
+                        {% for v in low_stock_variants %}
+                        <tr>
+                            <td class="small">{{ v.sku }}</td>
+                            <td class="small">{{ v.product.name|truncatechars:30 }}</td>
+                            <td><span class="badge bg-{% if v.stock == 0 %}danger{% else %}warning text-dark{% endif %}">{{ v.stock }}</span></td>
+                        </tr>
+                        {% empty %}<tr><td colspan="3" class="text-center py-3 text-muted small">All stocked up.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

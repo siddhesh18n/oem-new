@@ -1,0 +1,131 @@
+{% load static %}
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm rounded-3 h-100">
+            <div class="card-body p-4 text-center">
+                <div class="mb-3"><i class="fas fa-gift fa-3x text-dark"></i></div>
+                <h5 class="fw-bold">Refer & Earn</h5>
+                <p class="text-muted small">Share your referral code with friends and earn rewards on every purchase they make!</p>
+                <div class="bg-light rounded-3 p-3 mb-3">
+                    <label class="text-muted small mb-1">Your Referral Code</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control text-center fw-bold border-0 bg-white" id="referralCode" value="{{ referral_code.code }}" readonly style="font-size: 1.3rem; letter-spacing: 3px;">
+                        <button class="btn btn-dark" onclick="copyReferralCode()"><i class="fas fa-copy"></i></button>
+                    </div>
+                </div>
+                <div class="bg-light rounded-3 p-3">
+                    <label class="text-muted small mb-1">Referral Link</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control border-0 bg-white small" id="referralLink" value="{{ referral_link }}" readonly>
+                        <button class="btn btn-outline-dark" onclick="copyReferralLink()"><i class="fas fa-link"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="row g-3 h-100 align-content-start">
+            <div class="col-6">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-body p-4 text-center">
+                        <p class="text-muted small mb-1">Total Referrals</p>
+                        <h3 class="fw-bold mb-0">{{ referral_code.total_referrals }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card border-0 shadow-sm rounded-3">
+                    <div class="card-body p-4 text-center">
+                        <p class="text-muted small mb-1">Total Earnings</p>
+                        <h3 class="fw-bold mb-0">₹{{ referral_code.total_earnings|floatformat:2 }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="card border-0 shadow-sm rounded-3 bg-light">
+                    <div class="card-body p-4">
+                        <h6 class="fw-bold mb-2"><i class="fas fa-info-circle me-1"></i>How it works</h6>
+                        <ul class="small mb-0 ps-3" style="list-style-type: none; padding-left: 0;">
+                            <li class="mb-2"><i class="fas fa-check-circle me-2"></i>Share your unique referral code with friends</li>
+                            <li class="mb-2"><i class="fas fa-check-circle me-2"></i>When they sign up using your code, you earn a signup reward</li>
+                            <li class="mb-2"><i class="fas fa-check-circle me-2"></i>When they make their first purchase, you earn even more!</li>
+                            <li class="mb-0"><i class="fas fa-check-circle me-2"></i>Withdraw your earnings directly to your wallet</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm rounded-3">
+    <div class="card-header bg-white border-bottom py-3 px-4">
+        <h5 class="fw-bold mb-0"><i class="fas fa-users me-2"></i>Referral History</h5>
+    </div>
+    <div class="card-body p-0">
+        {% if referrals %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-4 py-3 small">Referred User</th>
+                        <th class="py-3 small">Date</th>
+                        <th class="py-3 small">Signup Reward</th>
+                        <th class="py-3 small">Purchase Reward</th>
+                        <th class="pe-4 py-3 small">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ref in referrals %}
+                    <tr>
+                        <td class="ps-4 py-3">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;">
+                                    <i class="fas fa-user text-muted small"></i>
+                                </div>
+                                <span class="fw-semibold small">{{ ref.referred_user }}</span>
+                            </div>
+                        </td>
+                        <td class="py-3 small text-muted text-nowrap">{{ ref.created_at|date:"d M Y" }}</td>
+                        <td class="py-3 small">{% if ref.signup_reward %}<span class="fw-semibold">₹{{ ref.signup_reward|floatformat:2 }}</span>{% else %}-{% endif %}</td>
+                        <td class="py-3 small">{% if ref.purchase_reward %}<span class="fw-semibold">₹{{ ref.purchase_reward|floatformat:2 }}</span>{% else %}-{% endif %}</td>
+                        <td class="pe-4 py-3">
+                            {% if ref.is_purchased %}
+                            <span class="badge bg-dark rounded-pill px-3 py-1"><i class="fas fa-check-circle me-1"></i>Purchased</span>
+                            {% else %}
+                            <span class="badge bg-secondary rounded-pill px-3 py-1"><i class="fas fa-clock me-1"></i>Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="mb-3"><i class="fas fa-user-friends fa-4x text-muted"></i></div>
+            <h5 class="text-muted">No referrals yet</h5>
+            <p class="text-muted mb-0">Share your referral code to earn rewards.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+function copyReferralCode() {
+    var input = document.getElementById('referralCode');
+    input.select();
+    navigator.clipboard.writeText(input.value).then(function() {
+        alert('Referral code copied!');
+    });
+}
+
+function copyReferralLink() {
+    var input = document.getElementById('referralLink');
+    input.select();
+    navigator.clipboard.writeText(input.value).then(function() {
+        alert('Referral link copied!');
+    });
+}
+</script>
