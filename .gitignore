@@ -1,0 +1,20 @@
+*.pyc
+__pycache__/
+*.sqlite3
+.env
+/media/
+/staticfiles/
+.DS_Store
+.vscode/
+*.log
+# docker
+/config/.env
+
+# never commit data, backups or archives
+.venv/
+*.zip
+*.tgz
+*.tar.gz
+*.sql
+*.sql.gz
+config/data.json

@@ -225,4 +225,4 @@ in Django Admin under **Newsletter subscribers**. Duplicate subscriptions are
 handled without creating duplicate records. This project currently collects
 subscriptions; sending campaign emails requires a separate mailing service
 integration.#   T A B - S p o r t s  
- "# oem-new" 
+ 

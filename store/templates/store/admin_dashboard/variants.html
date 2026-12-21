@@ -14,20 +14,19 @@
   </div>
   <div class="table-responsive">
     <table class="table">
-      <thead><tr><th>SKU</th><th>Product</th><th>Color</th><th>Size</th><th>Price</th><th>MRP</th><th>Stock</th><th>Status</th></tr></thead>
+      <thead><tr><th>SKU</th><th>Product</th><th>Pack weight</th><th>Price</th><th>MRP</th><th>Stock</th><th>Status</th></tr></thead>
       <tbody>
         {% for v in variants %}
         <tr>
           <td class="font-monospace small text-muted">{{ v.sku }}</td>
           <td class="small">{{ v.product.name|truncatechars:35 }}</td>
-          <td>{% if v.color %}<span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:{{ v.color.hex_code }};vertical-align:middle;margin-right:4px;"></span>{{ v.color.name }}{% else %}-{% endif %}</td>
-          <td>{{ v.size.name|default:'-' }}</td>
+          <td>{{ v.size.name|default:'—' }}</td>
           <td>₹{{ v.price|floatformat:0 }}</td>
           <td class="text-muted">₹{{ v.mrp|floatformat:0 }}</td>
           <td><span class="status-badge {% if v.stock == 0 %}delisted{% elif v.stock <= 5 %}pending{% else %}active{% endif %}">{{ v.stock }}</span></td>
           <td>{% if v.is_active %}<i class="fas fa-check-circle text-success"></i>{% else %}<i class="fas fa-times-circle text-danger"></i>{% endif %}</td>
         </tr>
-        {% empty %}<tr><td colspan="8" class="empty-state"><i class="fas fa-th"></i>No variants found.</td></tr>
+        {% empty %}<tr><td colspan="7" class="empty-state"><i class="fas fa-th"></i>No variants found.</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -1,21 +1,22 @@
 {% extends 'store/admin_dashboard/base.html' %}
 {% load static %}
-{% block title %}Sizes — OWNEATMART Admin{% endblock %}
-{% block page_title %}Sizes{% endblock %}
+{% block title %}Pack Weights — OWNEATMART Admin{% endblock %}
+{% block page_title %}Pack Weights{% endblock %}
 {% block content %}
 <div class="row g-3">
   <div class="col-lg-4">
     <div class="admin-form-card">
-      <h6 class="fw-bold mb-3"><i class="fas fa-plus me-2"></i>New Size</h6>
+      <h6 class="fw-bold mb-3"><i class="fas fa-plus me-2"></i>New Pack Weight</h6>
       <form method="post" action="{% url 'adm_size_create' %}">
         {% csrf_token %}
         <div class="mb-3">
-          <label class="form-label">Size Name <span class="text-danger">*</span></label>
-          <input type="text" name="name" class="form-control" required placeholder="e.g. UK-7, M, XL">
+          <label class="form-label">Pack Weight <span class="text-danger">*</span></label>
+          <input type="text" name="name" class="form-control" required placeholder="e.g. 100g, 250g, 500g, 1kg">
         </div>
         <div class="mb-3">
           <label class="form-label">Sort Order</label>
           <input type="number" name="sort_order" class="form-control" value="0">
+          <div class="form-text">Use g or kg units. Example: 100g, 500g, 1kg.</div>
         </div>
         <button type="submit" class="btn btn-dark w-100"><i class="fas fa-save me-2"></i>Create</button>
       </form>
@@ -23,10 +24,10 @@
   </div>
   <div class="col-lg-8">
     <div class="admin-table-wrap">
-      <div class="table-header"><h6><i class="fas fa-ruler me-2"></i>{{ sizes|length }} Sizes</h6></div>
+      <div class="table-header"><h6><i class="fas fa-ruler me-2"></i>{{ sizes|length }} Pack Weights</h6></div>
       <div class="table-responsive">
         <table class="table">
-          <thead><tr><th>#</th><th>Size</th><th>Order</th><th>Variants</th></tr></thead>
+          <thead><tr><th>#</th><th>Weight</th><th>Order</th><th>Variants</th></tr></thead>
           <tbody>
             {% for s in sizes %}
             <tr>

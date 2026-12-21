@@ -4,6 +4,7 @@ import csv
 import io
 import random
 import string
+import re
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.contrib.auth import authenticate, login
@@ -98,7 +99,6 @@ def product_list(request):
     status_filter = request.GET.get('status', '')
     brand_filter = request.GET.get('brand', '')
     category_filter = request.GET.get('category', '')
-    gender_filter = request.GET.get('gender', '')
 
     products = Product.objects.all().select_related(
         'brand_ref', 'sub_category__main_category'
@@ -117,8 +117,6 @@ def product_list(request):
         products = products.filter(brand_ref_id=brand_filter)
     if category_filter:
         products = products.filter(sub_category_id=category_filter)
-    if gender_filter:
-        products = products.filter(gender=gender_filter)
 
     products = list(products)
     variants = [
@@ -161,7 +159,7 @@ def product_list(request):
             'sku': p.sku or '-',
             'brand': p.brand_ref.name if p.brand_ref else '-',
             'category': p.sub_category.name if p.sub_category else '-',
-            'gender': p.gender or '-',
+            'weights': ', '.join(sorted({v.size.name for v in product_variants if v.size}, key=lambda x: (len(x), x))) or '—',
             'status': p.status,
             'is_active': p.is_active,
             'total_stock': total_stock,
@@ -171,16 +169,14 @@ def product_list(request):
 
     brands = Brand.objects.filter(is_active=True).order_by('name')
     categories = SubCategory.objects.filter(is_active=True).order_by('name')
-    gender_choices = ['men', 'women', 'kids', 'unisex']
 
     ctx = _admin_context('catalog', 'products')
     ctx.update({
         'products': product_data,
         'brands': brands,
         'categories': categories,
-        'gender_choices': gender_choices,
         'q': q, 'status_filter': status_filter, 'brand_filter': brand_filter,
-        'category_filter': category_filter, 'gender_filter': gender_filter,
+        'category_filter': category_filter,
     })
     return render(request, 'store/admin_dashboard/products.html', ctx)
 
@@ -204,18 +200,15 @@ def product_form(request, product_id=None):
         sub_category_id = request.POST.get('sub_category')
         description = request.POST.get('description', '').strip()
         short_description = request.POST.get('short_description', '').strip()
-        gender = request.POST.get('gender', '')
         status = request.POST.get('status', 'active')
         price = request.POST.get('price', 0)
         mrp = request.POST.get('mrp', 0)
-        color_ids = request.POST.getlist('colors')
-        size_ids = request.POST.getlist('sizes')
+        weight_ids = request.POST.getlist('weights')
 
         data = {
             'name': name,
             'description': description,
             'short_description': short_description,
-            'gender': gender,
             'status': status,
             'price': price,
             'mrp': mrp,
@@ -243,43 +236,59 @@ def product_form(request, product_id=None):
                 sort_order=i,
             )
 
-        # Handle variants
-        existing_variants = {(v.color_id, v.size_id): v for v in product.variants.all()}
-        for cid in color_ids:
-            for sid in size_ids:
-                cid, sid = int(cid), int(sid)
-                key = (cid, sid)
-                if key in existing_variants:
-                    v = existing_variants[key]
-                    v.price = price
-                    v.mrp = mrp
-                    v.save()
-                else:
-                    variant_sku = f"{product.sku or product.id}-{cid}-{sid}"
-                    ProductVariant.objects.create(
-                        product=product,
-                        color_id=cid,
-                        size_id=sid,
-                        sku=variant_sku,
-                        price=price,
-                        mrp=mrp,
-                        stock=0,
-                    )
+        # Weight-based variants: each pack size has its own price, MRP and stock.
+        # Existing legacy colour variants are deliberately retained for compatibility.
+        existing_weight_variants = {
+            v.size_id: v for v in product.variants.filter(color__isnull=True, size__isnull=False)
+        }
+        for raw_size_id in weight_ids:
+            try:
+                size_id = int(raw_size_id)
+            except (TypeError, ValueError):
+                continue
+            size_obj = Size.objects.filter(pk=size_id).first()
+            if not size_obj:
+                continue
+            try:
+                variant_price = Decimal(request.POST.get(f'weight_price_{size_id}', str(price or '0')))
+                variant_mrp = Decimal(request.POST.get(f'weight_mrp_{size_id}', str(mrp or '0')))
+                variant_stock = max(0, int(request.POST.get(f'weight_stock_{size_id}', '0') or 0))
+            except Exception:
+                messages.error(request, f'Invalid price or stock for {size_obj.name}.')
+                return redirect('adm_product_edit', product_id=product.id)
+            variant = existing_weight_variants.get(size_id)
+            if variant:
+                variant.price = variant_price
+                variant.mrp = variant_mrp
+                variant.stock = variant_stock
+                variant.is_active = True
+                variant.save()
+            else:
+                base_sku = product.sku or f'OWM-{product.id}'
+                normalized_weight = size_obj.name.lower().replace(' ', '').replace('/', '-')
+                ProductVariant.objects.create(
+                    product=product, size=size_obj, color=None,
+                    sku=f'{base_sku}-{normalized_weight}',
+                    price=variant_price, mrp=variant_mrp, stock=variant_stock,
+                )
 
         return redirect('adm_product_list')
 
     brands = Brand.objects.filter(is_active=True).order_by('name')
     main_categories = MainCategory.objects.filter(is_active=True).order_by('sort_order', 'name')
     sub_categories = SubCategory.objects.filter(is_active=True).order_by('name')
-    colors = Color.objects.all().order_by('sort_order', 'name')
-    sizes = Size.objects.all().order_by('sort_order')
-    gender_choices = ['men', 'women', 'kids', 'unisex']
-
-    selected_colors = []
-    selected_sizes = []
-    if product:
-        selected_colors = list(product.variants.values_list('color_id', flat=True).distinct())
-        selected_sizes = list(product.variants.values_list('size_id', flat=True).distinct())
+    # Offer standard dry-fruit pack weights without deleting or renaming legacy sizes.
+    weight_labels = ['100g', '250g', '500g', '1kg', '2kg']
+    weight_sizes = []
+    for order, label in enumerate(weight_labels, start=1):
+        size_obj, _ = Size.objects.get_or_create(name=label, defaults={'sort_order': order})
+        weight_sizes.append(size_obj)
+    weight_variant_map = {
+        v.size_id: v for v in product.variants.filter(color__isnull=True, size__isnull=False)
+    } if product else {}
+    selected_weights = list(weight_variant_map.keys())
+    for weight in weight_sizes:
+        weight.variant = weight_variant_map.get(weight.id)
 
     ctx = _admin_context('catalog', 'products')
     ctx.update({
@@ -287,11 +296,8 @@ def product_form(request, product_id=None):
         'brands': brands,
         'main_categories': main_categories,
         'sub_categories': sub_categories,
-        'colors': colors,
-        'sizes': sizes,
-        'gender_choices': gender_choices,
-        'selected_colors': json.dumps(selected_colors),
-        'selected_sizes': json.dumps(selected_sizes),
+        'weight_sizes': weight_sizes,
+        'selected_weights': selected_weights,
     })
     return render(request, 'store/admin_dashboard/product_form.html', ctx)
 
@@ -354,11 +360,12 @@ def category_create(request):
         name = request.POST.get('name', '').strip()
         parent_id = request.POST.get('parent_id')
         if name:
+            image = request.FILES.get('image')
             if parent_id:
                 parent = get_object_or_404(MainCategory, id=parent_id)
-                SubCategory.objects.create(name=name, main_category=parent)
+                SubCategory.objects.create(name=name, main_category=parent, image=image)
             else:
-                MainCategory.objects.create(name=name)
+                MainCategory.objects.create(name=name, image=image)
             messages.success(request, f'Category "{name}" created.')
         return redirect('adm_category_list')
     return redirect('adm_category_list')
@@ -372,10 +379,14 @@ def category_edit(request, cat_id, cat_type):
         if cat_type == 'main':
             cat = get_object_or_404(MainCategory, id=cat_id)
             cat.name = name
+            if request.FILES.get('image'):
+                cat.image = request.FILES['image']
             cat.save()
         else:
             cat = get_object_or_404(SubCategory, id=cat_id)
             cat.name = name
+            if request.FILES.get('image'):
+                cat.image = request.FILES['image']
             parent_id = request.POST.get('parent_id')
             if parent_id:
                 cat.main_category_id = parent_id
@@ -460,9 +471,9 @@ def color_create(request):
 @login_required
 @user_passes_test(is_admin)
 def size_list(request):
-    sizes = Size.objects.all().annotate(
+    sizes = [s for s in Size.objects.all().annotate(
         variant_count=Count('variants')
-    ).order_by('sort_order')
+    ).order_by('sort_order') if re.match(r'^\s*\d+(?:\.\d+)?\s*(?:g|gm|gram|grams|kg|kilogram|kilograms)$', s.name, re.I)]
     ctx = _admin_context('catalog', 'sizes')
     ctx.update({'sizes': sizes})
     return render(request, 'store/admin_dashboard/sizes.html', ctx)
@@ -474,9 +485,11 @@ def size_create(request):
     if request.method == 'POST':
         name = request.POST.get('name', '').strip()
         sort_order = request.POST.get('sort_order', 0)
-        if name:
-            Size.objects.create(name=name, sort_order=sort_order)
-            messages.success(request, f'Size "{name}" created.')
+        if name and re.match(r'^\s*\d+(?:\.\d+)?\s*(?:g|gm|gram|grams|kg|kilogram|kilograms)$', name, re.I):
+            Size.objects.get_or_create(name=name, defaults={'sort_order': sort_order})
+            messages.success(request, f'Pack weight "{name}" is available.')
+        elif name:
+            messages.error(request, 'Enter a weight such as 100g, 500g or 1kg.')
         return redirect('adm_size_list')
     return redirect('adm_size_list')
 

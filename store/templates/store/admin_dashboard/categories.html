@@ -7,11 +7,16 @@
   <div class="col-lg-4">
     <div class="admin-form-card">
       <h6 class="fw-bold mb-3"><i class="fas fa-plus me-2"></i>New Category</h6>
-      <form method="post" action="{% url 'adm_category_create' %}">
+      <form method="post" action="{% url 'adm_category_create' %}" enctype="multipart/form-data">
         {% csrf_token %}
         <div class="mb-3">
           <label class="form-label">Category Name <span class="text-danger">*</span></label>
           <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Category image</label>
+          <input type="file" name="image" class="form-control" accept="image/*">
+          <div class="form-text">Square JPG, PNG or WebP image recommended.</div>
         </div>
         <div class="mb-3">
           <label class="form-label">Parent (leave empty for Main Category)</label>
@@ -29,26 +34,29 @@
     <div class="admin-table-wrap mb-3">
       <div class="table-header">
         <h6><a href="{% url 'product_list' %}?main_category={{ mc.id }}" class="text-decoration-none text-dark"><i class="fas fa-folder me-2"></i>{{ mc.name }}</a></h6>
-        <form method="post" action="{% url 'adm_category_edit' mc.id 'main' %}" class="d-inline">
+        <form method="post" enctype="multipart/form-data" action="{% url 'adm_category_edit' mc.id 'main' %}" class="d-flex align-items-center gap-2">
           {% csrf_token %}
-          <input type="text" name="name" value="{{ mc.name }}" class="form-control form-control-sm d-inline" style="width:auto;display:inline!important;" required>
-          <button type="submit" class="btn btn-sm btn-link"><i class="fas fa-check text-success"></i></button>
+          {% if mc.image %}<img src="{{ mc.image.url }}" alt="{{ mc.name }}" style="width:42px;height:42px;object-fit:cover;border-radius:8px">{% else %}<div style="width:42px;height:42px;background:#f2f4ef;border-radius:8px;display:grid;place-items:center"><i class="fas fa-image text-muted"></i></div>{% endif %}
+          <input type="text" name="name" value="{{ mc.name }}" class="form-control form-control-sm" style="max-width:180px" required>
+          <input type="file" name="image" class="form-control form-control-sm" accept="image/*" style="max-width:190px">
+          <button type="submit" class="btn btn-sm btn-outline-success"><i class="fas fa-save"></i></button>
         </form>
       </div>
       <div class="table-responsive">
         <table class="table">
-          <thead><tr><th>Sub Category</th><th>Products</th><th class="text-end">Action</th></tr></thead>
+          <thead><tr><th>Subcategory &amp; image</th><th>Products</th><th class="text-end">Update</th></tr></thead>
           <tbody>
             {% for sub in mc.subcategories.all %}
             <tr>
-              <td class="small"><a href="{% url 'product_list' %}?category={{ sub.id }}" class="text-decoration-none">{{ sub.name }}</a></td>
+              <td class="small"><div class="d-flex align-items-center gap-2">{% if sub.image %}<img src="{{ sub.image.url }}" alt="{{ sub.name }}" style="width:38px;height:38px;object-fit:cover;border-radius:8px">{% else %}<div style="width:38px;height:38px;background:#f2f4ef;border-radius:8px;display:grid;place-items:center"><i class="fas fa-image text-muted"></i></div>{% endif %}<a href="{% url 'product_list' %}?category={{ sub.id }}" class="text-decoration-none">{{ sub.name }}</a></div></td>
               <td><a href="{% url 'product_list' %}?category={{ sub.id }}" class="badge bg-secondary text-decoration-none">{{ sub.products.count }}</a></td>
               <td class="text-end">
-                <form method="post" action="{% url 'adm_category_edit' sub.id 'sub' %}" class="d-inline">
+                <form method="post" enctype="multipart/form-data" action="{% url 'adm_category_edit' sub.id 'sub' %}" class="d-flex justify-content-end gap-1">
                   {% csrf_token %}
-                  <input type="text" name="name" value="{{ sub.name }}" class="form-control form-control-sm d-inline" style="width:120px;display:inline!important;" required>
+                  <input type="text" name="name" value="{{ sub.name }}" class="form-control form-control-sm" style="max-width:130px" required>
+                  <input type="file" name="image" class="form-control form-control-sm" accept="image/*" style="max-width:180px">
                   <input type="hidden" name="parent_id" value="{{ mc.id }}">
-                  <button type="submit" class="btn btn-sm btn-link"><i class="fas fa-check text-success"></i></button>
+                  <button type="submit" class="btn btn-sm btn-outline-success"><i class="fas fa-save"></i></button>
                 </form>
               </td>
             </tr>

@@ -19,7 +19,7 @@
   </div>
   <div class="table-responsive">
     <table class="table">
-      <thead><tr><th>Barcode</th><th>SKU</th><th>Product</th><th>Color</th><th>Size</th><th>Price</th>
+      <thead><tr><th>Barcode</th><th>SKU</th><th>Product</th><th>Pack Weight</th><th>Price</th>
         {% for s in stores %}<th class="small">{{ s.store_id }}</th>{% endfor %}
         <th>Total</th></tr></thead>
       <tbody>
@@ -28,8 +28,7 @@
           <td class="font-monospace small text-muted">{{ v.barcode|default:'-' }}</td>
           <td class="font-monospace small">{{ v.sku }}</td>
           <td class="small">{{ v.product.name|truncatechars:30 }}</td>
-          <td>{% if v.color %}<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:{{ v.color.hex_code }};vertical-align:middle;"></span> {{ v.color.name }}{% else %}-{% endif %}</td>
-          <td class="small">{{ v.size.name|default:'-' }}</td>
+          <td class="small">{{ v.size.name|default:'—' }}</td>
           <td>₹{{ v.price|floatformat:0 }}</td>
           {% for stock in v.store_stock_values %}<td class="small">{{ stock }}</td>{% endfor %}
           <td class="fw-medium">{{ v.total_store_stock }}</td>

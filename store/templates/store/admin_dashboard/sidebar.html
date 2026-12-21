@@ -17,8 +17,8 @@
 {% url 'adm_api_key_list' as api_keys_url %}
 <aside class="admin-sidebar" id="adminSidebar">
   <div class="sidebar-brand">
-    <span class="brand-mark">TS</span>
-    <h5>TAB <span>Sports</span></h5>
+    <span class="brand-mark">OM</span>
+    <h5>OWNEAT<span>MART</span></h5>
   </div>
 
   <div class="store-switch">
@@ -26,7 +26,7 @@
     <div class="ss-select">
       <i class="fas fa-warehouse store-ic"></i>
       <select id="storeSelector" aria-label="Store / location">
-        <option value="warehouse" selected>WAREHOUSE</option>
+        <option value="warehouse" selected>MAIN STOCK ROOM</option>
         {% for s in ADMIN_STORES %}<option value="store-{{ s.id }}">{{ s.store_code|upper }}</option>{% endfor %}
       </select>
       <i class="fas fa-chevron-down caret"></i>
@@ -82,13 +82,19 @@
     </a>
     <ul class="sub-nav {% if active_section == 'catalog' or active_section == 'import_export' %}open{% endif %}">
       <a href="{{ prod_url }}" class="nav-item {% if active_section == 'catalog' and active_sub == 'products' %}active{% endif %}">
-        <i class="fas fa-box"></i> Product
+        <i class="fas fa-box"></i> Products
+      </a>
+      <a href="{% url 'adm_category_list' %}" class="nav-item {% if active_section == 'catalog' and active_sub == 'categories' %}active{% endif %}">
+        <i class="fas fa-layer-group"></i> Categories
+      </a>
+      <a href="{% url 'adm_size_list' %}" class="nav-item {% if active_section == 'catalog' and active_sub == 'sizes' %}active{% endif %}">
+        <i class="fas fa-weight-hanging"></i> Pack Weights
       </a>
       <a href="{{ import_url }}" class="nav-item {% if active_section == 'import_export' and active_sub == 'import' %}active{% endif %}">
         <i class="fas fa-file-import"></i> Import Product
       </a>
       <a href="{{ stock_update_url }}" class="nav-item {% if active_section == 'import_export' and active_sub == 'branch_stock' %}active{% endif %}">
-        <i class="fas fa-percentage"></i> Stock Discount (Store wise)
+        <i class="fas fa-percentage"></i> Store-wise Stock
       </a>
     </ul>
     <a href="#" class="nav-item has-sub {% if active_section == 'website' %}active{% endif %}">

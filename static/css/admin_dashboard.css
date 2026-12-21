@@ -4,15 +4,15 @@
 
 :root {
   --sidebar-width: 260px;
-  --sidebar-bg: #1a1d29;
-  --sidebar-hover: #232738;
-  --sidebar-active: #2d3142;
+  --sidebar-bg: #173b2b;
+  --sidebar-hover: #214b37;
+  --sidebar-active: #28553e;
   --sidebar-text: #8b8fa3;
   --sidebar-text-active: #ffffff;
-  --sidebar-accent: #d4af37;
-  --sidebar-accent-light: #e8c952;
+  --sidebar-accent: #d7b86a;
+  --sidebar-accent-light: #ead49a;
   --navbar-height: 64px;
-  --content-bg: #f4f5fa;
+  --content-bg: #f6f5ef;
   --card-shadow: 0 2px 8px rgba(0,0,0,0.06);
   --card-radius: 12px;
   --transition-speed: 0.25s;
@@ -565,3 +565,9 @@ a { text-decoration: none; }
   height: 80px;
   object-fit: cover;
 }
+
+/* OWNEATMART fruit-shop admin theme */
+.admin-sidebar .brand-mark { display:inline-flex; align-items:center; justify-content:center; width:34px; height:34px; margin-right:10px; border-radius:10px; background:#d7b86a; color:#173b2b; font-weight:800; font-size:.78rem; }
+.admin-form-card, .admin-table-wrap { border-color:#e8e5d9; }
+.admin-navbar { border-bottom-color:#e8e5d9; }
+.admin-sidebar .nav-item.active { border-left-color:#d7b86a; }

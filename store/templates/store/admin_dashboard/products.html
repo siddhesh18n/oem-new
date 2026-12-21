@@ -30,12 +30,7 @@
           <option value="">All Categories</option>{% for c in categories %}<option value="{{ c.id }}" {% if category_filter == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
         </select>
       </div>
-      <div class="col-lg-1">
-        <select name="gender" class="form-select form-select-sm">
-          <option value="">All</option>{% for g in gender_choices %}<option value="{{ g }}" {% if gender_filter == g %}selected{% endif %}>{{ g|title }}</option>{% endfor %}
-        </select>
-      </div>
-      <div class="col-lg-2 d-flex gap-1">
+      <div class="col-lg-3 d-flex gap-1">
         <button type="submit" class="btn btn-dark btn-sm flex-fill"><i class="fas fa-search"></i></button>
         <a href="{% url 'adm_product_list' %}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-times"></i></a>
       </div>
@@ -44,7 +39,7 @@
   <form id="bulkDeleteForm" method="post" action="{% url 'adm_product_bulk_delete' %}">{% csrf_token %}
   <div class="table-responsive">
     <table class="table">
-      <thead><tr><th style="width:40px;"><input type="checkbox" id="selectAll" class="form-check-input"></th><th style="width:52px;"></th><th>SKU</th><th>Name</th><th>Brand</th><th>Category</th><th>Gender</th><th>Status</th><th>Stock</th><th class="text-end">Actions</th></tr></thead>
+      <thead><tr><th style="width:40px;"><input type="checkbox" id="selectAll" class="form-check-input"></th><th style="width:52px;"></th><th>SKU</th><th>Name</th><th>Brand</th><th>Category</th><th>Pack weights</th><th>Status</th><th>Stock</th><th class="text-end">Actions</th></tr></thead>
       <tbody>
         {% for p in products %}
         <tr>
@@ -54,7 +49,7 @@
           <td class="fw-medium small">{{ p.name|truncatechars:45 }}</td>
           <td class="small">{{ p.brand }}</td>
           <td class="small text-muted">{{ p.category }}</td>
-          <td class="small">{{ p.gender|default:'-' }}</td>
+          <td class="small">{{ p.weights }}</td>
           <td><span class="status-badge {{ p.status }}">{{ p.status }}</span></td>
           <td class="small">{{ p.total_stock }}</td>
           <td class="text-end">
